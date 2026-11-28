@@ -1,13 +1,15 @@
 // Firebase settings for the GitHub Pages version.
-// Fill these in from Firebase console → Project settings → Your apps → Web app (firebaseConfig).
-// Leave apiKey empty to run the site as a plain static page (no shared presence or statistics).
+// Leave apiKey or databaseURL empty to run the site as a plain static page (no shared presence or statistics).
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
+  apiKey: "AIzaSyDxCmVEGuulqpt3Rig3ZKaFcykU96mEtQQ",
+  authDomain: "connecting-beyond-borders.firebaseapp.com",
+  // Realtime Database → 資料頁上方的網址，例如
+  // https://connecting-beyond-borders-default-rtdb.asia-southeast1.firebasedatabase.app
   databaseURL: "",
-  projectId: "",
-  storageBucket: "",
-  appId: "",
+  projectId: "connecting-beyond-borders",
+  storageBucket: "connecting-beyond-borders.firebasestorage.app",
+  messagingSenderId: "404658684283",
+  appId: "1:404658684283:web:1e81f998bfe0230d4f3dde",
 };
 
 // Google accounts allowed to edit school content (must match database.rules.json).
