@@ -1357,7 +1357,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     pane.innerHTML = `<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
-      <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${status}`;
+      <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${photosHtml(p)}${status}`;
   } else if (state.tab === "poster") {
     const img = blob(r.posterId);
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
@@ -1383,6 +1383,14 @@ function renderDlg() {
     if (!/^https:\/\/[^\s"'<>]+$/.test(u)) { say("請輸入以 https:// 開頭的網址。"); return; }
     try { await save({ [fm.dataset.link]: u }); renderDlg(); say("已更新。"); } catch { say("儲存失敗，請確認你是編輯者。"); }
   }));
+}
+// photos shipped with the site, shown in a school's introduction tab
+const PHOTOS = {
+  chula: [{ src: "images/chula-visit.jpg", w: 1600, h: 1200, caption: "於朱拉隆功大學 Chula Unisearch（學術服務中心）交流合影" }],
+};
+function photosHtml(p) {
+  const list = PHOTOS[p.key]; if (!list || !list.length) return "";
+  return `<h3>活動照片</h3><div style="display:grid;gap:12px">${list.map((ph) => `<figure style="margin:0"><a href="${esc(ph.src)}" target="_blank" rel="noopener"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" loading="lazy" alt="${esc(ph.caption)}" style="width:100%;height:auto;border-radius:16px;display:block;background:var(--soft)"></a><figcaption class="note" style="margin-top:6px">${esc(ph.caption)}</figcaption></figure>`).join("")}</div>`;
 }
 function miniMap(p) {
   const s = 150, vb = [p.x - s, p.y - s * 0.7, s * 2, s * 1.4];
