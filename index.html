@@ -46,6 +46,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toast.on{transform:translate(-50%,0)}
 .rg .stat{background:#fff;color:var(--accent);border-color:var(--accent)}
 #statsDlg{width:min(720px,94vw);height:auto;max-height:90vh}
+#officeDlg{width:min(780px,94vw);height:auto;max-height:90vh}
+#officeDlg[open]{display:flex;flex-direction:column}
+.ship{cursor:pointer}
+.shipbob{animation:sbob 3.2s ease-in-out infinite}
+@keyframes sbob{50%{transform:translateY(-4px)}}
+.prop{animation:spin .5s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+#shipTag{position:fixed;z-index:3;transform:translate(-50%,0);border:2px solid #fff;background:var(--accent);color:#fff;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px;box-shadow:0 4px 12px rgba(255,122,162,.35);white-space:nowrap;min-height:32px}
+#shipTag small{opacity:.85;margin-left:4px}
+.ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ogrid button{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--line);background:var(--paper);border-radius:16px;padding:8px 12px;min-height:46px;font-size:15px}
+.ogrid button:hover{border-color:var(--accent)}
+.ogrid i{width:12px;height:12px;border-radius:50%;flex:none}
+.oinfo{display:grid;gap:4px;margin-bottom:6px}
+.oinfo h3{margin:14px 0 2px;font-size:15px;color:var(--mute);font-weight:400}
+.oinfo h3:first-child{margin-top:0}
+@media (prefers-reduced-motion:reduce){.shipbob,.prop{animation:none}}
 #statsDlg[open]{display:flex;flex-direction:column}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px}
 .kpis div{background:var(--soft);border-radius:18px;padding:12px 14px}
@@ -197,9 +214,14 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 </div>
 <div id="tags"></div>
 <div id="toast" role="status" aria-live="polite"></div>
+<button id="shipTag">計畫辦公室<small>點我</small></button>
 <div id="labels"></div>
 <details id="online"><summary><span class="live"></span><span id="onCount">在線 1 人</span></summary><ul id="onList"></ul></details>
 <nav class="rg" id="regions" aria-label="依區域檢視"></nav>
+<dialog id="officeDlg" aria-labelledby="ofT">
+  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀 11 所夥伴學校與泰國</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="ofPane"></div>
+</dialog>
 <dialog id="statsDlg" aria-labelledby="stT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="stT">瀏覽統計</h2><p id="stSub">線上人數與各校點擊次數</p></div><button class="x" id="stX" aria-label="關閉">✕</button></div>
   <div class="pane" id="stPane"></div>
@@ -348,6 +370,7 @@ function box(x, y, w, h) {
 }
 const svg = $("#map"), lines = $("#lines"), labels = $("#labels"), dlg = $("#dlg");
 const state = { region: null, school: null, zoom: null, tab: "map", vid: 0 };
+let thaiSvg = "";
 let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TH = null, TPE = null, THB = null, FLY = null;
 const THI = 11; // index used for the Thailand destination
 const HOSTED = !!(window.claude && window.claude.use); // inside Claude, or on the Firebase back end
@@ -372,7 +395,7 @@ Promise.all(["data/taiwan.json", "data/thailand.json"].map((u) => fetch(u).then(
   THB = { x0: Math.min(...TC.map((c) => c.x)) - CR, x1: Math.max(...TC.map((c) => c.x)) + CR, y0: Math.min(...TC.map((c) => c.ty)) - CR - 30, y1: Math.max(...TC.map((c) => c.y)) + CR + BASE };
   const nearest = (cells, x, gy) => { let b = cells[0], d = 1e9; for (const c of cells) { const dd = (c.x - x) ** 2 + (c.y - gy) ** 2; if (dd < d) { d = dd; b = c; } } return b; };
   { const gx = (100.75 - TT.lon0) * TCX * TU + OX, gy = -(13.69 - TT.lat0) * TU * K + OY, c = nearest(TC, gx, gy);
-    TH = { i: THI, key: "th", name: "泰國（曼谷）", short: "泰國", reg: "thai", x: gx, gy, y: gy - c.h, color: "#f2b705" }; }
+    TH = { i: THI, key: "th", name: "泰國（曼谷）", short: "泰國", reg: "thai", x: gx, gy, y: gy - c.h, color: "#f2b705", city: "曼谷", lat: 13.69, lon: 100.75, site: "", intro: "泰國是本計畫的跨境合作國家。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" }; }
   { const gx = (121.232 - 121) * CX * U, gy = -(25.077 - LAT0) * U * K, c = nearest(C, gx, gy);
     TPE = { x: gx, gy, y: gy - (c.y - c.ty) }; }
   const inTH = (x, y) => x > THB.x0 - 24 && x < THB.x1 + 24 && y > THB.y0 - 24 && y < THB.y1 + 24;
@@ -452,6 +475,7 @@ Promise.all(["data/taiwan.json", "data/thailand.json"].map((u) => fetch(u).then(
     FLY.len = d * 1.25; }
   const flyD = `M${FLY[0][0].toFixed(1)} ${FLY[0][1].toFixed(1)}` + FLY.slice(1).map((q) => `L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
   const tower = (x, y) => `<g><ellipse cx="${x}" cy="${y + 1}" rx="10" ry="3" fill="rgba(120,80,130,.2)"/><rect x="${x - 12}" y="${y - 2}" width="24" height="4" rx="2" fill="#cfc8e6" stroke="#fff" stroke-width=".6"/><path d="M${x - 9} ${y}H${x + 9}" stroke="#fff" stroke-width=".5" stroke-dasharray="1.5 1.5"/><rect x="${x + 6}" y="${y - 16}" width="3.6" height="14" rx="1" fill="#fff" stroke="#b9b1d6" stroke-width=".6"/><rect x="${x + 4.3}" y="${y - 20}" width="7.2" height="4.6" rx="2" fill="#8fd6ff" stroke="#fff" stroke-width=".6"/></g>`;
+  thaiSvg = thSvg;
   let out = wv + deco + `<g class="thai" data-th="1">${thSvg}${tower(TH.x + 4, TH.y)}</g>` + isl + buildRoads(U) + tower(TPE.x, TPE.y) + `<path class="flight glow" d="${flyD}"/><path class="flight" d="${flyD}"/>`;
   for (const p of pins.slice().sort((a, b) => a.y - b.y)) {
     out += `<g class="pin" data-k="${p.i}"><title>${esc(p.name)}</title>
@@ -461,7 +485,7 @@ Promise.all(["data/taiwan.json", "data/thailand.json"].map((u) => fetch(u).then(
       <circle cx="${p.x}" cy="${p.y - 16}" r="6.4" fill="${p.color}" stroke="#fff" stroke-width="2"/>
       <circle cx="${p.x - 2}" cy="${p.y - 18}" r="1.6" fill="#fff" opacity=".85"/></g>`;
   }
-  out += `<g id="trails" pointer-events="none"></g><g id="walk" pointer-events="none"></g><g id="people" pointer-events="none"></g>`;
+  out += `<g id="trails" pointer-events="none"></g><g id="walk" pointer-events="none"></g><g id="people" pointer-events="none"></g><g id="ship" class="ship" role="button" tabindex="0" aria-label="計畫辦公室飛行船"><g class="shipbob">${shipSvg()}</g></g>`;
   svg.innerHTML = out;
   const plane = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
   labels.innerHTML = pins.map((p) => `<button class="lb" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
@@ -571,6 +595,7 @@ function apply() {
   layout();
 }
 function openSchool(k) {
+  if (SHIP.tour) stopTour(false);
   bump(pins[k].key);
   const p = pins[k];
   state.school = k;
@@ -591,9 +616,9 @@ function flyTH() {
 }
 function bind() {
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly) flyTH(); else openSchool(+b.dataset.k); });
-  svg.addEventListener("click", (e) => { const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".thai")) flyTH(); else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".thai")) flyTH(); else if (state.zoom) { state.school = null; zoom(null); } });
   $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
-  $("#back").onclick = () => { state.school = null; zoom(null); };
+  $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
   $("#statsDlg").addEventListener("click", (e) => { if (e.target.id === "statsDlg") e.target.close(); });
@@ -605,7 +630,12 @@ function bind() {
     const ts = [...document.querySelectorAll("#tabs [data-t]")], i = ts.findIndex((t) => t.dataset.t === state.tab);
     const n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; state.tab = n.dataset.t; renderDlg(); n.focus();
   });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && !dlg.open && state.zoom) { state.school = null; zoom(null); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && SHIP.tour) { stopTour(true); return; } if (e.key === "Escape" && !dlg.open && state.zoom) { state.school = null; zoom(null); } });
+  $("#ship").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onShip(); } });
+  $("#shipTag").onclick = onShip;
+  $("#ofX").onclick = () => $("#officeDlg").close();
+  $("#officeDlg").addEventListener("click", (e) => { if (e.target.id === "officeDlg") e.target.close(); });
+  $("#ofPane").addEventListener("click", onOffice);
   $("#pane").addEventListener("click", onPane);
   $("#pane").addEventListener("change", onFile);
 }
@@ -891,7 +921,7 @@ function drawPeople(now) {
     a.tag.style.display = sx < -40 || sy < -10 || sx > innerWidth + 40 || sy > innerHeight + 30 ? "none" : "";
   }
 }
-function peopleLoop(now) { if (!document.hidden) drawPeople(Date.now()); requestAnimationFrame(peopleLoop); }
+function peopleLoop(now) { if (!document.hidden) { drawPeople(Date.now()); drawShip(performance.now()); } requestAnimationFrame(peopleLoop); }
 function placeText(st) { const pl = place(st.at); return pl ? (durFor(st.from, st.at) && Date.now() - st.start < durFor(st.from, st.at) ? "前往 " : st.visiting ? "參觀 " : "在 ") + pl.name : ""; }
 function renderOnline() {
   const list = everyone();
@@ -1052,6 +1082,129 @@ function renderStats() {
 }
 function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.showModal(); }
 
+
+/* ---------------- project office airship ---------------- */
+function shipSvg() {
+  // cute blimp, nose toward +x; the envelope carries the office's name
+  return `<ellipse cx="0" cy="34" rx="26" ry="5" fill="rgba(120,80,130,.16)"/>
+  <path d="M-30 -2 L-40 -12 L-36 -2 L-40 8 Z" fill="#ff7aa2" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
+  <ellipse cx="0" cy="-2" rx="34" ry="14" fill="#ffb3c7" stroke="#fff" stroke-width="1.6"/>
+  <path d="M-14 -15.4 Q-17 -2 -14 11.4 M14 -15.4 Q17 -2 14 11.4" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>
+  <ellipse cx="-9" cy="-8" rx="13" ry="3.4" fill="#fff" opacity=".45"/>
+  <text x="0" y="1.2" text-anchor="middle" font-size="7.6" fill="#fff" font-family="Huninn, Noto Sans TC, sans-serif" stroke="#ff7aa2" stroke-width="1.6" paint-order="stroke">計畫辦公室</text>
+  <circle cx="28" cy="-3.5" r="1.3" fill="#4a3b5c"/><ellipse cx="25.5" cy="1" rx="2" ry="1" fill="#ff8fb1"/>
+  <path d="M-6 11.6 L-8 16 M6 11.6 L8 16" stroke="#c49a83" stroke-width="1"/>
+  <rect x="-12" y="15.5" width="24" height="8" rx="4" fill="#fffaf3" stroke="#ff9fbe" stroke-width="1.2"/>
+  <circle cx="-6" cy="19.5" r="1.6" fill="#8fd6ff"/><circle cx="0" cy="19.5" r="1.6" fill="#8fd6ff"/><circle cx="6" cy="19.5" r="1.6" fill="#8fd6ff"/>
+  <g class="prop"><ellipse cx="-14.5" cy="19.5" rx=".9" ry="4.2" fill="#b6a8c6"/></g>
+  <path d="M12 21 L20 27 L28 27" fill="none" stroke="#c49a83" stroke-width=".8"/>
+  <path d="M20 27 L35 27 L33 31 L20 31 Z" fill="#ffd25e" stroke="#fff" stroke-width=".8"/>`;
+}
+const SHIP = { x: 0, y: 0, a: null, tour: null, placed: false };
+function shipHome() {
+  if (innerWidth >= 900 && THB) return { x: (THB.x0 + THB.x1) / 2 + 30, y: Math.max(B.y0 + 60, THB.y0 - 80) };
+  return { x: B.x0 - B.w * 0.08, y: B.y0 + B.h * 0.8 };
+}
+function flyShip(x, y, cb) {
+  const d = Math.hypot(x - SHIP.x, y - SHIP.y), dur = reduce ? 0 : Math.min(3200, Math.max(900, d * 4));
+  SHIP.a = { x0: SHIP.x, y0: SHIP.y, x1: x, y1: y, t0: performance.now(), dur, cb };
+  if (!dur) { SHIP.x = x; SHIP.y = y; SHIP.a = null; cb && cb(); }
+}
+function shipHomeFly() { const h = shipHome(); flyShip(h.x, h.y); }
+function drawShip(now) {
+  if (!B) return;
+  if (!SHIP.placed) { const h = shipHome(); SHIP.x = h.x; SHIP.y = h.y; SHIP.placed = true; }
+  const a = SHIP.a;
+  if (a) {
+    const t = Math.min(1, (now - a.t0) / a.dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    SHIP.x = a.x0 + (a.x1 - a.x0) * e; SHIP.y = a.y0 + (a.y1 - a.y0) * e - Math.sin(Math.PI * t) * 30;
+    if (t >= 1) { SHIP.a = null; SHIP.y = a.y1; a.cb && a.cb(); }
+  }
+  $("#ship").setAttribute("transform", `translate(${SHIP.x.toFixed(1)} ${SHIP.y.toFixed(1)})`);
+  const m = svg.getScreenCTM(); if (!m) return;
+  const px = m.a * SHIP.x + m.c * (SHIP.y + 36) + m.e, py = m.b * SHIP.x + m.d * (SHIP.y + 36) + m.f, tag = $("#shipTag");
+  tag.style.left = px.toFixed(1) + "px"; tag.style.top = py.toFixed(1) + "px";
+  tag.style.display = px < -60 || px > innerWidth + 60 || py < -20 || py > innerHeight ? "none" : "";
+  const label = SHIP.tour ? "導覽中・點我停止" : "計畫辦公室";
+  if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = SHIP.tour ? "導覽中<small>點我停止</small>" : "計畫辦公室<small>點我</small>"; }
+}
+function onShip() { if (SHIP.tour) { stopTour(true); return; } openOffice(); }
+const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與泰國，或一次走完全部導覽。";
+function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
+function renderOffice() {
+  const o = rows.office || {}, intro = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
+  const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : "", site = https(o.site);
+  const stops = pins.concat([TH]);
+  $("#ofPane").innerHTML = `<div class="oinfo" id="ofView">
+      <h3>計畫簡介</h3><p class="intro">${esc(intro)}</p>
+      <h3>聯絡方式</h3><p class="intro">${contact ? esc(contact) : '<span class="note">由計畫辦公室提供</span>'}</p>
+      <div class="tools">${site ? `<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener">計畫網站 ↗</a>` : ""}${canEdit ? '<button class="btn ghost" data-of="edit">編輯計畫資訊</button>' : ""}</div>
+    </div>
+    <h3 style="margin:18px 0 8px;font-weight:400">搭飛行船參觀</h3>
+    <div class="ogrid">${stops.map((p) => `<button data-go-ship="${p.i}"><i style="background:${p.color}"></i>${esc(p.name)}</button>`).join("")}</div>
+    <div class="tools"><button class="btn" data-of="tour">▶ 全部導覽（${stops.length} 站）</button><span class="status" id="ofMsg"></span></div>`;
+}
+async function onOffice(e) {
+  const t = e.target.closest("[data-of],[data-go-ship]"); if (!t) return;
+  if (t.dataset.goShip != null) { shipVisit(+t.dataset.goShip); return; }
+  const act = t.dataset.of, o = rows.office || {};
+  if (act === "tour") { startTour(); return; }
+  if (act === "edit") {
+    $("#ofView").innerHTML = `<h3>計畫簡介</h3><textarea id="ofIntroT" aria-label="計畫簡介"></textarea>
+      <h3>聯絡方式</h3><textarea id="ofContactT" style="min-height:90px" aria-label="聯絡方式"></textarea>
+      <h3>計畫網站</h3><input type="url" id="ofSiteT" placeholder="https://" aria-label="計畫網站">
+      <div class="tools"><button class="btn" data-of="save">儲存</button><button class="btn ghost" data-of="cancel">取消</button></div>`;
+    $("#ofIntroT").value = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
+    $("#ofContactT").value = typeof o.contact === "string" ? o.contact : "";
+    $("#ofSiteT").value = typeof o.site === "string" ? o.site : "";
+    $("#ofIntroT").focus();
+  } else if (act === "cancel") renderOffice();
+  else if (act === "save") {
+    const site = $("#ofSiteT").value.trim();
+    if (site && !https(site)) { $("#ofMsg").textContent = "網址請以 https:// 開頭。"; return; }
+    const next = { intro: $("#ofIntroT").value.slice(0, 5000), contact: $("#ofContactT").value.slice(0, 1000), site };
+    t.disabled = true; $("#ofMsg").textContent = "儲存中…";
+    try { if (!db) throw 0; await db.doc("schools/office").set(next); rows.office = next; renderOffice(); $("#ofMsg").textContent = "已儲存。"; }
+    catch { t.disabled = false; $("#ofMsg").textContent = "儲存失敗，請確認你是編輯者。"; }
+  }
+}
+const regOf = (p) => (p.reg === "thai" ? "thai" : p.reg);
+function shipVisit(i) {
+  const p = place(i); if (!p) return;
+  if (SHIP.tour) stopTour(false);
+  $("#officeDlg").close(); if (dlg.open) dlg.close();
+  bump(p.key);
+  state.school = null;
+  zoom(regOf(p));
+  toast(`飛行船出發！前往 ${p.short}`);
+  flyShip(p.x, p.y - 62, () => { arrive(p); state.school = i; state.tab = "map"; state.vid = 0; apply(); renderDlg(); if (!dlg.open) dlg.showModal(); });
+}
+function startTour() {
+  $("#officeDlg").close(); if (dlg.open) dlg.close();
+  const seq = pins.slice().sort((a, b) => b.lat - a.lat).map((p) => p.i).concat([THI]);
+  SHIP.tour = { seq, k: 0, timer: 0 };
+  const step = () => {
+    const T = SHIP.tour; if (!T) return;
+    if (T.k >= T.seq.length) { stopTour(false); toast("導覽結束，謝謝搭乘！"); return; }
+    const i = T.seq[T.k++], p = place(i);
+    state.school = null; zoom(regOf(p));
+    flyShip(p.x, p.y - 62, () => {
+      if (!SHIP.tour) return;
+      arrive(p); state.school = i; apply();
+      toast(`第 ${T.k} 站・${p.name}`);
+      T.timer = setTimeout(step, 2400);
+    });
+  };
+  toast("全部導覽開始！");
+  step();
+}
+function stopTour(say) {
+  if (!SHIP.tour) return;
+  clearTimeout(SHIP.tour.timer); SHIP.tour = null; SHIP.a = null;
+  state.school = null; zoom(null); shipHomeFly();
+  if (say) toast("已停止導覽");
+}
+
 /* ---------------- name gate ---------------- */
 function cleanNick(v) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, "").trim().slice(0, 16) : ""; }
 const CAR_COLORS = ["#ff7d93", "#5b9dff", "#ffaa33", "#33c29a", "#a98bff"];
@@ -1083,14 +1236,16 @@ function gate() {
 }
 
 /* ---------------- showcase window ---------------- */
-const row = () => rows[pins[state.school].key] || {};
+const row = () => rows[place(state.school).key] || {};
+const regName = (p) => (p.reg === "thai" ? "泰國" : REG[p.reg][0]);
 function renderDlg() {
   if (state.school == null) return;
-  const p = pins[state.school], r = row();
+  const p = place(state.school), r = row();
   $("#dd").style.background = p.color;
   $("#dn").textContent = p.name;
-  $("#dm").textContent = `${REG[p.reg][0]}・${p.city}`;
+  $("#dm").textContent = `${regName(p)}・${p.city}`;
   document.querySelectorAll("#tabs [data-t]").forEach((b) => { const on = b.dataset.t === state.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+  { const th = p.reg === "thai", L = { map: th ? "地圖" : "校園地圖", intro: th ? "簡介" : "校園簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
   const pane = $("#pane"), ed = canEdit;
   const up = (field, accept, label) => (ed && assets ? `<label class="btn ghost">${label}<input type="file" hidden accept="${accept}" data-up="${field}"></label>` : "") +
     (ed && MODE === "firebase" && field !== "video" ? `<form class="row" data-link="${field}" style="flex-basis:100%"><input type="url" placeholder="或貼上 https:// 圖片網址" aria-label="圖片網址"><button class="btn ghost" type="submit">使用此網址</button></form>` : "");
@@ -1107,9 +1262,10 @@ function renderDlg() {
          ${ed ? "" : '<p class="note">校園平面圖由計畫編輯者上傳後顯示於此。</p>'}${status}</div></div>`;
   } else if (state.tab === "intro") {
     const text = typeof r.intro === "string" && r.intro.trim() ? r.intro : p.intro;
-    pane.innerHTML = `<div class="facts"><div><small>創校</small><b>${esc(p.founded)}</b></div><div><small>所在地</small><b>${esc(p.city)}</b></div><div><small>區域</small><b>${esc(REG[p.reg][0])}</b></div></div>
-      <div id="introView"><p class="intro">${esc(text)}</p>${r.intro ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
-      <div class="tools"><a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${status}`;
+    const facts = p.reg === "thai" ? [["國家", "泰國"], ["主要城市", "曼谷"], ["航線", "桃園—曼谷"]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
+    pane.innerHTML = `<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
+      <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.reg === "thai" ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${status}`;
   } else if (state.tab === "poster") {
     const img = blob(r.posterId);
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
@@ -1138,13 +1294,13 @@ function renderDlg() {
 }
 function miniMap(p) {
   const s = 150, vb = [p.x - s, p.y - s * 0.7, s * 2, s * 1.4];
-  return `<svg viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} 位置"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#a9d8e6" rx="12"/>${islandSvg}
+  return `<svg viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} 位置"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#bfe8f7" rx="12"/>${p.reg === "thai" ? thaiSvg : islandSvg}
     <circle cx="${p.x}" cy="${p.y - 16}" r="16" fill="none" stroke="${p.color}" stroke-width="2.5"/><line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${p.y - 12}" stroke="#3a2a22" stroke-width="1.6"/><circle cx="${p.x}" cy="${p.y - 16}" r="6.5" fill="${p.color}" stroke="#fff" stroke-width="1.8"/></svg>`;
 }
 const say = (t) => { const s = $("#st"); if (s) s.textContent = t; };
 async function save(patch) {
   if (!db) throw new Error("no db");
-  const key = pins[state.school].key, next = { ...JSON.parse(JSON.stringify(rows[key] || {})), ...patch };
+  const key = place(state.school).key, next = { ...JSON.parse(JSON.stringify(rows[key] || {})), ...patch };
   await db.doc("schools/" + key).set(next);
   rows[key] = next;
 }
@@ -1187,7 +1343,7 @@ async function onPane(e) {
     return;
   }
   if (t.dataset.act === "editIntro") {
-    const p = pins[state.school], cur = typeof row().intro === "string" && row().intro.trim() ? row().intro : p.intro;
+    const p = place(state.school), cur = typeof row().intro === "string" && row().intro.trim() ? row().intro : p.intro;
     $("#introView").innerHTML = `<textarea id="introT" aria-label="校園簡介"></textarea><div class="tools"><button class="btn" data-act="saveIntro">儲存簡介</button><button class="btn ghost" data-act="cancelIntro">取消</button></div>`;
     $("#introT").value = cur; $("#introT").focus(); t.remove();
   } else if (t.dataset.act === "saveIntro") {
@@ -1211,6 +1367,7 @@ async function onPane(e) {
         const next = {}; snap.docs.forEach((s) => { if (s.exists) next[s.id] = s.data() || {}; });
         rows = next;
         if (dlg.open && !document.getElementById("introT")) renderDlg();
+        if ($("#officeDlg").open && !document.getElementById("ofIntroT")) renderOffice();
       }, () => {});
     }
     if (dlg.open) renderDlg();
