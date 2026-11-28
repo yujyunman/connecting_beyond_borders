@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "presence": {
+      ".read": "auth != null",
+      "$sid": {
+        ".write": "auth != null && (!data.exists() || data.child('uid').val() === auth.uid) && (!newData.exists() || newData.child('uid').val() === auth.uid)",
+        ".validate": "!newData.exists() || (newData.child('uid').isString() && newData.child('t').isNumber())"
+      }
+    },
+    "visits": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "schools": {
+      ".read": true,
+      "$key": {
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'EDITOR_EMAIL_1')"
+      }
+    }
+  }
+}

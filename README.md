@@ -1,26 +1,64 @@
 # 新南向數位共學跨境合作計畫・策展島
 
-互動地圖網站：台灣與泰國的六角格小島，標出 11 所夥伴學校，有高速公路、小汽車、桃園—曼谷航線，以及海洋動畫。
+互動地圖網站：台灣與泰國的六角格小島，標出 11 所夥伴學校，有高速公路、小汽車、桃園—曼谷航線與海洋動畫。
+
+網址：https://yujyunman.github.io/connecting_beyond_borders/
 
 ## 檔案
 
-- `index.html`：整個網站（樣式和程式都在裡面）
-- `data/taiwan.json`：台灣島的六角格資料
-- `data/thailand.json`：泰國島的六角格資料
-- `.nojekyll`：讓 GitHub Pages 直接提供檔案，不經過 Jekyll 處理
+| 檔案 | 用途 |
+| --- | --- |
+| `index.html` | 整個網站 |
+| `data/taiwan.json`、`data/thailand.json` | 兩座島的六角格資料 |
+| `firebase-config.js` | Firebase 設定（填好後就會啟用多人功能） |
+| `database.rules.json` | Realtime Database 安全規則 |
+| `storage.rules` | Cloud Storage 安全規則（只有要上傳檔案時才需要） |
 
-## 上架到 GitHub Pages
+`firebase-config.js` 還沒填的時候，網站會以靜態模式運作：地圖、車子、飛往泰國都能用，但不會多人同步。
 
-1. 登入 GitHub，按右上角「+」→「New repository」，輸入名稱（例如 `nsb-island`），選「Public」，按「Create repository」。
-2. 在新 repository 頁面按「uploading an existing file」，把這個資料夾裡的所有檔案（含 `data` 資料夾）拖進去，按「Commit changes」。
-   - `.nojekyll` 是隱藏檔，有些電腦看不到；沒上傳也能運作。
-3. 到「Settings」→ 左側「Pages」，在「Build and deployment」選「Deploy from a branch」，Branch 選 `main`、資料夾選 `/ (root)`，按「Save」。
-4. 等一到兩分鐘，頁面上方會出現網址，例如 `https://你的帳號.github.io/nsb-island/`。
+## 接上 Firebase（約 15 分鐘）
 
-之後要更新，只要在 repository 裡上傳新的 `index.html` 覆蓋即可。
+### 1. 建立專案
+1. 到 https://console.firebase.google.com ，按「新增專案」，取個名字（例如 `nsb-island`）。Google Analytics 可以不開。
+2. 專案建好後，在「專案總覽」按網頁圖示 `</>` 新增網頁應用程式，暱稱隨意，**不用**勾選 Firebase Hosting。
+3. 畫面會顯示一段 `firebaseConfig = { apiKey: ..., ... }`，先留著，第 5 步會用到。
 
-## 靜態網站版本的功能
+### 2. 開啟登入方式
+1. 左側「建構」→「Authentication」→「開始使用」。
+2. 「登入方式」分頁：啟用 **匿名**，再啟用 **Google**（支援電子郵件選你的信箱）。
+3. 「設定」分頁 →「授權網域」→「新增網域」：輸入 `yujyunman.github.io`。
 
-可以使用：地圖、學校旗子與標籤、區域縮放、高速公路與車流、輸入名字進入、自己的車子開到學校、飛往泰國、海洋動畫、學校視窗（校園位置、預設簡介、學校官網連結）。
+### 3. 建立 Realtime Database
+1. 左側「建構」→「Realtime Database」→「建立資料庫」。
+2. 位置建議選 **新加坡（asia-southeast1）**，離台灣最近；安全規則先選「鎖定模式」。
+3. 到「規則」分頁，把 `database.rules.json` 的內容整段貼上，把 `EDITOR_EMAIL_1` 換成你的 Google 信箱，按「發布」。
+   - 有多位編輯者時寫成：`(auth.token.email === 'a@gmail.com' || auth.token.email === 'b@gmail.com')`
 
-需要另外接後端（例如 Firebase）才會有：多人同時在線互相看到、跨瀏覽者的點擊與到訪統計、上傳海報／校園地圖／影片、修改學校簡介。
+### 4. （選用）檔案上傳
+直接上傳海報、校園地圖、影片檔需要 Cloud Storage，而 Cloud Storage 現在必須升級到 Blaze（即付即用）方案；Blaze 方案仍有免費用量。
+不升級也沒關係：編輯者可以貼上圖片網址，影片則貼 YouTube 連結，網站會直接嵌入播放。
+如果要開啟上傳：升級 Blaze →「建構」→「Storage」→「開始使用」→ 把 `storage.rules` 貼到「規則」（同樣換掉信箱）→ 在 `firebase-config.js` 把 `NSB_STORAGE` 改成 `true`。
+
+### 5. 填寫 firebase-config.js
+在 GitHub 打開 `firebase-config.js`，按鉛筆圖示編輯，把第 1 步那段設定的值填進去，並在 `NSB_EDITORS` 填入編輯者信箱（要和規則裡的一樣），按「Commit changes」。一兩分鐘後網站就會更新。
+
+```js
+window.FIREBASE_CONFIG = {
+  apiKey: "AIza...",
+  authDomain: "nsb-island.firebaseapp.com",
+  databaseURL: "https://nsb-island-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "nsb-island",
+  storageBucket: "nsb-island.firebasestorage.app",
+  appId: "1:...:web:...",
+};
+window.NSB_EDITORS = ["your.name@gmail.com"];
+window.NSB_STORAGE = false;
+```
+
+`apiKey` 是公開的識別碼，放在網站上是正常的；資料的安全由第 3 步的規則保護。
+
+## 接上 Firebase 後的功能
+
+- 每位訪客輸入名字後，車子會出現在所有人的地圖上，不用登入任何帳號（背後使用匿名登入）。
+- 「瀏覽統計」會記錄所有訪客：目前在線、今日到訪、累計到訪、最高同時在線、各校點擊次數（每個瀏覽器算一位訪客）。
+- 編輯者在「瀏覽統計」視窗按「編輯者登入」，用 Google 帳號登入後，可以在學校視窗編輯簡介、貼上海報與校園地圖網址、加入 YouTube 影片。
