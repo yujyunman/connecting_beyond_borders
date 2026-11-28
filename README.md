@@ -1,6 +1,6 @@
 # 新南向數位共學跨境合作計畫・策展島
 
-互動地圖網站：台灣與泰國的六角格小島，標出 11 所夥伴學校，有高速公路、小汽車、桃園—曼谷航線與海洋動畫。
+互動地圖網站：台灣、泰國、越南、澳洲的六角格小島，標出 11 所夥伴學校，有高速公路、小汽車、桃園出發的國際航線與海洋動畫。
 
 網址：https://yujyunman.github.io/connecting_beyond_borders/
 
@@ -9,7 +9,7 @@
 | 檔案 | 用途 |
 | --- | --- |
 | `index.html` | 整個網站 |
-| `data/taiwan.json`、`data/thailand.json` | 兩座島的六角格資料 |
+| `data/taiwan.json`、`data/thailand.json`、`data/vietnam.json`、`data/australia.json` | 各島的六角格資料 |
 | `firebase-config.js` | Firebase 設定（填好後就會啟用多人功能） |
 | `database.rules.json` | Realtime Database 安全規則 |
 | `storage.rules` | Cloud Storage 安全規則（只有要上傳檔案時才需要） |
