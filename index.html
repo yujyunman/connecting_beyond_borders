@@ -378,7 +378,7 @@ let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE =
 // overseas destinations, indexed after the 11 schools (11, 12, 13)
 const FOREIGN_DEF = [
   { key: "th", reg: "thai", file: "thailand", name: "泰國（曼谷）", short: "泰國", city: "曼谷", lat: 13.69, lon: 100.75, color: "#f2b705", hours: "約 4 小時", group: "sea", mark: "temple",
-    intro: "泰國是本計畫的跨境合作國家，合作夥伴有朱拉隆功大學、泰國法政大學與泰國農業大學。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" },
+    intro: "泰國是本計畫的跨境合作國家，合作夥伴有朱拉隆功大學、法政大學與農業大學。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" },
   { key: "vn", reg: "viet", file: "vietnam", name: "越南（河內）", short: "越南", city: "河內", lat: 21.22, lon: 105.81, color: "#e8505b", hours: "約 3 小時", group: "sea", mark: "pagoda" },
   { key: "au", reg: "aus", file: "australia", name: "澳洲（雪梨）", short: "澳洲", city: "雪梨", lat: -33.94, lon: 151.18, color: "#3fb6c9", hours: "約 9 小時", group: "au", mark: "opera" },
 ];
@@ -387,10 +387,10 @@ let FC = [];
 const OS_DEF = [
   { key: "chula", c: "th", name: "朱拉隆功大學", short: "朱拉隆功", city: "曼谷・暹羅區", lat: 13.7384, lon: 100.5322, color: "#e86aa6", founded: "1917", site: "https://www.chula.ac.th/", d: [-30, 16],
     intro: "朱拉隆功大學位於泰國曼谷暹羅區，1917 年創校，是泰國最古老的大學。" },
-  { key: "tu", c: "th", name: "泰國法政大學", short: "法政大學", city: "曼谷・帕那空區", lat: 13.7575, lon: 100.49, color: "#d6403a", founded: "1934", site: "https://tu.ac.th/", d: [-64, -14],
-    intro: "泰國法政大學（Thammasat University）1934 年創校，是泰國第二古老的大學。原始校區位於曼谷帕那空區的塔帕禪（Tha Phra Chan），另有巴吞他尼府的蘭實（Rangsit）等校區。" },
-  { key: "ku", c: "th", name: "泰國農業大學", short: "農業大學", city: "曼谷・挽卿區", lat: 13.8486, lon: 100.568, color: "#2e9e6a", founded: "1943", site: "https://www.ku.ac.th/", d: [-12, -44],
-    intro: "泰國農業大學（Kasetsart University）1943 年創校，是泰國第一所農業大學。主校區位於曼谷北部的挽卿（Bang Khen），全國另有多個分校區。" },
+  { key: "tu", c: "th", name: "法政大學", short: "法政大學", city: "曼谷・帕那空區", lat: 13.7575, lon: 100.49, color: "#d6403a", founded: "1934", site: "https://tu.ac.th/", d: [-64, -14],
+    intro: "法政大學（Thammasat University）1934 年創校，是泰國第二古老的大學。原始校區位於曼谷帕那空區的塔帕禪（Tha Phra Chan），另有巴吞他尼府的蘭實（Rangsit）等校區。" },
+  { key: "ku", c: "th", name: "農業大學", short: "農業大學", city: "曼谷・挽卿區", lat: 13.8486, lon: 100.568, color: "#2e9e6a", founded: "1943", site: "https://www.ku.ac.th/", d: [-12, -44],
+    intro: "農業大學（Kasetsart University）1943 年創校，是泰國第一所農業大學。主校區位於曼谷北部的挽卿（Bang Khen），全國另有多個分校區。" },
 ];
 let OS = [];
 const FI0 = 11, OI0 = 14, isF = (i) => i >= FI0 && i < OI0, isAbroad = (i) => i >= FI0, fcByReg = (reg) => FC.find((f) => f.reg === reg);
@@ -1221,7 +1221,7 @@ function drawShip(now) {
   if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = SHIP.tour ? "導覽中<small>點我停止</small>" : "計畫辦公室<small>點我</small>"; }
 }
 function onShip() { if (SHIP.tour) { stopTour(true); return; } openOffice(); }
-const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國朱拉隆功大學、泰國法政大學、泰國農業大學，以及越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
+const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國的朱拉隆功大學、法政大學、農業大學，以及越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
 function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
 function renderOffice() {
   const o = rows.office || {}, intro = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
