@@ -5,7 +5,7 @@ window.FIREBASE_CONFIG = {
   authDomain: "connecting-beyond-borders.firebaseapp.com",
   // Realtime Database → 資料頁上方的網址，例如
   // https://connecting-beyond-borders-default-rtdb.asia-southeast1.firebasedatabase.app
-  databaseURL: "",
+  databaseURL: "https://connecting-beyond-borders-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "connecting-beyond-borders",
   storageBucket: "connecting-beyond-borders.firebasestorage.app",
   messagingSenderId: "404658684283",
