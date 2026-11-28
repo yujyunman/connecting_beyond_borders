@@ -223,7 +223,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
   <div class="pane"><div class="ogrid" id="flyList" style="grid-template-columns:minmax(0,1fr)"></div></div>
 </dialog>
 <dialog id="officeDlg" aria-labelledby="ofT">
-  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀 11 所夥伴學校與海外三國</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
+  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀臺灣 11 校、泰國 3 校與海外三國</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
   <div class="pane" id="ofPane"></div>
 </dialog>
 <dialog id="statsDlg" aria-labelledby="stT">
@@ -378,16 +378,28 @@ let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE =
 // overseas destinations, indexed after the 11 schools (11, 12, 13)
 const FOREIGN_DEF = [
   { key: "th", reg: "thai", file: "thailand", name: "泰國（曼谷）", short: "泰國", city: "曼谷", lat: 13.69, lon: 100.75, color: "#f2b705", hours: "約 4 小時", group: "sea", mark: "temple",
-    intro: "泰國是本計畫的跨境合作國家。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" },
+    intro: "泰國是本計畫的跨境合作國家，合作夥伴有朱拉隆功大學、泰國法政大學與泰國農業大學。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" },
   { key: "vn", reg: "viet", file: "vietnam", name: "越南（河內）", short: "越南", city: "河內", lat: 21.22, lon: 105.81, color: "#e8505b", hours: "約 3 小時", group: "sea", mark: "pagoda" },
   { key: "au", reg: "aus", file: "australia", name: "澳洲（雪梨）", short: "澳洲", city: "雪梨", lat: -33.94, lon: 151.18, color: "#3fb6c9", hours: "約 9 小時", group: "au", mark: "opera" },
 ];
 let FC = [];
-const FI0 = 11, isF = (i) => i >= FI0, fcByReg = (reg) => FC.find((f) => f.reg === reg);
+// overseas partner universities, indexed after the countries (14, 15, 16)
+const OS_DEF = [
+  { key: "chula", c: "th", name: "朱拉隆功大學", short: "朱拉隆功", city: "曼谷・暹羅區", lat: 13.7384, lon: 100.5322, color: "#e86aa6", founded: "1917", site: "https://www.chula.ac.th/", d: [-30, 16],
+    intro: "朱拉隆功大學位於泰國曼谷暹羅區，1917 年創校，是泰國最古老的大學。" },
+  { key: "tu", c: "th", name: "泰國法政大學", short: "法政大學", city: "曼谷・帕那空區", lat: 13.7575, lon: 100.49, color: "#d6403a", founded: "1934", site: "https://tu.ac.th/", d: [-64, -14],
+    intro: "泰國法政大學（Thammasat University）1934 年創校，是泰國第二古老的大學。原始校區位於曼谷帕那空區的塔帕禪（Tha Phra Chan），另有巴吞他尼府的蘭實（Rangsit）等校區。" },
+  { key: "ku", c: "th", name: "泰國農業大學", short: "農業大學", city: "曼谷・挽卿區", lat: 13.8486, lon: 100.568, color: "#2e9e6a", founded: "1943", site: "https://www.ku.ac.th/", d: [-12, -44],
+    intro: "泰國農業大學（Kasetsart University）1943 年創校，是泰國第一所農業大學。主校區位於曼谷北部的挽卿（Bang Khen），全國另有多個分校區。" },
+];
+let OS = [];
+const FI0 = 11, OI0 = 14, isF = (i) => i >= FI0 && i < OI0, isAbroad = (i) => i >= FI0, fcByReg = (reg) => FC.find((f) => f.reg === reg);
+const countryOf = (i) => (isF(i) ? FC[i - FI0].key : i >= OI0 && OS[i - OI0] ? OS[i - OI0].c : null);
+const sameCountry = (a, b) => !!countryOf(a) && countryOf(a) === countryOf(b);
 const HOSTED = !!(window.claude && window.claude.use); // inside Claude, or on the Firebase back end
 const MODE = window.NSB_MODE || (HOSTED ? "claude" : "static");
 const ytId = (u) => { const m = /^https:\/\/(?:www\.|m\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u || ""); return m ? m[1] : ""; };
-const place = (i) => (isF(i) ? FC[i - FI0] : pins[i]);
+const place = (i) => (i >= OI0 ? OS[i - OI0] : isF(i) ? FC[i - FI0] : pins[i]);
 let db = null, assets = null, canEdit = false, rows = {};
 
 /* ---------------- map ---------------- */
@@ -419,6 +431,13 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     const gx = (f.lon - f.D.lon0) * f.CXc * f.U + ox, gy = -(f.lat - f.D.lat0) * f.U * K + oy, c = nearest(f.cells, gx, gy);
     Object.assign(f, { x: gx, gy, y: gy - c.h });
   }
+  OS = OS_DEF.map((def, k) => {
+    const f = FC.find((c) => c.key === def.c), used = OS_DEF.slice(0, k).map((d2) => d2._cell);
+    const tx = f.x + def.d[0], ty = f.gy + def.d[1];
+    const ok = f.cells.filter((c) => !used.includes(c) && Math.hypot(c.x - f.x, c.y - f.gy) > CR * 1.2 && Math.hypot(c.x - (f.x - 16), c.y - (f.gy - 2)) > CR * .9);
+    const cell = nearest(ok, tx, ty); def._cell = cell;
+    return { ...def, i: OI0 + k, country: f, reg: f.reg, cell, x: cell.x, gy: cell.y, y: cell.ty };
+  });
   { const sea = FC.filter((f) => f.group === "sea"); SEAB = { x0: Math.min(...sea.map((f) => f.B.x0)), x1: Math.max(...sea.map((f) => f.B.x1)), y0: Math.min(...sea.map((f) => f.B.y0)), y1: Math.max(...sea.map((f) => f.B.y1)) }; }
   { const gx = (121.232 - 121) * CX * U, gy = -(25.077 - LAT0) * U * K, c = nearest(C, gx, gy);
     TPE = { x: gx, gy, y: gy - (c.y - c.ty) }; }
@@ -493,12 +512,12 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     for (const c of f.cells.slice().sort((a, b) => a.y - b.y || a.x - b.x)) {
       const t = hexV(c.x, c.ty), b = hexV(c.x, c.y + BASE), h = hash(f.key + c.q + "," + c.r);
       g += `<polygon class="sR" points="${pts([t[1], t[2], t[3], b[3], b[2], b[1]])}"/><polygon class="sL" points="${pts([t[3], t[4], t[5], b[5], b[4], b[3]])}"/><polygon class="top" points="${pts(t)}" fill="${TOPS[c.e]}"/>`;
-      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2) continue;
+      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2 || OS.some((o) => o.cell === c)) continue;
       if (c.e <= 1 && h % 7 < 2) g += box(c.x, c.ty + 1, 5, 7 + h % 9);
       else if ((h >>> 4) % 3 < (c.e >= 2 ? 2 : 1)) { const v = (h >>> 9) % 7, cls = v === 0 ? "cn pk" : v < 4 ? "cn lt" : "cn"; g += `<line class="tk" x1="${c.x}" y1="${c.ty + 1}" x2="${c.x}" y2="${c.ty - 4}"/><circle class="${cls}" cx="${c.x}" cy="${c.ty - 8}" r="4.6"/><circle class="hl" cx="${c.x - 1.6}" cy="${c.ty - 9.8}" r="1.2"/>`; }
     }
     g += MARKS[f.mark](f.x - 16, f.y - 2);
-    f.svg = g;
+    f.svg = g; OS.forEach((o) => { if (o.c === f.key) o.svg = g; });
     foreignSvg += `<g class="foreign" data-fi="${f.i}">${g}${tower(f.x + 4, f.y)}</g>`;
     // flight arc Taoyuan -> this airport
     const a = { x: TPE.x, y: TPE.y - 6 }, b = { x: f.x + 6, y: f.y - 6 }, d = Math.hypot(b.x - a.x, b.y - a.y);
@@ -509,7 +528,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     flights += `<path class="flight glow" d="${fd}"/><path class="flight" d="${fd}"/>`;
   }
   let out = wv + deco + foreignSvg + isl + buildRoads(U) + tower(TPE.x, TPE.y) + flights;
-  for (const p of pins.slice().sort((a, b) => a.y - b.y)) {
+  for (const p of pins.concat(OS).sort((a, b) => a.y - b.y)) {
     out += `<g class="pin" data-k="${p.i}"><title>${esc(p.name)}</title>
       <ellipse cx="${p.x}" cy="${p.y}" rx="5" ry="2.4" fill="rgba(120,80,120,.22)"/>
       <circle class="ring" cx="${p.x}" cy="${p.y - 16}" r="9" stroke="${p.color}"/>
@@ -521,10 +540,11 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   svg.innerHTML = out;
   const plane = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
   labels.innerHTML = pins.map((p) => `<button class="lb" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
+    OS.map((p) => `<button class="lb hide" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}</button>`).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button>`;
+  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button>`;
   bind();
   setVB(targetVB());
   startWalk();
@@ -571,7 +591,8 @@ function zoom(reg, done) {
   state.zoom = reg;
   document.body.classList.toggle("zoomed", !!reg);
   const zf = fcByReg(reg);
-  $("#sub").textContent = zf ? `${zf.short}・從桃園國際機場飛抵${zf.city}` : reg ? `${REG[reg][0]}・${pins.filter((p) => p.reg === reg).length} 所夥伴學校` : "11 所夥伴學校・點選校名進入該區域與學校展示";
+  const zn = zf ? OS.filter((o) => o.c === zf.key).length : 0;
+  $("#sub").textContent = zf ? `${zf.short}・${zn ? zn + " 所夥伴大學・" : ""}從桃園國際機場飛抵${zf.city}` : reg ? `${REG[reg][0]}・${pins.filter((p) => p.reg === reg).length} 所夥伴學校` : "11 所夥伴學校・點選校名進入該區域與學校展示";
   apply();
   flyTo(targetVB(), done);
 }
@@ -582,8 +603,7 @@ function layout() {
   const m = svg.getScreenCTM(); if (!m) return;
   const toPx = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
   const W = innerWidth, H = innerHeight, gap = 6;
-  const els = [...labels.children];
-  const P = pins.map((p) => ({ p, at: toPx(p.x, p.y - 16), el: els[p.i] }));
+  const P = pins.concat(OS).map((p) => ({ p, at: toPx(p.x, p.y - 16), el: labels.querySelector(`.lb[data-k="${p.i}"]`) }));
   { const put = (el, x, y, show) => { el.classList.toggle("hide", !show); if (!show) return; el.style.left = Math.max(6, Math.min(W - el.offsetWidth - 6, x)) + "px"; el.style.top = Math.max(6, y) + "px"; };
     const a = toPx(TPE.x, TPE.y - 18), ea = $("#apTPE"), zf = fcByReg(state.zoom);
     put(ea, a.x - ea.offsetWidth - 12, a.y - ea.offsetHeight - 6, !state.zoom || state.zoom === "north" || !!zf);
@@ -600,7 +620,10 @@ function layout() {
     // zoomed: labels sit beside their own pins, others hidden
     const col = P.filter((q) => q.p.reg === state.zoom).sort((a, b) => a.at.y - b.at.y);
     P.forEach((q) => q.el.classList.toggle("hide", q.p.reg !== state.zoom));
-    col.forEach((q) => { q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; q.y = q.at.y - q.h / 2; q.x = q.at.x + 16; if (q.x + q.w > W - 6) q.x = q.at.x - 16 - q.w; });
+    // overseas campuses: one column to the left of the pins, clear of the airport label on the right
+    const leftCol = !!fcByReg(state.zoom) && col.length > 0, lx = leftCol ? Math.min(...col.map((q) => q.at.x)) - 26 : 0;
+    col.forEach((q) => { q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; q.y = q.at.y - q.h / 2;
+      if (leftCol) q.x = Math.max(6, lx - q.w); else { q.x = q.at.x + 16; if (q.x + q.w > W - 6) q.x = q.at.x - 16 - q.w; } });
     for (let k = 1; k < col.length; k++) for (let j = 0; j < k; j++) {
       const A = col[j], Bq = col[k];
       if (A.x < Bq.x + Bq.w && Bq.x < A.x + A.w && Bq.y < A.y + A.h + gap) Bq.y = A.y + A.h + gap;
@@ -609,7 +632,8 @@ function layout() {
     lines.innerHTML = col.map((q) => { const ex = q.x > q.at.x ? q.x : q.x + q.w; return `<path d="M${q.at.x.toFixed(1)} ${q.at.y.toFixed(1)}L${ex.toFixed(1)} ${(q.y + q.h / 2).toFixed(1)}" stroke="${q.p.color}" stroke-width="1.5" fill="none"/>`; }).join("");
     return;
   }
-  P.forEach((q) => q.el.classList.remove("hide"));
+  P.forEach((q) => q.el.classList.toggle("hide", q.p.i >= OI0));
+  P.splice(pins.length);
   const left = toPx(B.x0, 0).x - 14, right = toPx(B.x1, 0).x + 14;
   for (const side of ["L", "R"]) {
     const col = P.filter((q) => q.p.side === side).sort((a, b) => a.at.y - b.at.y);
@@ -628,18 +652,18 @@ function layout() {
 const isDim = (p) => (state.region && p.reg !== state.region) || (state.school != null && p.i !== state.school);
 function apply() {
   state.region = state.zoom;
-  document.querySelectorAll(".pin").forEach((g) => { const p = pins[+g.dataset.k]; g.classList.toggle("dim", isDim(p)); g.classList.toggle("on", state.school === p.i); });
-  document.querySelectorAll(".lb[data-k]").forEach((b) => { const p = pins[+b.dataset.k]; b.classList.toggle("dim", isDim(p)); b.classList.toggle("on", state.school === p.i); });
+  document.querySelectorAll(".pin").forEach((g) => { const p = place(+g.dataset.k); g.classList.toggle("dim", isDim(p)); g.classList.toggle("on", state.school === p.i); });
+  document.querySelectorAll(".lb[data-k]").forEach((b) => { const p = place(+b.dataset.k); b.classList.toggle("dim", isDim(p)); b.classList.toggle("on", state.school === p.i); });
   document.querySelectorAll(".rg button[data-r]").forEach((b) => b.setAttribute("aria-pressed", state.zoom === b.dataset.r));
   layout();
 }
 function openSchool(k) {
   if (SHIP.tour) stopTour(false);
-  bump(pins[k].key);
-  const p = pins[k];
+  bump(place(k).key);
+  const p = place(k);
   state.school = k;
   const show = () => { if (state.school !== k) return; state.tab = "map"; state.vid = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
-  if (isF(meS.at) && meS.entered) { if (dlg.open) dlg.close(); state.school = k; zoom(innerWidth >= 900 ? null : p.reg); goTo(k, () => { if (state.zoom !== p.reg) zoom(p.reg, show); else show(); }); return; }
+  if (isAbroad(meS.at) && meS.entered && !sameCountry(meS.at, k)) { if (dlg.open) dlg.close(); state.school = k; zoom(innerWidth >= 900 ? null : p.reg); goTo(k, () => { if (state.zoom !== p.reg) zoom(p.reg, show); else show(); }); return; }
   if (state.zoom !== p.reg) zoom(p.reg); else apply();
   goTo(k, show);
 }
@@ -651,7 +675,7 @@ function flyAbroad(i) {
   state.school = null;
   if (meS.at === i) { zoom(f.reg); toast(`你已經在${f.short}囉！`); return; }
   zoom(innerWidth >= 900 ? null : "north");
-  toast(isF(meS.at) ? `出發！經桃園國際機場前往${f.short}` : "出發！開往桃園國際機場");
+  toast(sameCountry(meS.at, i) ? `出發！前往${f.short}${f.city}機場` : isAbroad(meS.at) ? `出發！經桃園國際機場前往${f.short}` : "出發！開往桃園國際機場");
   goTo(i, () => { zoom(f.reg); toast(`抵達${f.short}${f.city}！`); });
 }
 function pickFlight() {
@@ -815,16 +839,24 @@ function roadPath(a, b) {
   const edges = []; let c = b; while (prev[c]) { edges.unshift(prev[c].e); c = prev[c].from; }
   return edges;
 }
+function drive(a, b) {
+  // short straight drive on an overseas island (no road network there)
+  const n = Math.max(2, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / STEP)), pts = [];
+  for (let k = 0; k <= n; k++) { const t = k / n; pts.push([a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t]); }
+  return { pts, len: n * STEP };
+}
 function legFromTPE(i) {
-  // the way from Taoyuan airport to destination i: a flight abroad, or roads to a school
+  // the way from Taoyuan airport to destination i: a flight abroad (plus a drive to a campus there), or roads to a school
   if (isF(i)) { const f = place(i); return { pts: f.fly.slice(), len: f.fly.len, air: [[0, f.fly.length]] }; }
+  if (i >= OI0) { const o = place(i), f = o.country, d = drive({ x: f.x, y: f.y }, o); return { pts: f.fly.concat(d.pts.slice(1)), len: f.fly.len + d.len, air: [[0, f.fly.length]] }; }
   const lk = RG.link[i], pts = [lift([RG.node.tpe])[0]]; let len = lk.w;
   for (const e of roadPath("tpe", lk.node)) { pts.push(...e.pts.slice(1)); len += e.w; }
   pts.push(...lk.pts.slice().reverse().slice(1));
   return { pts, len, air: [] };
 }
 function route(ai, bi) {
-  if (!isF(ai) && !isF(bi)) return roadRoute(pins[ai], pins[bi]);
+  if (!isAbroad(ai) && !isAbroad(bi)) return roadRoute(pins[ai], pins[bi]);
+  if (sameCountry(ai, bi)) { const d = drive(place(ai), place(bi)); return { pts: d.pts, len: d.len, air: [] }; }
   // any trip abroad goes through Taoyuan: A -> TPE -> B
   const a = legFromTPE(ai), b = legFromTPE(bi), n = a.pts.length;
   const pts = a.pts.slice().reverse(), air = a.air.map(([s2, e2]) => [n - e2, n - s2]);
@@ -1112,7 +1144,7 @@ function totals() {
 }
 function renderStats() {
   const T = totals(), now = everyone().length;
-  const rows = pins.map((p) => ({ key: p.key, name: p.name, short: p.short, color: p.color })).concat(FC.map((f) => ({ key: f.key, name: "飛往" + f.name, short: "飛" + f.short, color: f.color })))
+  const rows = pins.map((p) => ({ key: p.key, name: p.name, short: p.short, color: p.color })).concat(OS.map((o) => ({ key: o.key, name: o.name, short: o.short, color: o.color })), FC.map((f) => ({ key: f.key, name: "飛往" + f.name, short: "飛" + f.short, color: f.color })))
     .map((r) => ({ ...r, n: T.clicks[r.key] || 0, mine: (ST.mine ? num0(ST.mine.clicks[r.key]) : ST.local[r.key] || 0) }))
     .sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, "zh-Hant"));
   const max = Math.max(1, ...rows.map((r) => r.n)), total = rows.reduce((a, r) => a + r.n, 0);
@@ -1189,12 +1221,12 @@ function drawShip(now) {
   if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = SHIP.tour ? "導覽中<small>點我停止</small>" : "計畫辦公室<small>點我</small>"; }
 }
 function onShip() { if (SHIP.tour) { stopTour(true); return; } openOffice(); }
-const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國、越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
+const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國朱拉隆功大學、泰國法政大學、泰國農業大學，以及越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
 function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
 function renderOffice() {
   const o = rows.office || {}, intro = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
   const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : "", site = https(o.site);
-  const stops = pins.concat(FC);
+  const stops = pins.concat(FC.slice(0, 1), OS, FC.slice(1));
   $("#ofPane").innerHTML = `<div class="oinfo" id="ofView">
       <h3>計畫簡介</h3><p class="intro">${esc(intro)}</p>
       <h3>聯絡方式</h3><p class="intro">${contact ? esc(contact) : '<span class="note">由計畫辦公室提供</span>'}</p>
@@ -1241,7 +1273,7 @@ function shipVisit(i) {
 }
 function startTour() {
   $("#officeDlg").close(); if (dlg.open) dlg.close();
-  const seq = pins.slice().sort((a, b) => b.lat - a.lat).map((p) => p.i).concat(FC.map((f) => f.i));
+  const seq = pins.slice().sort((a, b) => b.lat - a.lat).map((p) => p.i).concat([FC[0].i], OS.map((o) => o.i), FC.slice(1).map((f) => f.i));
   SHIP.tour = { seq, k: 0, timer: 0 };
   const step = () => {
     const T = SHIP.tour; if (!T) return;
@@ -1297,7 +1329,7 @@ function gate() {
 
 /* ---------------- showcase window ---------------- */
 const row = () => rows[place(state.school).key] || {};
-const regName = (p) => (p.foreign ? p.short : REG[p.reg][0]);
+const regName = (p) => (p.foreign ? p.short : p.country ? p.country.short : REG[p.reg][0]);
 function renderDlg() {
   if (state.school == null) return;
   const p = place(state.school), r = row();
@@ -1354,7 +1386,7 @@ function renderDlg() {
 }
 function miniMap(p) {
   const s = 150, vb = [p.x - s, p.y - s * 0.7, s * 2, s * 1.4];
-  return `<svg viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} 位置"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#bfe8f7" rx="12"/>${p.foreign ? p.svg : islandSvg}
+  return `<svg viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} 位置"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#bfe8f7" rx="12"/>${p.svg || islandSvg}
     <circle cx="${p.x}" cy="${p.y - 16}" r="16" fill="none" stroke="${p.color}" stroke-width="2.5"/><line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${p.y - 12}" stroke="#3a2a22" stroke-width="1.6"/><circle cx="${p.x}" cy="${p.y - 16}" r="6.5" fill="${p.color}" stroke="#fff" stroke-width="1.8"/></svg>`;
 }
 const say = (t) => { const s = $("#st"); if (s) s.textContent = t; };
