@@ -1086,26 +1086,27 @@ function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.s
 /* ---------------- project office airship ---------------- */
 function shipSvg() {
   // cute blimp, nose toward +x; the envelope carries the office's name
-  return `<ellipse cx="0" cy="34" rx="26" ry="5" fill="rgba(120,80,130,.16)"/>
+  return `<ellipse cx="0" cy="34" rx="26" ry="5" fill="rgba(120,80,130,.16)"/><g id="shipBody">
   <path d="M-30 -2 L-40 -12 L-36 -2 L-40 8 Z" fill="#ff7aa2" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>
   <ellipse cx="0" cy="-2" rx="34" ry="14" fill="#ffb3c7" stroke="#fff" stroke-width="1.6"/>
   <path d="M-14 -15.4 Q-17 -2 -14 11.4 M14 -15.4 Q17 -2 14 11.4" fill="none" stroke="#fff" stroke-width="1.4" opacity=".8"/>
   <ellipse cx="-9" cy="-8" rx="13" ry="3.4" fill="#fff" opacity=".45"/>
-  <text x="0" y="1.2" text-anchor="middle" font-size="7.6" fill="#fff" font-family="Huninn, Noto Sans TC, sans-serif" stroke="#ff7aa2" stroke-width="1.6" paint-order="stroke">計畫辦公室</text>
   <circle cx="28" cy="-3.5" r="1.3" fill="#4a3b5c"/><ellipse cx="25.5" cy="1" rx="2" ry="1" fill="#ff8fb1"/>
   <path d="M-6 11.6 L-8 16 M6 11.6 L8 16" stroke="#c49a83" stroke-width="1"/>
   <rect x="-12" y="15.5" width="24" height="8" rx="4" fill="#fffaf3" stroke="#ff9fbe" stroke-width="1.2"/>
   <circle cx="-6" cy="19.5" r="1.6" fill="#8fd6ff"/><circle cx="0" cy="19.5" r="1.6" fill="#8fd6ff"/><circle cx="6" cy="19.5" r="1.6" fill="#8fd6ff"/>
   <g class="prop"><ellipse cx="-14.5" cy="19.5" rx=".9" ry="4.2" fill="#b6a8c6"/></g>
   <path d="M12 21 L20 27 L28 27" fill="none" stroke="#c49a83" stroke-width=".8"/>
-  <path d="M20 27 L35 27 L33 31 L20 31 Z" fill="#ffd25e" stroke="#fff" stroke-width=".8"/>`;
+  <path d="M20 27 L35 27 L33 31 L20 31 Z" fill="#ffd25e" stroke="#fff" stroke-width=".8"/></g>
+  <text x="0" y="1.2" text-anchor="middle" font-size="7.6" fill="#fff" font-family="Huninn, Noto Sans TC, sans-serif" stroke="#ff7aa2" stroke-width="1.6" paint-order="stroke">計畫辦公室</text>`;
 }
-const SHIP = { x: 0, y: 0, a: null, tour: null, placed: false };
+const SHIP = { x: 0, y: 0, a: null, tour: null, placed: false, face: 1, ox: 0 };
 function shipHome() {
   if (innerWidth >= 900 && THB) return { x: (THB.x0 + THB.x1) / 2 + 30, y: Math.max(B.y0 + 60, THB.y0 - 80) };
   return { x: B.x0 - B.w * 0.08, y: B.y0 + B.h * 0.8 };
 }
 function flyShip(x, y, cb) {
+  SHIP.x += SHIP.ox; SHIP.ox = 0;
   const d = Math.hypot(x - SHIP.x, y - SHIP.y), dur = reduce ? 0 : Math.min(3200, Math.max(900, d * 4));
   SHIP.a = { x0: SHIP.x, y0: SHIP.y, x1: x, y1: y, t0: performance.now(), dur, cb };
   if (!dur) { SHIP.x = x; SHIP.y = y; SHIP.a = null; cb && cb(); }
@@ -1115,14 +1116,22 @@ function drawShip(now) {
   if (!B) return;
   if (!SHIP.placed) { const h = shipHome(); SHIP.x = h.x; SHIP.y = h.y; SHIP.placed = true; }
   const a = SHIP.a;
+  // drift back and forth while idle; a flight starts from wherever the drift has taken it
+  if (!a && !reduce) {
+    const ox = Math.sin(now / 2600) * 42, v = Math.cos(now / 2600);
+    SHIP.ox = ox; if (Math.abs(v) > .05) SHIP.face = v > 0 ? 1 : -1;
+  }
   if (a) {
     const t = Math.min(1, (now - a.t0) / a.dur), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
     SHIP.x = a.x0 + (a.x1 - a.x0) * e; SHIP.y = a.y0 + (a.y1 - a.y0) * e - Math.sin(Math.PI * t) * 30;
+    if (Math.abs(a.x1 - a.x0) > 2) SHIP.face = a.x1 > a.x0 ? 1 : -1;
     if (t >= 1) { SHIP.a = null; SHIP.y = a.y1; a.cb && a.cb(); }
   }
-  $("#ship").setAttribute("transform", `translate(${SHIP.x.toFixed(1)} ${SHIP.y.toFixed(1)})`);
+  const sx = SHIP.x + (SHIP.a ? 0 : SHIP.ox);
+  $("#ship").setAttribute("transform", `translate(${sx.toFixed(1)} ${SHIP.y.toFixed(1)})`);
+  const body = document.getElementById("shipBody"); if (body) body.setAttribute("transform", SHIP.face < 0 ? "scale(-1 1)" : "");
   const m = svg.getScreenCTM(); if (!m) return;
-  const px = m.a * SHIP.x + m.c * (SHIP.y + 36) + m.e, py = m.b * SHIP.x + m.d * (SHIP.y + 36) + m.f, tag = $("#shipTag");
+  const px = m.a * sx + m.c * (SHIP.y + 36) + m.e, py = m.b * sx + m.d * (SHIP.y + 36) + m.f, tag = $("#shipTag");
   tag.style.left = px.toFixed(1) + "px"; tag.style.top = py.toFixed(1) + "px";
   tag.style.display = px < -60 || px > innerWidth + 60 || py < -20 || py > innerHeight ? "none" : "";
   const label = SHIP.tour ? "導覽中・點我停止" : "計畫辦公室";
