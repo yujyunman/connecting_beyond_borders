@@ -1162,15 +1162,7 @@ function renderStats() {
   $("#stPane").innerHTML = `<div class="kpis">${kp("目前在線", now)}${kp("今日到訪", live ? T.todayN : (ST.mine ? 1 : 0))}${kp("累計到訪人數", live ? T.visitors : 0)}${kp("最高同時在線", T.peak)}</div>
     <h3 style="margin:0 0 8px;font-weight:400">各校點擊次數・共 ${total.toLocaleString("zh-TW")} 次</h3>
     <ul class="bars">${rows.map((r) => `<li><span class="nm" title="${esc(r.name)}">${esc(innerWidth < 600 ? r.short : r.name)}</span><span class="tr"><i style="width:${(r.n / max * 100).toFixed(1)}%;background:${r.color}"></i></span><span class="n">${r.n.toLocaleString("zh-TW")}${r.mine ? ` <small>你 ${r.mine}</small>` : ""}</span></li>`).join("")}</ul>
-    <p class="note" style="margin-top:14px">${live ? "統計會即時更新。每位瀏覽者各自記錄，只存次數，不存名字。" : HOSTED ? "目前無法連上統計資料，只顯示你這次的點擊。" : "目前只顯示你這次的點擊。"}${MODE === "firebase" ? "所有訪客都會被記錄（每個瀏覽器算一位訪客）。" : HOSTED ? "只有登入 Claude、且有參與權限的瀏覽者會被記錄；未登入或僅能檢視的訪客不會列入。" : "這個版本是靜態網站，不會跨瀏覽者記錄統計。"}</p>
-    <div class="tools"><button class="btn ghost" id="stCopy">複製統計</button>${MODE === "firebase" && window.NSB_AUTH ? (window.NSB_AUTH.anonymous ? '<button class="btn ghost" id="edIn">編輯者登入</button>' : `<button class="btn ghost" id="edOut">登出${window.NSB_AUTH.isEditor ? "編輯者" : "（此帳號不是編輯者）"}</button>`) : ""}<span class="status" id="stMsg"></span></div>`;
-  const ei = $("#edIn"), eo = $("#edOut");
-  if (ei) ei.onclick = () => window.NSB_AUTH.signIn().catch(() => ($("#stMsg").textContent = "登入失敗，請允許彈出視窗後再試。"));
-  if (eo) eo.onclick = () => window.NSB_AUTH.signOut();
-  $("#stCopy").onclick = () => {
-    const txt = [`新南向數位共學跨境合作計畫・瀏覽統計（${today()}）`, `目前在線 ${now} 人｜今日到訪 ${T.todayN} 人｜累計到訪 ${T.visitors} 人｜最高同時在線 ${T.peak} 人`, ...rows.map((r) => `${r.name}\t${r.n}`)].join("\n");
-    navigator.clipboard.writeText(txt).then(() => ($("#stMsg").textContent = "已複製"), () => ($("#stMsg").textContent = "無法複製"));
-  };
+    <p class="note" style="margin-top:14px">${live ? "統計會即時更新。每位瀏覽者各自記錄，只存次數，不存名字。" : HOSTED ? "目前無法連上統計資料，只顯示你這次的點擊。" : "目前只顯示你這次的點擊。"}${MODE === "firebase" ? "所有訪客都會被記錄（每個瀏覽器算一位訪客）。" : HOSTED ? "只有登入 Claude、且有參與權限的瀏覽者會被記錄；未登入或僅能檢視的訪客不會列入。" : "這個版本是靜態網站，不會跨瀏覽者記錄統計。"}</p>`;
 }
 function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.showModal(); }
 
