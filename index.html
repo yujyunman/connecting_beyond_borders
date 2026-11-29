@@ -1221,14 +1221,17 @@ function drawShip(now) {
   if (tag.dataset.l !== label) { tag.dataset.l = label; tag.innerHTML = SHIP.tour ? "導覽中<small>點我停止</small>" : "計畫辦公室<small>點我</small>"; }
 }
 function onShip() { if (SHIP.tour) { stopTour(true); return; } openOffice(); }
+const OFFICE_GOAL = "為引導國內大學校院因應數位教育之需求及未來發展趨勢，本計畫鼓勵大學校院以磨課師課程形式擴散學術成果至新南向國家。各校應基於學校永續發展目的，開發具特色的創新數位課程、推動跨國共學與共授課程，鏈結國外姊妹校及新南向國家，共同推展數位學習創新應用，以精進數位學習的推展。";
 const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國的朱拉隆功大學、法政大學、農業大學，以及越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
 function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
 function renderOffice() {
   const o = rows.office || {}, intro = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
   const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : "", site = https(o.site);
+  const goal = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
   const stops = pins.concat(FC.slice(0, 1), OS, FC.slice(1));
   $("#ofPane").innerHTML = `<div class="oinfo" id="ofView">
       <h3>計畫簡介</h3><p class="intro">${esc(intro)}</p>
+      <h3>計畫目標</h3><p class="intro">${esc(goal)}</p>
       <h3>聯絡方式</h3><p class="intro">${contact ? esc(contact) : '<span class="note">由計畫辦公室提供</span>'}</p>
       <div class="tools">${site ? `<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener">計畫網站 ↗</a>` : ""}${canEdit ? '<button class="btn ghost" data-of="edit">編輯計畫資訊</button>' : ""}</div>
     </div>
@@ -1243,18 +1246,20 @@ async function onOffice(e) {
   if (act === "tour") { startTour(); return; }
   if (act === "edit") {
     $("#ofView").innerHTML = `<h3>計畫簡介</h3><textarea id="ofIntroT" aria-label="計畫簡介"></textarea>
+      <h3>計畫目標</h3><textarea id="ofGoalT" aria-label="計畫目標"></textarea>
       <h3>聯絡方式</h3><textarea id="ofContactT" style="min-height:90px" aria-label="聯絡方式"></textarea>
       <h3>計畫網站</h3><input type="url" id="ofSiteT" placeholder="https://" aria-label="計畫網站">
       <div class="tools"><button class="btn" data-of="save">儲存</button><button class="btn ghost" data-of="cancel">取消</button></div>`;
     $("#ofIntroT").value = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
     $("#ofContactT").value = typeof o.contact === "string" ? o.contact : "";
+    $("#ofGoalT").value = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
     $("#ofSiteT").value = typeof o.site === "string" ? o.site : "";
     $("#ofIntroT").focus();
   } else if (act === "cancel") renderOffice();
   else if (act === "save") {
     const site = $("#ofSiteT").value.trim();
     if (site && !https(site)) { $("#ofMsg").textContent = "網址請以 https:// 開頭。"; return; }
-    const next = { intro: $("#ofIntroT").value.slice(0, 5000), contact: $("#ofContactT").value.slice(0, 1000), site };
+    const next = { intro: $("#ofIntroT").value.slice(0, 5000), goal: $("#ofGoalT").value.slice(0, 5000), contact: $("#ofContactT").value.slice(0, 1000), site };
     t.disabled = true; $("#ofMsg").textContent = "儲存中…";
     try { if (!db) throw 0; await db.doc("schools/office").set(next); rows.office = next; renderOffice(); $("#ofMsg").textContent = "已儲存。"; }
     catch { t.disabled = false; $("#ofMsg").textContent = "儲存失敗，請確認你是編輯者。"; }
