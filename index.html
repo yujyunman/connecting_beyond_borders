@@ -1263,11 +1263,14 @@ function avatar(l) {
     ${l.bow ? `<path d="M50 80 L41 75 L41 85 Z M50 80 L59 75 L59 85 Z" fill="#e8505b" stroke="#fff" stroke-width="1"/><circle cx="50" cy="80" r="2.4" fill="#c73b47"/>` : ""}
   </svg>`;
 }
+const OFFICE_CONTACT = "Email：elmo@nycu.edu.tw";
+// escape the text, then turn e-mail addresses into mailto links (the address stays visible as text)
+const linkMail = (t) => esc(t).replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`);
 const OFFICE_GOAL = "為引導國內大學校院因應數位教育之需求及未來發展趨勢，本計畫鼓勵大學校院以磨課師課程形式擴散學術成果至新南向國家。各校應基於學校永續發展目的，開發具特色的創新數位課程、推動跨國共學與共授課程，鏈結國外姊妹校及新南向國家，共同推展數位學習創新應用，以精進數位學習的推展。";
 function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
 function renderOffice() {
   const o = rows.office || {};
-  const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : "", site = https(o.site);
+  const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : OFFICE_CONTACT, site = https(o.site);
   const goal = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
   const desc = typeof o.desc === "string" && o.desc.trim() ? o.desc : OFFICE_DESC;
   const stops = pins.concat(FC.slice(0, 1), OS, FC.slice(1));
@@ -1275,7 +1278,7 @@ function renderOffice() {
       <h3>計畫說明</h3><p class="intro">${esc(desc)}</p>
       <h3>計畫目標</h3><p class="intro">${esc(goal)}</p>
       <h3>計畫主持人</h3><div class="pis">${LEADS.map((l) => `<div class="pi"><small>${esc(l.role)}</small><span>${esc(l.school)}</span><b>${esc(l.name)}</b>${avatar(l)}</div>`).join("")}</div>
-      <h3>聯絡方式</h3><p class="intro">${contact ? esc(contact) : '<span class="note">由計畫辦公室提供</span>'}</p>
+      <h3>聯絡方式</h3><p class="intro">${linkMail(contact)}</p>
       <div class="tools">${site ? `<a class="btn ghost" href="${esc(site)}" target="_blank" rel="noopener">計畫網站 ↗</a>` : ""}${canEdit ? '<button class="btn ghost" data-of="edit">編輯計畫資訊</button>' : ""}</div>
     </div>
     <h3 style="margin:18px 0 8px;font-weight:400">搭飛行船參觀</h3>
@@ -1293,7 +1296,7 @@ async function onOffice(e) {
       <h3>聯絡方式</h3><textarea id="ofContactT" style="min-height:90px" aria-label="聯絡方式"></textarea>
       <h3>計畫網站</h3><input type="url" id="ofSiteT" placeholder="https://" aria-label="計畫網站">
       <div class="tools"><button class="btn" data-of="save">儲存</button><button class="btn ghost" data-of="cancel">取消</button></div>`;
-    $("#ofContactT").value = typeof o.contact === "string" ? o.contact : "";
+    $("#ofContactT").value = typeof o.contact === "string" && o.contact.trim() ? o.contact : OFFICE_CONTACT;
     $("#ofDescT").value = typeof o.desc === "string" && o.desc.trim() ? o.desc : OFFICE_DESC;
     $("#ofGoalT").value = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
     $("#ofSiteT").value = typeof o.site === "string" ? o.site : "";
