@@ -1225,16 +1225,14 @@ function drawShip(now) {
 function onShip() { if (SHIP.tour) { stopTour(true); return; } openOffice(); }
 const OFFICE_DESC = "為了使學校、教師教學與課程能即時反應不斷發展的社會需求及自學需要，本部於 103 年起陸續推動「新一代數位學習計畫」、「數位學習深耕計畫」與「第二期數位學習深耕計畫」，藉由鼓勵學校推動相關工作，讓學校從發展磨課師課程、系列課程，到布建數位學習支持機制，形成制度化的推廣與落實模式，並從中試行向國際推展。\n\n新南向政策是我國自 105 年起推動的重要國際合作戰略，其中教育部特別重視「人才交流」與「學習資源共享」。過去幾年，政府鼓勵東南亞學生來台就學，也推動臺灣學生赴南向國家實習或交換，培養跨文化理解與國際移動力。這樣的雙向互動不僅促進語言與文化的交流，更有助於形成長遠的合作網絡。數位學習也順應此政策向新南向國家推展，並有所成果。\n\n為持續擴展數位課程南向輸出，本期計畫強調「承先啟後」與「創新拓展」。一方面，鼓勵各校以既有成果為基礎，強化課程品質，發展更多具特色與創新的數位課程；另一方面，藉由相關推廣策略，如鏈結國外姊妹校或友校、或與國際組織及國際平臺合作，建立更有力的國際學術合作關係，進而達成學校永續發展目標。";
 const OFFICE_GOAL = "為引導國內大學校院因應數位教育之需求及未來發展趨勢，本計畫鼓勵大學校院以磨課師課程形式擴散學術成果至新南向國家。各校應基於學校永續發展目的，開發具特色的創新數位課程、推動跨國共學與共授課程，鏈結國外姊妹校及新南向國家，共同推展數位學習創新應用，以精進數位學習的推展。";
-const OFFICE_DEFAULT = "新南向數位共學跨境合作計畫由臺灣 11 所夥伴學校共同參與，並與泰國的朱拉隆功大學、法政大學、農業大學，以及越南、澳洲進行跨境交流。搭上計畫辦公室飛行船，可以逐一參觀各校與海外三國，或一次走完全部導覽。";
 function openOffice() { renderOffice(); const d = $("#officeDlg"); if (!d.open) d.showModal(); }
 function renderOffice() {
-  const o = rows.office || {}, intro = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
+  const o = rows.office || {};
   const contact = typeof o.contact === "string" && o.contact.trim() ? o.contact : "", site = https(o.site);
   const goal = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
   const desc = typeof o.desc === "string" && o.desc.trim() ? o.desc : OFFICE_DESC;
   const stops = pins.concat(FC.slice(0, 1), OS, FC.slice(1));
   $("#ofPane").innerHTML = `<div class="oinfo" id="ofView">
-      <h3>計畫簡介</h3><p class="intro">${esc(intro)}</p>
       <h3>計畫說明</h3><p class="intro">${esc(desc)}</p>
       <h3>計畫目標</h3><p class="intro">${esc(goal)}</p>
       <h3>聯絡方式</h3><p class="intro">${contact ? esc(contact) : '<span class="note">由計畫辦公室提供</span>'}</p>
@@ -1250,23 +1248,21 @@ async function onOffice(e) {
   const act = t.dataset.of, o = rows.office || {};
   if (act === "tour") { startTour(); return; }
   if (act === "edit") {
-    $("#ofView").innerHTML = `<h3>計畫簡介</h3><textarea id="ofIntroT" aria-label="計畫簡介"></textarea>
-      <h3>計畫說明</h3><textarea id="ofDescT" style="min-height:260px" aria-label="計畫說明"></textarea>
+    $("#ofView").innerHTML = `<h3>計畫說明</h3><textarea id="ofDescT" style="min-height:260px" aria-label="計畫說明"></textarea>
       <h3>計畫目標</h3><textarea id="ofGoalT" aria-label="計畫目標"></textarea>
       <h3>聯絡方式</h3><textarea id="ofContactT" style="min-height:90px" aria-label="聯絡方式"></textarea>
       <h3>計畫網站</h3><input type="url" id="ofSiteT" placeholder="https://" aria-label="計畫網站">
       <div class="tools"><button class="btn" data-of="save">儲存</button><button class="btn ghost" data-of="cancel">取消</button></div>`;
-    $("#ofIntroT").value = typeof o.intro === "string" && o.intro.trim() ? o.intro : OFFICE_DEFAULT;
     $("#ofContactT").value = typeof o.contact === "string" ? o.contact : "";
     $("#ofDescT").value = typeof o.desc === "string" && o.desc.trim() ? o.desc : OFFICE_DESC;
     $("#ofGoalT").value = typeof o.goal === "string" && o.goal.trim() ? o.goal : OFFICE_GOAL;
     $("#ofSiteT").value = typeof o.site === "string" ? o.site : "";
-    $("#ofIntroT").focus();
+    $("#ofDescT").focus();
   } else if (act === "cancel") renderOffice();
   else if (act === "save") {
     const site = $("#ofSiteT").value.trim();
     if (site && !https(site)) { $("#ofMsg").textContent = "網址請以 https:// 開頭。"; return; }
-    const next = { intro: $("#ofIntroT").value.slice(0, 5000), desc: $("#ofDescT").value.slice(0, 8000), goal: $("#ofGoalT").value.slice(0, 5000), contact: $("#ofContactT").value.slice(0, 1000), site };
+    const next = { desc: $("#ofDescT").value.slice(0, 8000), goal: $("#ofGoalT").value.slice(0, 5000), contact: $("#ofContactT").value.slice(0, 1000), site };
     t.disabled = true; $("#ofMsg").textContent = "儲存中…";
     try { if (!db) throw 0; await db.doc("schools/office").set(next); rows.office = next; renderOffice(); $("#ofMsg").textContent = "已儲存。"; }
     catch { t.disabled = false; $("#ofMsg").textContent = "儲存失敗，請確認你是編輯者。"; }
@@ -1481,7 +1477,7 @@ async function onPane(e) {
         const next = {}; snap.docs.forEach((s) => { if (s.exists) next[s.id] = s.data() || {}; });
         rows = next;
         if (dlg.open && !document.getElementById("introT")) renderDlg();
-        if ($("#officeDlg").open && !document.getElementById("ofIntroT")) renderOffice();
+        if ($("#officeDlg").open && !document.getElementById("ofDescT")) renderOffice();
       }, () => {});
     }
     if (dlg.open) renderDlg();
