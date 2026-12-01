@@ -1427,15 +1427,16 @@ function renderDlg() {
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
       : `<div class="empty"><div><b>尚未上傳計畫海報</b>${ed ? (assets ? "上傳 JPG、PNG 或 WebP 圖片（20 MB 以內）" : "貼上海報圖片的網址") : "海報由計畫編輯者上傳後顯示於此。"}<div class="tools" style="justify-content:center">${up("posterId", "image/*", "上傳海報")}</div></div></div>`) + status;
   } else {
-    const vids = Array.isArray(r.videos) ? r.videos.filter((v) => v && (blob(v.id) || https(v.url))) : [];
+    const own = Array.isArray(r.videos) ? r.videos.filter((v) => v && (blob(v.id) || https(v.url))) : [];
+    const vids = own.length ? own : (VIDEOS[p.key] || []);
     if (state.vid >= vids.length) state.vid = 0;
     const v = vids[state.vid];
-    const yt = v && MODE === "firebase" ? ytId(https(v.url)) : "";
+    const yt = v && MODE !== "claude" ? ytId(https(v.url)) : "";
     const player = v ? (yt ? `<div style="position:relative;aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/${yt}" title="${esc(v.title || "課程影片")}" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe></div>` : blob(v.id) ? `<video class="media" controls preload="metadata" src="${blob(v.id)}"></video>`
       : `<div class="empty"><div><b>${esc(v.title || "外部影片")}</b>此影片放在外部平台，請在新分頁播放。<div class="tools" style="justify-content:center"><a class="btn" href="${esc(https(v.url))}" target="_blank" rel="noopener">開啟影片 ↗</a></div></div></div>`)
       : `<div class="empty"><div><b>尚未加入課程影片</b>${ed ? (assets ? "可上傳 MP4／WebM 影片（20 MB 以內），或加入 YouTube 等外部連結。" : "請在右側加入 YouTube 等影片連結。") : "課程影片由計畫編輯者上傳後可在此播放。"}</div></div>`;
-    const list = vids.map((x, k) => `<button data-vid="${k}" aria-current="${k === state.vid}">${blob(x.id) ? "▶" : "↗"} ${esc(x.title || "課程影片 " + (k + 1))}</button>`).join("");
-    pane.innerHTML = `<div class="vids"><div>${player}${v && ed ? `<div class="tools"><button class="btn warn" data-delvid="${state.vid}">移除這部影片</button></div>` : ""}</div>
+    const list = vids.map((x, k) => `<button data-vid="${k}" aria-current="${k === state.vid}">${blob(x.id) || (MODE !== "claude" && ytId(https(x.url))) ? "▶" : "↗"} ${esc(x.title || "課程影片 " + (k + 1))}</button>`).join("");
+    pane.innerHTML = `<div class="vids"><div>${player}${yt ? `<div class="tools"><a class="btn ghost" href="https://www.youtube.com/watch?v=${yt}" target="_blank" rel="noopener">在 YouTube 觀看 ↗</a></div>` : ""}${v && ed && own.length ? `<div class="tools"><button class="btn warn" data-delvid="${state.vid}">移除這部影片</button></div>` : ""}</div>
       <div class="vlist">${list || '<p class="note">影片清單</p>'}
       ${ed ? `${assets ? `<label class="btn ghost" style="justify-content:center">＋ 上傳影片<input type="file" hidden accept="video/mp4,video/webm,video/quicktime" data-up="video"></label>` : ""}
       <form id="lk" class="vlist" style="margin-top:8px"><input type="text" id="lkT" placeholder="影片標題"><input type="url" id="lkU" placeholder="https:// 影片連結"><button class="btn ghost" type="submit" style="justify-content:center">＋ 加入連結</button></form>` : ""}</div></div>${status}`;
@@ -1449,6 +1450,15 @@ function renderDlg() {
   }));
 }
 // photos shipped with the site, shown in a school's introduction tab
+// course videos shipped with the site (YouTube)
+const VIDEOS = {
+  chihlee: [
+    { url: "https://youtu.be/2QJbxbt31Mw", title: "課程影片 1" },
+    { url: "https://youtu.be/5lfEMzE7Dn8", title: "課程影片 2" },
+    { url: "https://youtu.be/HHTJVX35wNs", title: "課程影片 3" },
+    { url: "https://youtu.be/pOnPT_TiTB4", title: "課程影片 4" },
+  ],
+};
 const POSTERS = {
   chihlee: [
     { src: "images/chihlee-poster-1.jpg", title: "海報一｜數位致理與數位學習推動成果" },
