@@ -189,6 +189,9 @@ textarea,input[type=text],input[type=url]{width:100%;font:inherit;font-size:16px
 textarea{min-height:200px;resize:vertical}
 .loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
 .loc svg{width:100%;height:auto;max-height:420px;display:block}
+.pfade{animation:pfade .5s ease}
+@keyframes pfade{from{opacity:.2}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.pfade{animation:none}}
 .pthumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory}
 .pthumbs button{flex:none;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
 .pthumbs button[aria-current=true]{border-color:var(--accent)}
@@ -721,6 +724,9 @@ function bind() {
   $("#officeDlg").addEventListener("click", (e) => { if (e.target.id === "officeDlg") e.target.close(); });
   $("#ofPane").addEventListener("click", onOffice);
   $("#pane").addEventListener("click", onPane);
+  $("#pane").addEventListener("pointerover", (e) => { pHover = !!e.target.closest(".pshow"); });
+  $("#pane").addEventListener("pointerleave", () => { pHover = false; });
+  dlg.addEventListener("close", () => clearTimeout(pTimer));
   $("#pane").addEventListener("change", onFile);
 }
 
@@ -1381,6 +1387,7 @@ const row = () => rows[place(state.school).key] || {};
 const regName = (p) => (p.foreign ? p.short : p.country ? p.country.short : REG[p.reg][0]);
 function renderDlg() {
   if (state.school == null) return;
+  setTimeout(armPosters);
   const p = place(state.school), r = row();
   $("#dd").style.background = p.color;
   $("#dn").textContent = p.name;
@@ -1411,10 +1418,10 @@ function renderDlg() {
     // posters shipped with the site: one large view plus a row of thumbnails
     const list = POSTERS[p.key]; if (!(state.pst >= 0 && state.pst < list.length)) state.pst = 0;
     const cur = list[state.pst];
-    pane.innerHTML = `<figure style="margin:0"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 300px)"></a>
+    pane.innerHTML = `<figure style="margin:0" class="pshow"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media pfade" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 300px)"></a>
         <figcaption style="margin-top:8px;font-size:16px">${esc(cur.title)}<span class="note">　${state.pst + 1} / ${list.length}</span></figcaption></figure>
       <div class="pthumbs">${list.map((x, k) => `<button data-pst="${k}" aria-current="${k === state.pst}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>
-      <div class="tools"><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>`;
+      <div class="tools"><button class="btn ghost" data-pplay aria-pressed="${!state.pPause}">${state.pPause ? "▶ 播放" : "❚❚ 暫停"}</button><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>`;
   } else if (state.tab === "poster") {
     const img = blob(r.posterId);
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
@@ -1460,6 +1467,16 @@ function photosHtml(p) {
   const list = PHOTOS[p.key]; if (!list || !list.length) return "";
   return `<h3>活動照片</h3><div style="display:grid;gap:12px">${list.map((ph) => `<figure style="margin:0"><a href="${esc(ph.src)}" target="_blank" rel="noopener"><img src="${esc(ph.src)}" width="${ph.w}" height="${ph.h}" loading="lazy" alt="${esc(ph.caption)}" style="width:100%;height:auto;border-radius:16px;display:block;background:var(--soft)"></a><figcaption class="note" style="margin-top:6px">${esc(ph.caption)}</figcaption></figure>`).join("")}</div>`;
 }
+// slideshow: advance the poster gallery every 5 s while it is open, not paused and not hovered
+let pTimer = 0, pHover = false;
+function armPosters() {
+  clearTimeout(pTimer);
+  const p = state.school != null ? place(state.school) : null;
+  if (!dlg.open || state.tab !== "poster" || !p || !POSTERS[p.key] || state.pPause || !document.querySelector(".pshow")) return;
+  pTimer = setTimeout(() => {
+    if (!pHover && !document.hidden) { state.pst = (state.pst + 1) % POSTERS[p.key].length; renderDlg(); } else armPosters();
+  }, 5000);
+}
 function miniMap(p) {
   const s = 150, vb = [p.x - s, p.y - s * 0.7, s * 2, s * 1.4];
   return `<svg viewBox="${vb.join(" ")}" role="img" aria-label="${esc(p.name)} 位置"><rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#bfe8f7" rx="12"/>${p.svg || islandSvg}
@@ -1498,6 +1515,7 @@ async function addLink(e) {
 }
 async function onPane(e) {
   const ps = e.target.closest("[data-pst]"); if (ps) { state.pst = +ps.dataset.pst; renderDlg(); return; }
+  if (e.target.closest("[data-pplay]")) { state.pPause = !state.pPause; renderDlg(); return; }
   const t = e.target.closest("[data-vid],[data-rm],[data-delvid],[data-act]"); if (!t) return;
   if (t.dataset.vid) { state.vid = +t.dataset.vid; renderDlg(); return; }
   if (t.dataset.rm || t.dataset.delvid) {
