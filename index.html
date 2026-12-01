@@ -189,6 +189,10 @@ textarea,input[type=text],input[type=url]{width:100%;font:inherit;font-size:16px
 textarea{min-height:200px;resize:vertical}
 .loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
 .loc svg{width:100%;height:auto;max-height:420px;display:block}
+.pthumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.pthumbs button{flex:none;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
+.pthumbs button[aria-current=true]{border-color:var(--accent)}
+.pthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .vids{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}
 .vlist{display:grid;gap:6px;align-content:start}
 .vlist button,.vlist a{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:12px;padding:9px 12px;min-height:44px;color:var(--ink);text-decoration:none;font-size:15px}
@@ -671,7 +675,7 @@ function openSchool(k) {
   bump(place(k).key);
   const p = place(k);
   state.school = k;
-  const show = () => { if (state.school !== k) return; state.tab = "map"; state.vid = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
+  const show = () => { if (state.school !== k) return; state.tab = "map"; state.vid = 0; state.pst = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
   if (isAbroad(meS.at) && meS.entered && !sameCountry(meS.at, k)) { if (dlg.open) dlg.close(); state.school = k; zoom(innerWidth >= 900 ? null : p.reg); goTo(k, () => { if (state.zoom !== p.reg) zoom(p.reg, show); else show(); }); return; }
   if (state.zoom !== p.reg) zoom(p.reg); else apply();
   goTo(k, show);
@@ -1314,7 +1318,7 @@ function shipVisit(i) {
   state.school = null;
   zoom(regOf(p));
   toast(`飛行船出發！前往 ${p.short}`);
-  flyShip(p.x, p.y - 62, () => { arrive(p); state.school = i; state.tab = "map"; state.vid = 0; apply(); renderDlg(); if (!dlg.open) dlg.showModal(); });
+  flyShip(p.x, p.y - 62, () => { arrive(p); state.school = i; state.tab = "map"; state.vid = 0; state.pst = 0; apply(); renderDlg(); if (!dlg.open) dlg.showModal(); });
 }
 function startTour() {
   $("#officeDlg").close(); if (dlg.open) dlg.close();
@@ -1403,6 +1407,14 @@ function renderDlg() {
     pane.innerHTML = `<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${photosHtml(p)}${status}`;
+  } else if (state.tab === "poster" && POSTERS[p.key] && !blob(r.posterId)) {
+    // posters shipped with the site: one large view plus a row of thumbnails
+    const list = POSTERS[p.key]; if (!(state.pst >= 0 && state.pst < list.length)) state.pst = 0;
+    const cur = list[state.pst];
+    pane.innerHTML = `<figure style="margin:0"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 300px)"></a>
+        <figcaption style="margin-top:8px;font-size:16px">${esc(cur.title)}<span class="note">　${state.pst + 1} / ${list.length}</span></figcaption></figure>
+      <div class="pthumbs">${list.map((x, k) => `<button data-pst="${k}" aria-current="${k === state.pst}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>
+      <div class="tools"><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>`;
   } else if (state.tab === "poster") {
     const img = blob(r.posterId);
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
@@ -1430,6 +1442,15 @@ function renderDlg() {
   }));
 }
 // photos shipped with the site, shown in a school's introduction tab
+const POSTERS = {
+  chihlee: [
+    { src: "images/chihlee-poster-1.jpg", title: "海報一｜數位致理與數位學習推動成果" },
+    { src: "images/chihlee-poster-2.jpg", title: "海報二｜AI 輔助國際版數位教材開發與推廣" },
+    { src: "images/chihlee-poster-3.jpg", title: "海報三｜遠距教學品質管理機制" },
+    { src: "images/chihlee-poster-4.jpg", title: "海報四｜磨課師課程推動機制與獲獎成果" },
+    { src: "images/chihlee-poster-5.jpg", title: "海報五｜數位學習綜合成效與國際推廣（英文版）" },
+  ],
+};
 const PHOTOS = {
   chula: [{ src: "images/chula-visit.jpg", w: 1600, h: 1200, caption: "於朱拉隆功大學 Chula Unisearch（學術服務中心）交流合影" }],
   tu: [{ src: "images/tu-visit.jpg", w: 1600, h: 1200, caption: "於法政大學交流合影" }],
@@ -1476,6 +1497,7 @@ async function addLink(e) {
   try { await save({ videos: vids }); state.vid = vids.length - 1; renderDlg(); say("已加入。"); } catch { say("儲存失敗，請稍後再試。"); }
 }
 async function onPane(e) {
+  const ps = e.target.closest("[data-pst]"); if (ps) { state.pst = +ps.dataset.pst; renderDlg(); return; }
   const t = e.target.closest("[data-vid],[data-rm],[data-delvid],[data-act]"); if (!t) return;
   if (t.dataset.vid) { state.vid = +t.dataset.vid; renderDlg(); return; }
   if (t.dataset.rm || t.dataset.delvid) {
