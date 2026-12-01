@@ -192,6 +192,10 @@ textarea{min-height:200px;resize:vertical}
 .pfade{animation:pfade .5s ease}
 @keyframes pfade{from{opacity:.2}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pfade{animation:none}}
+.emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
+.emb small{display:block;color:var(--mute);font-size:13px}
+.emb b{font-size:20px;font-weight:400}
 .pthumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory}
 .pthumbs button{flex:none;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
 .pthumbs button[aria-current=true]{border-color:var(--accent)}
@@ -363,7 +367,7 @@ const SCHOOLS = [
   ["tku", "淡江大學", "淡江", "新北市淡水區", 25.1750, 121.4500, "north", "L", "1950", "https://www.tku.edu.tw/", "淡江大學位於新北市淡水區，1950 年創校，為臺灣歷史悠久的私立綜合大學之一。"],
   ["ntou", "國立臺灣海洋大學", "海大", "基隆市中正區", 25.1503, 121.7756, "north", "R", "1953", "https://www.ntou.edu.tw/", "國立臺灣海洋大學位於基隆市，1953 年創校，以海洋、水產與航運領域見長。"],
   ["tmu", "臺北醫學大學", "北醫", "臺北市信義區", 25.0263, 121.5620, "north", "R", "1960", "https://www.tmu.edu.tw/", "臺北醫學大學位於臺北市信義區，1960 年創校，為醫學與健康科學領域的私立大學。"],
-  ["chihlee", "致理科技大學", "致理", "新北市板橋區", 25.0163, 121.4646, "north", "L", "1966", "https://www.chihlee.edu.tw/", "致理科技大學位於新北市板橋區，1966 年創校，以商管、外語與應用設計教育為主。"],
+  ["chihlee", "致理科技大學", "致理", "新北市板橋區", 25.0163, 121.4646, "north", "L", "1965", "https://www.chihlee.edu.tw/", "致理科技大學位於新北市板橋區，1965 年創校，以商管、外語與應用設計教育為主。"],
   ["cycu", "中原大學", "中原", "桃園市中壢區", 24.9575, 121.2410, "north", "L", "1955", "https://www.cycu.edu.tw/", "中原大學位於桃園市中壢區，1955 年創校，為私立綜合大學。"],
   ["nthu", "國立清華大學", "清大", "新竹市東區", 24.7960, 120.9966, "hsinchu", "L", "1956（在臺建校）", "https://www.nthu.edu.tw/", "國立清華大學位於新竹市，1956 年在臺建校，為研究型綜合大學。"],
   ["nycu", "國立陽明交通大學", "陽明交大", "新竹市東區（光復校區）", 24.7870, 121.0006, "hsinchu", "L", "2021（合校）", "https://www.nycu.edu.tw/", "國立陽明交通大學由國立陽明大學與國立交通大學於 2021 年合併成立，主要校區在新竹與臺北。"],
@@ -1410,7 +1414,8 @@ function renderDlg() {
   } else if (state.tab === "intro") {
     const text = typeof r.intro === "string" && r.intro.trim() ? r.intro : p.intro;
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
-    pane.innerHTML = `<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
+    const emb = EMBLEMS[p.key];
+    pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${photosHtml(p)}${status}`;
   } else if (state.tab === "poster" && POSTERS[p.key] && !blob(r.posterId)) {
@@ -1458,6 +1463,8 @@ const VIDEOS = {
     { url: "https://youtu.be/pOnPT_TiTB4", title: "教材影片（越南文版）" },
   ],
 };
+// school emblems, shown at the top of the introduction tab
+const EMBLEMS = { chihlee: "images/chihlee-emblem.png" };
 const POSTERS = {
   chihlee: [
     { src: "images/chihlee-poster-1.jpg", title: "海報一｜數位致理與數位學習推動成果" },
