@@ -249,7 +249,6 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="dlg" aria-labelledby="dn">
   <div class="dh"><span class="dot" id="dd"></span><div><h2 id="dn"></h2><p id="dm"></p></div><button class="x" id="dx" aria-label="關閉">✕</button></div>
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-t="map">校園地圖</button>
     <button role="tab" data-t="intro">校園簡介</button>
     <button role="tab" data-t="poster">展示計畫海報</button>
     <button role="tab" data-t="video">課程影片播放</button>
@@ -678,7 +677,7 @@ function openSchool(k) {
   bump(place(k).key);
   const p = place(k);
   state.school = k;
-  const show = () => { if (state.school !== k) return; state.tab = "map"; state.vid = 0; state.pst = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
+  const show = () => { if (state.school !== k) return; state.tab = "intro"; state.vid = 0; state.pst = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
   if (isAbroad(meS.at) && meS.entered && !sameCountry(meS.at, k)) { if (dlg.open) dlg.close(); state.school = k; zoom(innerWidth >= 900 ? null : p.reg); goTo(k, () => { if (state.zoom !== p.reg) zoom(p.reg, show); else show(); }); return; }
   if (state.zoom !== p.reg) zoom(p.reg); else apply();
   goTo(k, show);
@@ -1324,7 +1323,7 @@ function shipVisit(i) {
   state.school = null;
   zoom(regOf(p));
   toast(`飛行船出發！前往 ${p.short}`);
-  flyShip(p.x, p.y - 62, () => { arrive(p); state.school = i; state.tab = "map"; state.vid = 0; state.pst = 0; apply(); renderDlg(); if (!dlg.open) dlg.showModal(); });
+  flyShip(p.x, p.y - 62, () => { arrive(p); state.school = i; state.tab = "intro"; state.vid = 0; state.pst = 0; apply(); renderDlg(); if (!dlg.open) dlg.showModal(); });
 }
 function startTour() {
   $("#officeDlg").close(); if (dlg.open) dlg.close();
@@ -1393,13 +1392,13 @@ function renderDlg() {
   $("#dn").textContent = p.name;
   $("#dm").textContent = `${regName(p)}・${p.city}`;
   document.querySelectorAll("#tabs [data-t]").forEach((b) => { const on = b.dataset.t === state.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
-  { const th = !!p.foreign, L = { map: th ? "地圖" : "校園地圖", intro: th ? "簡介" : "校園簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
+  { const th = !!p.foreign, L = { intro: th ? "簡介" : "校園簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
   const pane = $("#pane"), ed = canEdit;
   const up = (field, accept, label) => (ed && assets ? `<label class="btn ghost">${label}<input type="file" hidden accept="${accept}" data-up="${field}"></label>` : "") +
     (ed && MODE === "firebase" && field !== "video" ? `<form class="row" data-link="${field}" style="flex-basis:100%"><input type="url" placeholder="或貼上 https:// 圖片網址" aria-label="圖片網址"><button class="btn ghost" type="submit">使用此網址</button></form>` : "");
   const rm = (field) => ed && r[field] ? `<button class="btn warn" data-rm="${field}">移除</button>` : "";
   const status = `<p class="status" id="st"></p>`;
-  if (state.tab === "map") {
+  if (state.tab === "map" && false) {
     const img = blob(r.mapId);
     const gm = `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`;
     pane.innerHTML = img
