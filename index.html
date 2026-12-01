@@ -98,6 +98,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 html{background:var(--sea)}
 body{background:radial-gradient(ellipse 45% 35% at 25% 30%,rgba(255,255,255,.38),transparent 70%),radial-gradient(ellipse 40% 30% at 75% 75%,rgba(255,255,255,.32),transparent 70%),radial-gradient(ellipse 30% 25% at 70% 20%,rgba(140,220,255,.35),transparent 70%),var(--sea);background-size:180% 180%;animation:sea 16s ease-in-out infinite alternate}
 @keyframes sea{from{background-position:0% 0%}to{background-position:100% 100%}}
+/* day and night: --sea is set from Taiwan time by script; the map dims at night and windows light up */
+html,body{transition:background-color 2s}
+#map{transition:filter 2s}
+#sky{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity 2s}
+#sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fffbe6;box-shadow:0 0 6px #fffbe6;animation:tw 3s ease-in-out infinite}
+#sky .moon{position:absolute;right:9vw;top:13vh;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#ffe9a8);box-shadow:0 0 30px 8px rgba(255,240,180,.45)}
+#sky .moon::after{content:"";position:absolute;left:30%;top:52%;width:9px;height:9px;border-radius:50%;background:rgba(220,190,120,.35)}
+#map,#lines,#tags,#labels{z-index:1}
+body.night .f1{fill:#ffe38a}body.night .f2{fill:#f2c86b}body.dusk .f1{fill:#fff0c2}
+#clockChip{position:fixed;right:max(2vw,12px);top:calc(max(2.4vh,12px) + 54px);z-index:4;border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:flex;align-items:center;gap:6px}
+#clockChip .ic{font-size:18px;line-height:1}
+#clockChip small{color:var(--mute)}
+@media(max-width:700px){#clockChip{top:auto;right:auto;left:max(3vw,14px);bottom:calc(var(--rgh,96px) + 18px)}}
 @media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body{animation:none!important}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
 .pin.dim,.lb.dim{opacity:.25}
@@ -212,6 +225,8 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 </style>
 </head>
 <body>
+<div id="sky" aria-hidden="true"><span class="moon"></span></div>
+<button id="clockChip" title="點一下可預覽不同時段"><span class="ic" id="clockIc">☀️</span><span id="clockTx">白天</span><small id="clockTm"></small></button>
 <svg id="map" role="img" aria-label="新南向數位共學跨境合作計畫：11 所夥伴學校在台灣的位置" preserveAspectRatio="xMidYMid meet"></svg>
 <svg id="lines" aria-hidden="true"></svg>
 <header>
@@ -567,6 +582,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   bind();
   setVB(targetVB());
   startWalk();
+  startDayNight();
   startPeople();
   new ResizeObserver(() => { if (!anim) setVB(targetVB()); }).observe(document.body);
 }).catch(() => {});
@@ -618,7 +634,7 @@ function zoom(reg, done) {
 
 function layout() {
   if (!pins.length) return;
-  { const on = $("#online"); on.style.bottom = innerWidth <= 700 ? ($("#regions").getBoundingClientRect().height + 22) + "px" : ""; }
+  { const on = $("#online"), rh = $("#regions").getBoundingClientRect().height; on.style.bottom = innerWidth <= 700 ? (rh + 22) + "px" : ""; document.documentElement.style.setProperty("--rgh", rh + "px"); }
   const m = svg.getScreenCTM(); if (!m) return;
   const toPx = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
   const W = innerWidth, H = innerHeight, gap = 6;
@@ -1353,6 +1369,36 @@ function stopTour(say) {
   clearTimeout(SHIP.tour.timer); SHIP.tour = null; SHIP.a = null;
   state.school = null; zoom(null); shipHomeFly();
   if (say) toast("已停止導覽");
+}
+
+
+/* ---------------- day and night (Taiwan time) ---------------- */
+// [hour, sea colour, map brightness, night amount]
+const DAYK = [[0, "#1d2a52", .62, 1], [4.5, "#2a3463", .66, 1], [5.5, "#f3c4c0", .9, .3], [6.5, "#ffe1c4", .97, 0], [8, "#bfe8f7", 1, 0], [16.5, "#bfe8f7", 1, 0], [17.5, "#ffc9a8", .95, .1], [18.5, "#d79bb5", .82, .5], [19.5, "#2f3b6e", .66, .9], [24, "#1d2a52", .62, 1]];
+const PHASES = [["auto", "", ""], ["day", "☀️", "白天", 12], ["dusk", "🌇", "黃昏", 18], ["night", "🌙", "夜晚", 22], ["dawn", "🌅", "清晨", 5.8]];
+let dnMode = 0;
+const mixHex = (a, b, f) => { const p = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); const A = p(a), B2 = p(b); return "#" + A.map((v, k) => Math.round(v + (B2[k] - v) * f).toString(16).padStart(2, "0")).join(""); };
+function twHour() { const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000); return t.getHours() + t.getMinutes() / 60; }
+function dayNight() {
+  const real = twHour(), h = dnMode ? PHASES[dnMode][3] : real;
+  let a = DAYK[0], b = DAYK[1];
+  for (let k = 0; k < DAYK.length - 1; k++) if (h >= DAYK[k][0] && h <= DAYK[k + 1][0]) { a = DAYK[k]; b = DAYK[k + 1]; break; }
+  const f = (h - a[0]) / ((b[0] - a[0]) || 1), sea = mixHex(a[1], b[1], f), br = a[2] + (b[2] - a[2]) * f, nt = a[3] + (b[3] - a[3]) * f;
+  const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
+  document.documentElement.style.setProperty("--sea", dark && nt < .5 ? mixHex(sea, "#2b3a63", .55) : sea);
+  $("#map").style.filter = br < .999 ? `brightness(${br.toFixed(2)}) saturate(${(.75 + .25 * br).toFixed(2)})` : "";
+  $("#sky").style.opacity = Math.max(0, nt - .2).toFixed(2);
+  const ph = h >= 19.5 || h < 5 ? 3 : h < 7 ? 4 : h >= 16.5 ? 2 : 1;
+  document.body.classList.toggle("night", ph === 3); document.body.classList.toggle("dusk", ph === 2 || ph === 4);
+  $("#clockIc").textContent = PHASES[ph][1]; $("#clockTx").textContent = PHASES[ph][2] + (dnMode ? "（預覽）" : "");
+  const hh = Math.floor(real), mm = Math.floor((real - hh) * 60);
+  $("#clockTm").textContent = dnMode ? "點一下切換" : `台灣 ${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+}
+function startDayNight() {
+  const sky = $("#sky");
+  for (let k = 0; k < 60; k++) { const h = hash("st" + k), i = document.createElement("i"); i.style.left = (h % 1000) / 10 + "%"; i.style.top = ((h >>> 10) % 1000) / 10 + "%"; i.style.animationDelay = -((h >>> 4) % 30) / 10 + "s"; if (h % 5 === 0) { i.style.width = i.style.height = "4px"; } sky.appendChild(i); }
+  $("#clockChip").onclick = () => { dnMode = (dnMode + 1) % PHASES.length; dayNight(); };
+  dayNight(); setInterval(dayNight, 30000);
 }
 
 /* ---------------- name gate ---------------- */
