@@ -1476,7 +1476,7 @@ function renderDlg() {
     pane.innerHTML = `<figure style="margin:0" class="pshow"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media pfade" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 340px)"></a>
         <figcaption style="margin-top:8px;font-size:16px">${esc(cur.title)}<span class="note">　${state.pst + 1} / ${list.length}</span></figcaption></figure>
       <div class="pthumbs">${list.map((x, k) => `<button data-pst="${k}" aria-current="${k === state.pst}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>
-      <div class="tools"><button class="btn ghost" data-pplay aria-pressed="${!state.pPause}">${state.pPause ? "▶ 播放" : "❚❚ 暫停"}</button><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>`;
+      <div class="tools"><button class="btn ghost" data-pplay aria-pressed="${!state.pPause}">${state.pPause ? "▶ 播放" : "❚❚ 暫停"}</button><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>${(() => { const rel = (VIDEOS[p.key] || []).map((v, k) => ({ v, k })).filter((x) => x.v.poster === state.pst); return rel.length ? `<h3 style="margin:14px 0 6px;font-weight:400">相關影片</h3><div class="row">${rel.map((x) => `<button class="btn ghost" data-govid="${x.k}" style="flex:0 1 auto">▶ ${esc(x.v.title)}</button>`).join("")}</div>` : ""; })()}`;
   } else if (state.tab === "poster") {
     const img = blob(r.posterId);
     pane.innerHTML = (img ? `<img class="media" src="${img}" alt="${esc(p.name)} 計畫海報"><div class="tools"><a class="btn ghost" href="${img}" target="_blank" rel="noopener">開啟原圖 ↗</a>${up("posterId", "image/*", "更換海報")}${rm("posterId")}</div>`
@@ -1507,6 +1507,14 @@ function renderDlg() {
 // photos shipped with the site, shown in a school's introduction tab
 // course videos shipped with the site (YouTube)
 const VIDEOS = {
+  tku: [
+    { url: "https://youtu.be/aH9jY-Li9Kw", title: "期末成果影片", poster: 0 },
+    { url: "https://www.youtube.com/watch?v=Tq9elRMRjTA", title: "From Luck to Probability to AI Superpowers｜課程簡介", poster: 3 },
+    { url: "https://www.youtube.com/watch?v=-DWNpf7uNnc", title: "Generative AI: Powering the Intelligent Engine｜課程簡介", poster: 3 },
+    { url: "https://www.youtube.com/watch?v=uiqyjMQIHX8", title: "AI Intelligent Innovation and Application｜課程簡介", poster: 3 },
+    { url: "https://youtu.be/ZLzg1Zab1Xs", title: "學員回饋影片 1", poster: 3 },
+    { url: "https://youtu.be/dg3Z1Vu92AQ", title: "學員回饋影片 2", poster: 3 },
+  ],
   chihlee: [
     { url: "https://youtu.be/2QJbxbt31Mw", title: "成果宣傳影片" },
     { url: "https://youtu.be/5lfEMzE7Dn8", title: "教材影片（中文版）" },
@@ -1589,6 +1597,7 @@ async function addLink(e) {
 }
 async function onPane(e) {
   const ps = e.target.closest("[data-pst]"); if (ps) { state.pst = +ps.dataset.pst; renderDlg(); return; }
+  const gv = e.target.closest("[data-govid]"); if (gv) { state.tab = "video"; state.vid = +gv.dataset.govid; renderDlg(); return; }
   if (e.target.closest("[data-pplay]")) { state.pPause = !state.pPause; renderDlg(); return; }
   const t = e.target.closest("[data-vid],[data-rm],[data-delvid],[data-act]"); if (!t) return;
   if (t.dataset.vid) { state.vid = +t.dataset.vid; renderDlg(); return; }
