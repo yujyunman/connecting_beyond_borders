@@ -210,7 +210,7 @@ textarea{min-height:200px;resize:vertical}
 .emb small{display:block;color:var(--mute);font-size:13px}
 .emb b{font-size:20px;font-weight:400}
 .pthumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory}
-.pthumbs button{flex:none;width:84px;height:84px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
+.pthumbs button{flex:none;width:72px;height:56px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
 .pthumbs button[aria-current=true]{border-color:var(--accent)}
 .pthumbs img{width:100%;height:100%;object-fit:cover;display:block}
 .vids{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px}
@@ -1473,7 +1473,7 @@ function renderDlg() {
     // posters shipped with the site: one large view plus a row of thumbnails
     const list = POSTERS[p.key]; if (!(state.pst >= 0 && state.pst < list.length)) state.pst = 0;
     const cur = list[state.pst];
-    pane.innerHTML = `<figure style="margin:0" class="pshow"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media pfade" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 300px)"></a>
+    pane.innerHTML = `<figure style="margin:0" class="pshow"><a href="${esc(cur.src)}" target="_blank" rel="noopener"><img class="media pfade" src="${esc(cur.src)}" alt="${esc(cur.title)}" style="max-height:calc(min(720px,90vh) - 340px)"></a>
         <figcaption style="margin-top:8px;font-size:16px">${esc(cur.title)}<span class="note">　${state.pst + 1} / ${list.length}</span></figcaption></figure>
       <div class="pthumbs">${list.map((x, k) => `<button data-pst="${k}" aria-current="${k === state.pst}" aria-label="${esc(x.title)}"><img src="${esc(x.src)}" alt="" loading="lazy"></button>`).join("")}</div>
       <div class="tools"><button class="btn ghost" data-pplay aria-pressed="${!state.pPause}">${state.pPause ? "▶ 播放" : "❚❚ 暫停"}</button><button class="btn ghost" data-pst="${(state.pst + list.length - 1) % list.length}">← 上一張</button><button class="btn ghost" data-pst="${(state.pst + 1) % list.length}">下一張 →</button><a class="btn ghost" href="${esc(cur.src)}" target="_blank" rel="noopener">開啟原圖 ↗</a></div>`;
@@ -1517,6 +1517,13 @@ const VIDEOS = {
 // school emblems, shown at the top of the introduction tab
 const EMBLEMS = { chihlee: "images/chihlee-emblem.png" };
 const POSTERS = {
+  tku: [
+    { src: "images/tku-poster-1.jpg", title: "海報一｜數位共學 X 永續同行（期中成果展示）" },
+    { src: "images/tku-poster-2.jpg", title: "海報二｜數位治理 X 跨校合作" },
+    { src: "images/tku-poster-3.jpg", title: "海報三｜國際推廣 X 跨境南向" },
+    { src: "images/tku-poster-4.jpg", title: "海報四｜課程共學 X 多語優化" },
+    { src: "images/tku-poster-5.jpg", title: "海報五｜導入 IR X 永續營運" },
+  ],
   chihlee: [
     { src: "images/chihlee-poster-1.jpg", title: "海報一｜數位致理與數位學習推動成果" },
     { src: "images/chihlee-poster-2.jpg", title: "海報二｜AI 輔助國際版數位教材開發與推廣" },
