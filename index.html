@@ -209,6 +209,12 @@ textarea{min-height:200px;resize:vertical}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
 .emb b{font-size:20px;font-weight:400}
+.news{display:grid;gap:14px}
+.news article{background:var(--soft);border-radius:18px;padding:16px 18px}
+.news .nmeta{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.news .nmeta span:first-child{color:var(--accent)}
+.news h3{margin:6px 0 8px;font-size:19px;font-weight:400;line-height:1.4;text-wrap:balance}
+.news p{margin:0 0 12px;line-height:1.75;max-width:68ch}
 .pthumbs{display:flex;gap:8px;overflow-x:auto;margin-top:12px;padding-bottom:4px;scroll-snap-type:x mandatory}
 .pthumbs button{flex:none;width:72px;height:56px;padding:0;border:3px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);scroll-snap-align:start}
 .pthumbs button[aria-current=true]{border-color:var(--accent)}
@@ -272,6 +278,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
     <button role="tab" data-t="poster">展示計畫海報</button>
     <button role="tab" data-t="video">影片展示</button>
     <button role="tab" data-t="photo" hidden>活動照片</button>
+    <button role="tab" data-t="news" hidden>新聞報導</button>
   </div>
   <div class="pane" id="pane" role="tabpanel"></div>
 </dialog>
@@ -1442,7 +1449,7 @@ function renderDlg() {
   $("#dd").style.background = p.color;
   $("#dn").textContent = p.name;
   $("#dm").textContent = `${regName(p)}・${p.city}`;
-  const TABS = p.i >= OI0 ? ["intro", "photo"] : ["intro", "poster", "video"];
+  const TABS = (p.i >= OI0 ? ["intro", "photo"] : ["intro", "poster", "video"]).concat(NEWS[p.key] ? ["news"] : []);
   if (!TABS.includes(state.tab)) state.tab = "intro";
   document.querySelectorAll("#tabs [data-t]").forEach((b) => { b.hidden = !TABS.includes(b.dataset.t); const on = b.dataset.t === state.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
   { const th = !!p.foreign, L = { intro: th ? "簡介" : "校園簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
@@ -1467,6 +1474,13 @@ function renderDlg() {
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
+  } else if (state.tab === "news") {
+    pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
+      <div class="nmeta"><span>${esc(n.date)}</span><span>${esc(n.source)}</span></div>
+      <h3>${esc(n.title)}</h3>
+      <p>${esc(n.summary)}</p>
+      ${https(n.url) ? `<a class="btn" href="${esc(n.url)}" target="_blank" rel="noopener">閱讀完整報導 ↗</a>` : ""}
+    </article>`).join("")}</div>`;
   } else if (state.tab === "photo") {
     pane.innerHTML = photosHtml(p).replace("<h3>活動照片</h3>", "") || '<div class="empty"><div><b>尚無活動照片</b></div></div>';
   } else if (state.tab === "poster" && POSTERS[p.key] && !blob(r.posterId)) {
@@ -1545,6 +1559,15 @@ const VIDEOS = {
 };
 // school emblems, shown at the top of the introduction tab
 const EMBLEMS = { chihlee: "images/chihlee-emblem.png", tku: "images/tku-emblem.png", cycu: "images/cycu-emblem.png", nycu: "images/nycu-emblem.png", cmu: "images/cmu-emblem.png", kmu: "images/kmu-emblem.png", tcu: "images/tcu-emblem.png", nthu: "images/nthu-emblem.png", ntou: "images/ntou-emblem.png", tmu: "images/tmu-emblem.png", niu: "images/niu-emblem.png" };
+// news coverage per school: title and link from the source; summary written for this site
+const NEWS = {
+  ntou: [
+    { date: "2026-12-02", source: "國立臺灣海洋大學 媒體公關暨出版中心",
+      title: "臺泰跨國攜手！海大首推「基因表現與基因體編輯」MOOCs課程 完課前百名贈獨家DNA/RNA金屬書籤",
+      summary: "海大與泰國素羅娜麗科技大學合作，推出全英語跨國磨課師課程「當代基因表現與基因體編輯技術」，是海大第一門跨國磨課師。課程介紹 CRISPR-Cas 基因編輯、RNA 干擾與奈米基因傳遞載體，以及它們在生醫與水產養殖上的應用，免費開放修讀；完課並達標準的前 100 名學員可獲得限量金屬書籤。",
+      url: "https://mprp.ntou.edu.tw/p/404-1017-131977.php?Lang=zh-tw" },
+  ],
+};
 const POSTERS = {
   tcu: [
     { src: "images/tcu-poster-1.jpg", title: "海報一｜慈濟大學優質數位課程" },
