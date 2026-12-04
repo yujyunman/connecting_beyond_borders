@@ -179,6 +179,21 @@ body.pano-on #regions,body.pano-on header,body.pano-on #online{visibility:hidden
 @keyframes sail{to{transform:translateX(26px)}}
 @keyframes bob{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1.5px)}}
 .fish{opacity:0;animation:jump 5.5s ease-in-out infinite}
+.whale{animation:wswim 18s ease-in-out infinite alternate;cursor:pointer}
+@keyframes wswim{to{transform:translateX(22px)}}
+.wbob{animation:bob 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.wtail{animation:wtail 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 100%}
+@keyframes wtail{to{transform:rotate(-14deg)}}
+.spout{opacity:0;animation:spout 6.5s ease-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes spout{0%,62%{opacity:0;transform:scale(.2,.1)}68%{opacity:1;transform:scale(1)}84%{opacity:.9;transform:scale(1.1,1.05)}94%,100%{opacity:0;transform:scale(1.25,.9) translateY(3px)}}
+.whale.puff .spout{animation:spout1 1.4s ease-out}
+@keyframes spout1{0%{opacity:0;transform:scale(.2,.1)}20%{opacity:1;transform:scale(1.2)}70%{opacity:.9;transform:scale(1.35,1.2)}100%{opacity:0;transform:scale(1.5,1) translateY(3px)}}
+.shark{animation:spatrol 16s linear infinite;cursor:pointer}
+@keyframes spatrol{0%{transform:translateX(0)}50%{transform:translateX(56px)}100%{transform:translateX(0)}}
+.sflip{animation:sflip 16s step-end infinite}
+@keyframes sflip{0%{transform:scaleX(1)}50%{transform:scaleX(-1)}}
+.shark.dive .sflip>*{animation:sdive 1.6s ease-in-out}
+@keyframes sdive{40%,60%{transform:translateY(7px);opacity:0}}
 @keyframes jump{0%,8%{opacity:0;transform:translate(0,0) rotate(-40deg)}12%{opacity:1}30%{transform:translate(10px,-14px) rotate(0deg)}48%{opacity:1;transform:translate(20px,0) rotate(40deg)}52%,100%{opacity:0;transform:translate(20px,2px) rotate(40deg)}}
 .splash{fill:none;stroke:#fff;stroke-width:1.2;opacity:0;animation:splash 5.5s ease-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes splash{0%,6%{opacity:0;transform:scale(.3)}10%{opacity:.9}24%{opacity:0;transform:scale(1.6)}100%{opacity:0}}
@@ -200,7 +215,7 @@ body.night .f1{fill:#ffe38a}body.night .f2{fill:#f2c86b}body.dusk .f1{fill:#fff0
 #clockChip .ic{font-size:18px;line-height:1}
 #clockChip small{color:var(--mute)}
 @media(max-width:700px){#clockChip{top:auto;right:auto;left:max(3vw,14px);bottom:calc(var(--rgh,96px) + 18px)}}
-@media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body{animation:none!important}.fish,.splash{display:none}}
+@media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout{display:none}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
 .pin.dim,.lb.dim{opacity:.25}
 .ring{fill:none;stroke-width:2;opacity:0}
@@ -662,6 +677,33 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
       d += `<ellipse class="splash" style="animation-delay:${dl}" cx="${fx0}" cy="${fy0}" rx="5" ry="2"/><ellipse class="splash end" style="animation-delay:${dl}" cx="${fx0 + 20}" cy="${fy0 + 1}" rx="5" ry="2"/>
         <g transform="translate(${fx0} ${fy0})"><g class="fish" style="animation-delay:${dl}"><path d="M-4 0Q0 -3.4 4 0Q0 3.4 -4 0Z" fill="${col}" stroke="#fff" stroke-width=".6"/><path d="M-3.6 0L-6.4 -2.2L-6.4 2.2Z" fill="${col}"/><circle cx="2" cy="-.6" r=".55" fill="#4a3b5c"/></g></g>`;
     });
+    // whales that surface and spout, sharks patrolling with their fins out
+    const WHALES = [[0.22, 1.0, "#7fb2f0", 1], [1.52, .5, "#9a8cf2", -1], [0.98, 1.06, "#6fc3e8", -1], [-0.6, .44, "#7fb2f0", 1]];
+    WHALES.forEach(([fx, fy, col, dir], k) => {
+      const wx = x0 + B.w * fx, wy = B.y0 + B.h * fy, dl = -(k * 2.7) + "s";
+      if (inTH(wx, wy)) return;
+      d += `<g class="whale" data-sea="whale" style="animation-delay:${dl}"><title>鯨魚</title><g transform="translate(${wx} ${wy}) scale(${dir * 1.3} 1.3)"><g class="wbob" style="animation-delay:${dl}">
+        <ellipse cx="0" cy="1.5" rx="19" ry="3.2" fill="rgba(255,255,255,.6)"/>
+        <path d="M-14 1Q-15 -9 -3 -10.5Q9 -11 12 -3Q13 0 12 1Z" fill="${col}" stroke="#fff" stroke-width=".8"/>
+        <path d="M-12 1Q-6 -2.4 4 -2Q9 -1.6 12 1Z" fill="#eaf6ff" opacity=".9"/>
+        <path class="wtail" d="M-13 -1Q-18 -3 -20 -9Q-17 -8 -15.5 -6Q-15 -10 -12 -12Q-12.5 -7 -11.5 -3Z" fill="${col}" stroke="#fff" stroke-width=".7"/>
+        <circle cx="6" cy="-5" r="1" fill="#4a3b5c"/><circle cx="6.4" cy="-5.4" r=".35" fill="#fff"/>
+        <path d="M7.5 -2.6Q9.5 -1.6 11 -2.8" stroke="#4a3b5c" stroke-width=".6" fill="none" stroke-linecap="round"/>
+        <ellipse cx="8.6" cy="-3.6" rx="1.3" ry=".7" fill="#ffb3c7" opacity=".85"/>
+        <g class="spout" style="animation-delay:${dl}"><path d="M-1 -10.5Q-1.5 -15 -5 -17M-1 -10.5Q-.5 -16 -1 -19M-1 -10.5Q.5 -15 3.5 -17" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="-5.6" cy="-17.6" r="1.3" fill="#fff"/><circle cx="-1" cy="-19.8" r="1.4" fill="#fff"/><circle cx="4" cy="-17.6" r="1.3" fill="#fff"/></g>
+      </g></g></g>`;
+    });
+    const SHARKS = [[1.12, .14], [-0.25, .86], [1.42, .84], [-0.5, .08]];
+    SHARKS.forEach(([fx, fy], k) => {
+      const sx = x0 + B.w * fx, sy = B.y0 + B.h * fy, dl = -(k * 3.1) + "s";
+      if (inTH(sx, sy) || inTH(sx + 50, sy)) return;
+      d += `<g class="shark" data-sea="shark" style="animation-delay:${dl}"><title>鯊魚</title><g transform="translate(${sx} ${sy}) scale(1.2)"><g class="sflip" style="animation-delay:${dl}">
+        <path d="M-9 1.4Q-3 -.4 0 1.2M-9 1.4Q-3 3.2 0 1.6" stroke="#fff" stroke-width=".9" fill="none" stroke-linecap="round" opacity=".9"/>
+        <ellipse cx="2.5" cy="1.4" rx="7" ry="1.8" fill="rgba(90,110,140,.28)"/>
+        <path d="M-.5 1.2Q1 -4 5.5 -8.5Q5 -3 7 1.2Z" fill="#8aa0b8" stroke="#fff" stroke-width=".7" stroke-linejoin="round"/>
+        <path d="M2 1.2Q4.2 -3.4 5.6 -7.4" stroke="#b7c7d8" stroke-width=".7" fill="none"/>
+      </g></g></g>`;
+    });
     return d;
   })();
   const tower = (x, y) => `<g><ellipse cx="${x}" cy="${y + 1}" rx="10" ry="3" fill="rgba(120,80,130,.2)"/><rect x="${x - 12}" y="${y - 2}" width="24" height="4" rx="2" fill="#cfc8e6" stroke="#fff" stroke-width=".6"/><path d="M${x - 9} ${y}H${x + 9}" stroke="#fff" stroke-width=".5" stroke-dasharray="1.5 1.5"/><rect x="${x + 6}" y="${y - 16}" width="3.6" height="14" rx="1" fill="#fff" stroke="#b9b1d6" stroke-width=".6"/><rect x="${x + 4.3}" y="${y - 20}" width="7.2" height="4.6" rx="2" fill="#8fd6ff" stroke="#fff" stroke-width=".6"/></g>`;
@@ -850,7 +892,7 @@ function pickFlight() {
 }
 function bind() {
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
-  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
   $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
@@ -1114,6 +1156,12 @@ function tick(now) {
   const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : 0; lastT = now;
   if (!document.hidden) drawWalkers(dt, now);
   walkRaf = requestAnimationFrame(tick);
+}
+function seaPoke(g) {
+  const w = g.dataset.sea === "whale", c = w ? "puff" : "dive";
+  if (g.classList.contains(c)) return;
+  g.classList.add(c); setTimeout(() => g.classList.remove(c), w ? 1400 : 1600);
+  toast(w ? "🐋 噗～鯨魚向你打招呼！" : "🦈 鯊魚潛進海裡了！");
 }
 function openPano() {
   if (SHIP.tour) stopTour(false);
