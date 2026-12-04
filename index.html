@@ -45,6 +45,60 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toast{position:fixed;left:50%;top:max(2.4vh,12px);transform:translate(-50%,-220%);z-index:6;background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 18px;font-size:16px;box-shadow:0 6px 16px rgba(255,122,162,.35);transition:transform .35s}
 #toast.on{transform:translate(-50%,0)}
 .rg .stat{background:#fff;color:var(--accent);border-color:var(--accent)}
+#trip{position:fixed;inset:0;z-index:14;overflow:hidden;opacity:0;transition:opacity .35s}
+#trip.on{opacity:1}
+#trip[hidden]{display:none}
+.tsc{position:absolute;inset:0;opacity:0;transition:opacity .45s;overflow:hidden}
+.tsc.on{opacity:1}
+.tl{position:absolute;left:0;right:0;background-repeat:repeat-x;animation:tscroll linear infinite}
+@keyframes tscroll{from{background-position-x:0}to{background-position-x:calc(var(--tw) * -1)}}
+.road{background:linear-gradient(#a9e2f7,#e9f8ff 55%,#fff3f7)}
+.sky{background:linear-gradient(#6cc6f0,#a9e2f7 50%,#e6f7ff)}
+.tsun{position:absolute;right:12%;top:9%;width:min(13vw,90px);aspect-ratio:1;border-radius:50%;background:#fff3b0;box-shadow:0 0 0 14px rgba(255,243,176,.35),0 0 60px 20px rgba(255,236,150,.45)}
+.tmtn{bottom:44%;height:24vh;--tw:640px;background-size:640px 100%;animation-duration:38s}
+.thill{bottom:36%;height:16vh;--tw:520px;background-size:520px 100%;animation-duration:13s}
+.trail{position:absolute;left:0;right:0;bottom:35%;height:10px;background:repeating-linear-gradient(90deg,#d9d2e6 0 6px,transparent 6px 60px),linear-gradient(#fff,#e9e3f2);background-size:auto,100% 4px;background-repeat:repeat,no-repeat;background-position:0 0,0 0;animation:tlane .5s linear infinite}
+.troad{position:absolute;left:0;right:0;bottom:12%;height:23%;background:#b7b2c9;border-top:5px solid #fff;border-bottom:5px solid #fff}
+.tlane{position:absolute;left:0;right:0;top:calc(50% - 3px);height:6px;background:repeating-linear-gradient(90deg,#fff 0 46px,transparent 46px 92px);animation:tlane .45s linear infinite}
+@keyframes tlane{to{background-position-x:-92px}}
+.tgrass{bottom:0;height:12%;--tw:300px;background-size:300px 100%;animation-duration:2.2s;background-color:#bfe9b4}
+.tcar{position:absolute;left:50%;bottom:13.5%;width:min(44vw,300px);transform:translateX(-50%)}
+.tcar svg{display:block;width:100%;overflow:visible;animation:tbump .32s ease-in-out infinite alternate}
+@keyframes tbump{to{transform:translateY(-2.5%)}}
+.tcar line{transform-box:fill-box;transform-origin:center;animation:spin .35s linear infinite}
+.ttag{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.tsign{position:absolute;bottom:47%;left:100%;display:flex;flex-direction:column;gap:2px;background:#2e9e6a;color:#fff;border:3px solid #fff;border-radius:10px;padding:8px 16px 10px;box-shadow:0 6px 0 -2px #7a6e86,0 8px 16px rgba(0,0,0,.18);white-space:nowrap;font-weight:700}
+.tsign::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:16vh;margin-left:-4px;background:#a79bb6}
+.tsign b{font-size:12px;background:#fff;color:#2e9e6a;border-radius:999px;padding:0 8px;align-self:flex-start}
+.tsign span{font-size:clamp(16px,2.6vw,22px)}
+.tsign.go{animation:tsign 3.2s linear forwards}
+@keyframes tsign{from{left:100%}to{left:-40%}}
+.tsea{bottom:0;height:20%;--tw:400px;background-size:400px 100%;animation-duration:9s;background-color:#7fd0f0}
+.tcl{--tw:900px;background-size:900px 100%}
+.tcl.c3{top:8%;height:26%;opacity:.55;animation-duration:30s}
+.tcl.c2{top:30%;height:30%;opacity:.8;animation-duration:12s}
+.tcl.c1{bottom:6%;height:34%;animation-duration:4.5s}
+.tplane{position:absolute;left:50%;top:40%;width:min(46vw,320px);transform:translate(-50%,-50%);animation:tfloat 2.4s ease-in-out infinite alternate}
+.tplane svg{display:block;width:100%;overflow:visible;transform:rotate(-4deg)}
+@keyframes tfloat{to{transform:translate(-50%,-62%)}}
+.ttrail{position:absolute;right:88%;top:44%;width:60vw;height:5px;border-radius:5px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95));box-shadow:0 10px 0 -1px rgba(255,255,255,.5)}
+.tarr{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,240,246,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .35s}
+.tarr.on{opacity:1}
+.tcard{background:#fff;border:3px solid var(--accent);border-radius:24px;padding:20px 30px 22px;text-align:center;box-shadow:0 14px 40px rgba(255,122,162,.35);transform:scale(.7);transition:transform .45s cubic-bezier(.3,1.6,.5,1);max-width:86vw;color:#4a3b5c}
+.tarr.on .tcard{transform:scale(1)}
+.tcard p{margin:6px 0 0;color:var(--accent);font-weight:700;letter-spacing:.2em}
+.tcard h2{margin:2px 0 0;font-size:clamp(20px,4vw,28px)}
+.temb{width:88px;height:88px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-size:40px;color:#fff;background:#fff0f5;overflow:hidden}
+.temb img{width:100%;height:100%;object-fit:contain}
+.tbar{position:absolute;left:50%;bottom:max(2.2vh,12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);border:2px solid #fff;border-radius:999px;padding:6px 8px 6px 16px;box-shadow:0 4px 14px rgba(0,0,0,.12);width:min(560px,92vw);color:#4a3b5c;font-size:14px;font-weight:700}
+.tbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%}
+.ttrack{flex:1;height:8px;border-radius:8px;background:#ffe0ea;overflow:hidden}
+.ttrack i{display:block;height:100%;width:0;background:var(--accent);border-radius:8px}
+#tSkip{border:0;background:#fff0f5;color:var(--accent);border-radius:999px;padding:6px 14px;min-height:36px;font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+body.night .road{background:linear-gradient(#1d2547,#3b4378 60%,#5a527e)}
+body.night .sky{background:linear-gradient(#141b3d,#2b3a63 60%,#47507e)}
+body.night .tsun{background:#fff7d6;box-shadow:0 0 30px 6px rgba(255,247,214,.45);width:min(9vw,60px)}
+body.dusk .road,body.dusk .sky{background:linear-gradient(#ffb48a,#ffd9c2 55%,#fff0f3)}
 #pano{position:fixed;inset:0;z-index:15;background:#cfeefa}
 #pano[hidden]{display:none}
 #panoGL canvas{display:block;touch-action:none}
@@ -281,6 +335,21 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
     <button id="panoTop">俯視</button>
     <button id="panoTilt">重設視角</button>
   </div>
+</div>
+<div id="trip" hidden aria-live="polite">
+  <div class="tsc road" id="tRoad">
+    <div class="tsun"></div><div class="tl tmtn"></div><div class="tl thill"></div>
+    <div class="trail"></div><div class="troad"><div class="tlane"></div></div><div class="tl tgrass"></div>
+    <div class="tsign" id="tSign"><b id="tSignNo">國道 1 號</b><span id="tSignTo"></span></div>
+    <div class="tcar"><span class="ttag" id="tCarTag"></span><svg viewBox="-9 -12 18 13" aria-hidden="true"><g id="tCar"></g></svg></div>
+  </div>
+  <div class="tsc sky" id="tSky">
+    <div class="tsun"></div><div class="tl tsea"></div><div class="tl tcl c3"></div><div class="tl tcl c2"></div>
+    <div class="tplane"><i class="ttrail"></i><span class="ttag" id="tPlaneTag"></span><svg viewBox="-10 -7 20 13" aria-hidden="true"><g id="tPlane"></g></svg></div>
+    <div class="tl tcl c1"></div>
+  </div>
+  <div class="tarr" id="tArr"><div class="tcard"><div class="temb" id="tEmb"></div><p>抵達！</p><h2 id="tArrName"></h2></div></div>
+  <div class="tbar"><span id="tBarTx"></span><div class="ttrack"><i id="tFill"></i></div><button id="tSkip" type="button">跳過 ›</button></div>
 </div>
 <div id="tags"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1111,7 +1180,65 @@ function goTo(k, cb) {
   meS.from = meS.at; meS.at = k; meS.start = now; meS.visiting = false;
   share(); renderOnline();
   const d = durFor(meS.from, k);
-  setTimeout(() => { renderOnline(); arrive(place(k)); cb && cb(); }, d);
+  if (d && meS.entered) tripStart(meS.from, k, d);
+  setTimeout(() => { renderOnline(); arrive(place(k)); if (TRIP.on && TRIP.k === k) tripArrive(cb); else cb && cb(); }, d);
+}
+/* ---------------- trip cut-scene: car on the highway / plane in the sky ---------------- */
+const TRIP = { on: false, k: -1, segs: [], d: 0, t0: 0, raf: 0, mode: "", built: false, timer: 0 };
+function tripBuild() {
+  const u = (svg2) => `url("data:image/svg+xml,${encodeURIComponent(svg2)}")`;
+  const X = (w, h, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${body}</svg>`;
+  $(".tmtn").style.backgroundImage = u(X(640, 200, `<path d="M0 200V120Q60 40 130 95Q190 20 270 90Q330 50 380 100Q460 10 540 95Q600 60 640 120V200Z" fill="#c8e6dc"/><path d="M0 200V150Q90 100 170 140Q260 90 340 145Q430 105 520 150Q590 120 640 150V200Z" fill="#b2dccb"/>`));
+  const tree = (x, y, r, c) => `<rect x="${x - 2}" y="${y}" width="4" height="${r + 4}" rx="2" fill="#c49a83"/><circle cx="${x}" cy="${y - r * .3}" r="${r}" fill="${c}"/><circle cx="${x - r * .35}" cy="${y - r * .65}" r="${r * .25}" fill="#fff" opacity=".55"/>`;
+  $(".thill").style.backgroundImage = u(X(520, 160, `<path d="M0 160V90Q130 40 260 85Q390 40 520 90V160Z" fill="#a8dca0"/>${tree(60, 70, 18, "#8fd6a8")}${tree(110, 82, 13, "#ffc4d8")}${tree(250, 60, 20, "#b5e6a8")}${tree(300, 78, 12, "#8fd6a8")}${tree(420, 66, 17, "#ffc4d8")}<rect x="160" y="70" width="30" height="26" rx="3" fill="#fffaf3"/><path d="M155 72L175 52L195 72Z" fill="#ffb3c7"/><rect x="170" y="82" width="8" height="14" rx="2" fill="#f6e0d2"/>`));
+  $(".tgrass").style.backgroundImage = u(X(300, 60, `<rect width="300" height="60" fill="#bfe9b4"/>${[20, 70, 130, 190, 250].map((x, i) => `<circle cx="${x}" cy="${22 + (i % 2) * 14}" r="4" fill="${["#ffc4d8", "#fff3b0", "#ffffff"][i % 3]}"/><circle cx="${x}" cy="${22 + (i % 2) * 14}" r="1.6" fill="#ffaa33"/>`).join("")}<path d="M95 60Q100 40 105 60M215 60Q222 36 228 60" stroke="#8fd6a8" stroke-width="4" fill="none" stroke-linecap="round"/>`));
+  const cloud = (x, y, s2) => `<g transform="translate(${x} ${y}) scale(${s2})" fill="#fff"><ellipse cx="0" cy="0" rx="46" ry="18"/><circle cx="-18" cy="-12" r="20"/><circle cx="14" cy="-18" r="25"/><circle cx="36" cy="-4" r="15"/></g>`;
+  $(".tcl.c3").style.backgroundImage = u(X(900, 200, cloud(120, 110, .8) + cloud(520, 70, .6) + cloud(760, 140, .7)));
+  $(".tcl.c2").style.backgroundImage = u(X(900, 220, cloud(200, 120, 1.1) + cloud(640, 90, 1.3)));
+  $(".tcl.c1").style.backgroundImage = u(X(900, 240, cloud(80, 170, 1.8) + cloud(560, 150, 2.2)));
+  $(".tsea").style.backgroundImage = u(X(400, 80, `<rect width="400" height="80" fill="#7fd0f0"/><path d="M20 20q12 -8 24 0t24 0M180 46q12 -8 24 0t24 0M300 22q12 -8 24 0t24 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".8"/>`));
+  TRIP.car = car($("#tCar"), 1); TRIP.liv = airplane($("#tPlane"), 1);
+  $("#tSkip").onclick = tripEnd;
+  TRIP.built = true;
+}
+function tripStart(a, b, d) {
+  if (!TRIP.built) tripBuild();
+  clearTimeout(TRIP.timer); cancelAnimationFrame(TRIP.raf);
+  const r = routeFor(a, b), n = r.pts.length - 1, air = (i) => !!(r.air && r.air.some(([s2, e2]) => i >= s2 && i < e2 - 1));
+  const segs = []; for (let i = 0; i < n; i++) { const m2 = air(i) ? "air" : "car"; if (segs.length && segs[segs.length - 1].m === m2) segs[segs.length - 1].e = (i + 1) / n; else segs.push({ m: m2, s: i / n, e: (i + 1) / n }); }
+  const p = place(b), tpeNext = (sg) => { const nx = segs[segs.indexOf(sg) + 1]; return nx && nx.m === "air"; };
+  Object.assign(TRIP, { on: true, k: b, segs, d, t0: performance.now(), mode: "", sign: -1 });
+  TRIP.car.body.setAttribute("fill", meS.color); TRIP.liv.setAttribute("fill", meS.color);
+  $("#tCarTag").textContent = $("#tPlaneTag").textContent = meS.nick || "我";
+  const dest = p.foreign ? `${p.short}・${p.city}` : p.name;
+  $("#tBarTx").textContent = "前往 " + dest;
+  TRIP.label = (sg) => (tpeNext(sg) ? "✈ 桃園國際機場" : dest);
+  $("#tArr").classList.remove("on"); $("#tFill").style.width = "0";
+  const el = $("#trip"); el.hidden = false; requestAnimationFrame(() => el.classList.add("on"));
+  const step = (now) => {
+    if (!TRIP.on) return;
+    const t = Math.min(1, (now - TRIP.t0) / TRIP.d), sg = segs.find((x) => t < x.e) || segs[segs.length - 1];
+    if (sg.m !== TRIP.mode) { TRIP.mode = sg.m; $("#tRoad").classList.toggle("on", sg.m === "car"); $("#tSky").classList.toggle("on", sg.m === "air"); }
+    const si = segs.indexOf(sg), mid = sg.s + (sg.e - sg.s) * .2;
+    if (sg.m === "car" && TRIP.sign !== si && t >= mid && (sg.e - sg.s) * TRIP.d > 1600) { TRIP.sign = si; const sn = $("#tSign"); $("#tSignTo").textContent = "▶ " + TRIP.label(sg); $("#tSignNo").textContent = p.foreign || isAbroad(a) ? "Highway" : "國道 1 號"; sn.classList.remove("go"); void sn.offsetWidth; sn.style.animationDuration = Math.min(3.2, (sg.e - t) * TRIP.d / 1000 * .9) + "s"; sn.classList.add("go"); }
+    $("#tFill").style.width = (t * 100).toFixed(1) + "%";
+    if (t < 1) TRIP.raf = requestAnimationFrame(step);
+  };
+  TRIP.raf = requestAnimationFrame(step);
+}
+function tripArrive(cb) {
+  const p = place(TRIP.k), emb = typeof EMBLEMS !== "undefined" && EMBLEMS[p.key];
+  $("#tEmb").innerHTML = emb ? `<img src="${esc(emb)}" alt="">` : p.foreign ? "✈︎" : "📍";
+  $("#tEmb").style.background = emb ? "#fff" : p.color;
+  $("#tArrName").textContent = p.foreign ? `${p.short}・${p.city}` : p.name;
+  $("#tFill").style.width = "100%"; $("#tArr").classList.add("on");
+  TRIP.timer = setTimeout(() => { tripEnd(); cb && cb(); }, 1300);
+}
+function tripEnd() {
+  if (!TRIP.on) return;
+  TRIP.on = false; cancelAnimationFrame(TRIP.raf);
+  const el = $("#trip"); el.classList.remove("on");
+  setTimeout(() => { if (!TRIP.on) { el.hidden = true; $("#tSign").classList.remove("go"); $("#tRoad").classList.remove("on"); $("#tSky").classList.remove("on"); } }, 380);
 }
 function setVisiting(v) { if (meS.visiting === v) return; meS.visiting = v; share(); renderOnline(); }
 async function resolveNames() {
