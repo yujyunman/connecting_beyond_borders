@@ -492,7 +492,7 @@ const SCHOOLS = [
   ["cycu", "中原大學", "中原", "桃園市中壢區", 24.9575, 121.2410, "north", "L", "1955", "https://www.cycu.edu.tw/", "中原大學位於桃園市中壢區，1955 年創校，為私立綜合大學。"],
   ["nthu", "國立清華大學", "清大", "新竹市東區", 24.7960, 120.9966, "hsinchu", "L", "1956（在臺建校）", "https://www.nthu.edu.tw/", "國立清華大學位於新竹市，1956 年在臺建校，為研究型綜合大學。"],
   ["nycu", "國立陽明交通大學", "陽明交大", "新竹市東區（光復校區）", 24.7870, 121.0006, "hsinchu", "L", "2021（合校）", "https://www.nycu.edu.tw/", "國立陽明交通大學由國立陽明大學與國立交通大學於 2021 年合併成立，主要校區在新竹與臺北。"],
-  ["niu", "國立宜蘭大學", "宜大", "宜蘭縣宜蘭市", 24.7459, 121.7469, "east", "R", "1926（前身）", "https://www.niu.edu.tw/", "國立宜蘭大學位於宜蘭市，前身為 1926 年設立的宜蘭農林學校。"],
+  ["niu", "國立宜蘭大學", "宜大", "宜蘭縣宜蘭市", 24.7459, 121.7469, "east", "R", "1926（前身）", "https://www.niu.edu.tw/", "國立宜蘭大學自民國 15 年創校至今已有近百年的歷史，創校之初是以農林著稱的學校，其後歷經農業職業學校、農工專校、技術學院等階段之蛻變，於民國 92 年再次由技術體系換軌為宜蘭縣唯一的國立綜合大學。本校秉持「篤學力行、敬業樂群」之校訓精神，依循「卓越宜大、深耕宜蘭，讓世界看見宜大」之願景規劃校務，並以「卓越教學、務實研究」之優質綜合型大學作為自我定位，致力培育具有「公民力」、「專業力」及「健康力」的核心能力人才，達到 21 世紀宜大新人才之教育目標。\n\n本校因應科技化驅動社會變遷之挑戰、配合國家政策發展，掌握高等教育趨勢脈動之關連，校務研究辦公室以務實的 SWOT 分析並廣徵校外指導委員及互動關係人意見後，訂定宜蘭大學教育目標為培養學生必須具備「公民力」、「專業力」及「健康力」3 項核心能力（Core Competence）。基於前述目標，21 世紀優質人才必須具備「創新（Innovative）」、「跨域（Interdisciplinary）」、「國際（Internationalized）」、「界接（Interfacing）」特質，發揮對社會正面的「影響力（Impactful）」5 種特質（5IU），即以 3C 5IU（具有 3 項核心能力、5 項特質的「I」的 University）形塑人才培育典範。\n\n依據宜大教育目標，確立七大校務發展目標：「優化行政系統，提升行政效能」、「打造優質、營造樂活永續環境的校園」、「建立學生核心能力，強化公民力與就業力」、「推動創新教學，提升學生學習效能與影響力」、「聚焦五大亮點，發展智慧、健康、綠生活」、「連結在地，服務分享，實踐大學社會責任」、「走向國際，提升國際移動力與跨文化體驗」。在高效的行政服務、優質的基礎建設及教研系統支援下，進行課程革新、教學精進、深度學習、學術研究、國際交流與產學合作等不同面向，卻又息息相關之環節，強化學生核心能力與問題解決能力，經由內控管考與校務評鑑等品管機制，進行滾動式檢討與修訂，確保校務治理品質。"],
   ["cmu", "中國醫藥大學", "中國醫", "臺中市北區", 24.1570, 120.6803, "central", "L", "1958", "https://www.cmu.edu.tw/", "中國醫藥大學位於臺中市北區，1958 年創校，以中西醫學與醫藥相關教育著稱。"],
   ["tcu", "慈濟大學", "慈濟", "花蓮縣花蓮市", 23.9930, 121.5900, "east", "R", "1994", "https://www.tcu.edu.tw/", "慈濟大學位於花蓮市，1994 年以慈濟醫學院創校，後改名為慈濟大學。"],
   ["kmu", "高雄醫學大學", "高醫", "高雄市三民區", 22.6460, 120.3100, "south", "L", "1954", "https://www.kmu.edu.tw/", "高雄醫學大學位於高雄市三民區，1954 年創校，為南臺灣的醫學大學。"],
@@ -1633,7 +1633,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
-      <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      <div id="introView"><p class="intro">${esc(text)}</p>${r.intro || p.foreign || p.intro.length > 200 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
