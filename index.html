@@ -115,7 +115,26 @@ body.dusk .road,body.dusk .sky{background:linear-gradient(#ffb48a,#ffd9c2 55%,#f
 .pctl button{border:2px solid #fff;background:rgba(255,255,255,.95);color:#4a3b5c;border-radius:999px;padding:6px 14px;min-height:44px;font:inherit;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap}
 .pctl button[aria-pressed=true]{background:var(--accent);color:#fff}
 body.pano-on #regions,body.pano-on header,body.pano-on #online{visibility:hidden}
-#statsDlg{width:min(720px,94vw);height:auto;max-height:90vh}
+#statsDlg,#voteDlg{width:min(720px,94vw);height:auto;max-height:90vh}
+#voteDlg[open]{display:flex;flex-direction:column}
+.vmine{display:flex;align-items:center;gap:10px;background:#fff7d6;border:2px solid #ffe08a;border-radius:18px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+.vmine b{color:var(--accent)}
+.vlist{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.vlist li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:#fff;border:2px solid var(--soft);border-radius:18px;padding:8px 10px}
+.vlist li.me{border-color:var(--accent);background:#fff5f9}
+.vlist .ve{width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:700}
+.vlist .ve img{width:100%;height:100%;object-fit:contain}
+.vlist .vn{min-width:0}
+.vlist .vn b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vlist .vn button{border:0;background:none;padding:0;color:var(--mute);font:inherit;font-size:13px;cursor:pointer;text-decoration:underline}
+.vlist .vt{display:flex;align-items:center;gap:8px;margin-top:4px}
+.vlist .vt .tr{flex:1;height:10px;background:var(--soft);border-radius:999px;overflow:hidden}
+.vlist .vt .tr i{display:block;height:100%;border-radius:999px;min-width:3px}
+.vlist .vt span{font-size:13px;color:var(--mute);white-space:nowrap;font-variant-numeric:tabular-nums}
+.vbtn{border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:6px 14px;min-height:40px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.vbtn.go{background:var(--accent);color:#fff}
+.vbtn:disabled{opacity:.45;cursor:default}
+.vconf{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 #officeDlg{width:min(780px,94vw);height:auto;max-height:90vh}
 #officeDlg[open]{display:flex;flex-direction:column}
 .ship{cursor:pointer}
@@ -369,6 +388,10 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="statsDlg" aria-labelledby="stT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="stT">瀏覽統計</h2><p id="stSub">線上人數與各校點擊次數</p></div><button class="x" id="stX" aria-label="關閉">✕</button></div>
   <div class="pane" id="stPane"></div>
+</dialog>
+<dialog id="voteDlg" aria-labelledby="vtT">
+  <div class="dh"><span class="dot" style="background:#f2b705"></span><div><h2 id="vtT">最佳策展票選</h2><p id="vtSub">11 所夥伴學校・一人一票</p></div><button class="x" id="vtX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="vtPane"></div>
 </dialog>
 <dialog id="dlg" aria-labelledby="dn">
   <div class="dh"><span class="dot" id="dd"></span><div><h2 id="dn"></h2><p id="dm"></p></div><button class="x" id="dx" aria-label="關閉">✕</button></div>
@@ -685,7 +708,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   bind();
   setVB(targetVB());
   startWalk();
@@ -828,10 +851,13 @@ function pickFlight() {
 function bind() {
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
-  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
+  $("#vtX").onclick = () => $("#voteDlg").close();
+  $("#voteDlg").addEventListener("click", (e) => { if (e.target.id === "voteDlg") e.target.close(); });
+  $("#vtPane").addEventListener("click", voteClick);
   $("#statsDlg").addEventListener("click", (e) => { if (e.target.id === "statsDlg") e.target.close(); });
   dlg.addEventListener("close", () => { const v = dlg.querySelector("video"); if (v) v.pause(); state.school = null; setVisiting(false); apply(); });
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
@@ -1324,6 +1350,7 @@ async function statsInit(u) {
     const all = {}; snap.docs.forEach((d) => { if (d.exists) all[d.id] = d.data() || {}; });
     ST.all = all; ST.ok = true;
     if ($("#statsDlg").open) renderStats();
+    if ($("#voteDlg").open) renderVote();
   }, () => {});
   if (!uid) return;
   ST.uid = uid;
@@ -1333,7 +1360,8 @@ async function statsInit(u) {
   if (prev && prev.days && typeof prev.days === "object") for (const k in prev.days) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = true;
   for (const k in ST.local) clicks[k] = (clicks[k] || 0) + ST.local[k];
   days[today()] = true;
-  ST.mine = { clicks, days, peak: Math.max(num0(prev && prev.peak), everyone().length), first: (prev && /^\d{4}-\d\d-\d\d$/.test(prev.first) ? prev.first : today()), last: today() };
+  const vote = prev && VOTE_KEYS().includes(prev.vote) ? { vote: prev.vote, voteAt: num0(prev.voteAt) } : {};
+  ST.mine = { ...vote, clicks, days, peak: Math.max(num0(prev && prev.peak), everyone().length), first: (prev && /^\d{4}-\d\d-\d\d$/.test(prev.first) ? prev.first : today()), last: today() };
   queueSave();
 }
 function totals() {
@@ -1364,6 +1392,46 @@ function renderStats() {
     <p class="note" style="margin-top:14px">${live ? "統計會即時更新。每位瀏覽者各自記錄，只存次數，不存名字。" : HOSTED ? "目前無法連上統計資料，只顯示你這次的點擊。" : "目前只顯示你這次的點擊。"}${MODE === "firebase" ? "所有訪客都會被記錄（每個瀏覽器算一位訪客）。" : HOSTED ? "只有登入 Claude、且有參與權限的瀏覽者會被記錄；未登入或僅能檢視的訪客不會列入。" : "這個版本是靜態網站，不會跨瀏覽者記錄統計。"}</p>`;
 }
 function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.showModal(); }
+
+/* ---------------- best-curation vote: 11 Taiwan partner schools, one vote per visitor ---------------- */
+const VOTE_KEYS = () => pins.map((p) => p.key);
+let votePick = "", voteBusy = false;
+function voteTally() {
+  const keys = VOTE_KEYS(), n = {}; let total = 0;
+  const docs = { ...ST.all }; if (ST.uid && ST.mine) docs[ST.uid] = ST.mine;
+  for (const id in docs) { const v = docs[id] && docs[id].vote; if (keys.includes(v)) { n[v] = (n[v] || 0) + 1; total++; } }
+  return { n, total };
+}
+function renderVote() {
+  const { n, total } = voteTally(), mine = ST.mine && ST.mine.vote, can = !!(db && ST.uid && ST.mine && !ST.err);
+  const max = Math.max(1, ...Object.values(n)), byKey = (k) => pins.find((p) => p.key === k);
+  const head = mine ? `<div class="vmine">🏆 你已投票給 <b>${esc(byKey(mine).name)}</b>，謝謝你的參與！</div>`
+    : can ? `<div class="vmine">看完各校的策展海報與影片後，選出你心中最佳策展內容的學校。<b>每人限投一票，投出後無法更改。</b></div>`
+    : `<div class="vmine">${HOSTED || MODE === "firebase" ? "正在連線票選資料，請稍候再試。" : "這個版本無法投票。"}</div>`;
+  $("#vtPane").innerHTML = head + `<p class="note" style="margin:0 0 10px">目前共 ${total.toLocaleString("zh-TW")} 票・即時更新</p><ul class="vlist">${pins.map((p) => {
+    const c = n[p.key] || 0, pct = total ? Math.round(c / total * 100) : 0, emb = EMBLEMS[p.key];
+    const act = mine ? (mine === p.key ? '<span class="vbtn go" aria-label="你的一票">✓ 我的一票</span>' : "")
+      : votePick === p.key ? `<div class="vconf"><button class="vbtn go" data-vok="${p.key}" ${voteBusy ? "disabled" : ""}>確定投票</button><button class="vbtn" data-vno="1">取消</button></div>`
+      : `<button class="vbtn" data-vpick="${p.key}" ${can ? "" : "disabled"}>投他一票</button>`;
+    return `<li class="${mine === p.key ? "me" : ""}"><span class="ve" style="${emb ? "" : "background:" + p.color}">${emb ? `<img src="${esc(emb)}" alt="">` : esc(p.short.slice(0, 1))}</span>
+      <div class="vn"><b>${esc(p.name)}</b><div class="vt"><span class="tr"><i style="width:${(c / max * 100).toFixed(1)}%;background:${p.color}"></i></span><span>${c} 票・${pct}%</span></div><button data-vsee="${p.i}">看策展內容 ›</button></div>${act}</li>`;
+  }).join("")}</ul><p class="note" style="margin-top:14px">每個瀏覽器可投一票，票數只記錄學校，不記錄名字。</p>`;
+}
+async function voteClick(e) {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.vsee) { $("#voteDlg").close(); openSchool(+b.dataset.vsee); return; }
+  if (b.dataset.vpick) { votePick = b.dataset.vpick; renderVote(); $(`[data-vok="${votePick}"]`)?.focus(); return; }
+  if (b.dataset.vno) { votePick = ""; renderVote(); return; }
+  if (b.dataset.vok && !voteBusy && ST.mine && !ST.mine.vote) {
+    const k = b.dataset.vok; if (!VOTE_KEYS().includes(k)) return;
+    voteBusy = true; renderVote();
+    ST.mine.vote = k; ST.mine.voteAt = Date.now();
+    try { await db.doc("visits/" + ST.uid).set(JSON.parse(JSON.stringify(ST.mine))); toast("投票成功！感謝你的一票 🏆"); }
+    catch { delete ST.mine.vote; delete ST.mine.voteAt; toast("投票沒有成功，請稍後再試"); }
+    voteBusy = false; votePick = ""; renderVote();
+  }
+}
+function openVote() { votePick = ""; renderVote(); const d = $("#voteDlg"); if (!d.open) d.showModal(); }
 
 
 /* ---------------- project office airship ---------------- */
