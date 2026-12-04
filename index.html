@@ -45,6 +45,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 #toast{position:fixed;left:50%;top:max(2.4vh,12px);transform:translate(-50%,-220%);z-index:6;background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 18px;font-size:16px;box-shadow:0 6px 16px rgba(255,122,162,.35);transition:transform .35s}
 #toast.on{transform:translate(-50%,0)}
 .rg .stat{background:#fff;color:var(--accent);border-color:var(--accent)}
+#pano{position:fixed;inset:0;z-index:15;background:#cfeefa}
+#pano[hidden]{display:none}
+#panoGL canvas{display:block;touch-action:none}
+#panoLb{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.plb{position:absolute;left:0;top:0;pointer-events:auto;display:inline-flex;align-items:center;gap:5px;border:2px solid #fff;background:rgba(255,255,255,.95);color:#4a3b5c;border-radius:999px;padding:2px 10px;font:inherit;font-size:13px;font-weight:700;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.18);cursor:pointer;min-height:28px}
+.plb i{width:9px;height:9px;border-radius:50%}
+.plb.air{background:#fff7d6}
+.plb:hover,.plb:focus-visible{border-color:var(--accent)}
+.pbar{position:absolute;left:max(2.4vw,12px);top:max(2.4vh,12px);right:max(2.4vw,12px);display:flex;gap:10px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.pbar>*{pointer-events:auto}
+.pgo{border:2px solid #fff;background:var(--accent);color:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-size:15px;min-height:44px;box-shadow:0 4px 12px rgba(255,122,162,.35);cursor:pointer}
+.phint{background:rgba(255,255,255,.85);color:#4a3b5c;border-radius:999px;padding:4px 12px;font-size:13px}
+.pctl{position:absolute;left:50%;bottom:max(2.4vh,14px);transform:translateX(-50%);display:flex;gap:8px}
+.pctl button{border:2px solid #fff;background:rgba(255,255,255,.95);color:#4a3b5c;border-radius:999px;padding:6px 14px;min-height:44px;font:inherit;font-size:14px;box-shadow:0 1px 4px rgba(0,0,0,.15);cursor:pointer;white-space:nowrap}
+.pctl button[aria-pressed=true]{background:var(--accent);color:#fff}
+body.pano-on #regions,body.pano-on header,body.pano-on #online{visibility:hidden}
 #statsDlg{width:min(720px,94vw);height:auto;max-height:90vh}
 #officeDlg{width:min(780px,94vw);height:auto;max-height:90vh}
 #officeDlg[open]{display:flex;flex-direction:column}
@@ -252,6 +268,19 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
     <button class="btn" type="submit" id="gateB">進入地圖</button>
     <p class="note" id="gateNote">名字會顯示在你的車子上，正在瀏覽的人都看得到。</p>
   </form>
+</div>
+<div id="pano" hidden role="dialog" aria-modal="true" aria-label="360° 環景">
+  <div id="panoGL"></div>
+  <div id="panoLb"></div>
+  <div class="pbar">
+    <button id="panoX" class="pgo">← 回到地圖</button>
+    <span class="phint">拖曳旋轉・滾輪或雙指縮放・點校名看展示</span>
+  </div>
+  <div class="pctl">
+    <button id="panoAuto" aria-pressed="true">自動旋轉</button>
+    <button id="panoTop">俯視</button>
+    <button id="panoTilt">重設視角</button>
+  </div>
 </div>
 <div id="tags"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -586,7 +615,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button>`;
+  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   bind();
   setVB(targetVB());
   startWalk();
@@ -729,7 +758,7 @@ function pickFlight() {
 function bind() {
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
-  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
@@ -989,6 +1018,11 @@ function tick(now) {
   const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : 0; lastT = now;
   if (!document.hidden) drawWalkers(dt, now);
   walkRaf = requestAnimationFrame(tick);
+}
+function openPano() {
+  if (SHIP.tour) stopTour(false);
+  if (dlg.open) dlg.close();
+  import("./pano.js").then((m) => m.open({ $, esc, hash, CELLS, FC, pins, OS, TPE, TOPS, CR, SQ, K, openSchool, flyAbroad, pickFlight })).catch((err) => { console.error(err); toast("此瀏覽器無法開啟 360° 環景"); });
 }
 function toggleWalk() {
   walkOn = !walkOn;
