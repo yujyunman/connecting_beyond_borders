@@ -399,7 +399,8 @@ const SCHOOLS = [
   ["tcu", "慈濟大學", "慈濟", "花蓮縣花蓮市", 23.9930, 121.5900, "east", "R", "1994", "https://www.tcu.edu.tw/", "慈濟大學位於花蓮市，1994 年以慈濟醫學院創校，後改名為慈濟大學。"],
   ["kmu", "高雄醫學大學", "高醫", "高雄市三民區", 22.6460, 120.3100, "south", "L", "1954", "https://www.kmu.edu.tw/", "高雄醫學大學位於高雄市三民區，1954 年創校，為南臺灣的醫學大學。"],
 ];
-const K = 0.72, CR = 12, BASE = 5, SQ = Math.sqrt(3), LAT0 = 23.7, CX = Math.cos(LAT0 * Math.PI / 180), MAXB = 20 * 1024 * 1024;
+const TOPV = (() => { try { return localStorage.getItem("nsb-view") === "top"; } catch { return false; } })();
+const K = TOPV ? 1 : 0.72, CR = 12, BASE = TOPV ? 0 : 5, SQ = Math.sqrt(3), LAT0 = 23.7, CX = Math.cos(LAT0 * Math.PI / 180), MAXB = 20 * 1024 * 1024;
 const TOPS = ["#fff6ec", "#fff0f3", "#f4f8e6", "#e6f6df", "#d5f0d8", "#c3e9cf", "#b0e1c5"];
 const $ = (s) => document.querySelector(s);
 const pts = (a) => a.map((p) => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" ");
@@ -447,7 +448,7 @@ let db = null, assets = null, canEdit = false, rows = {};
 /* ---------------- map ---------------- */
 Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("data/" + n + ".json").then((r) => r.json()))).then(([T, ...FD]) => {
   const U = CR / T.R;
-  const C = T.cells.map(([q, r, , e]) => { const x = CR * SQ * (q + r / 2), y = CR * 1.5 * r * K, h = 3 + e * 3.4; return { q, r, e, x, y, ty: y - h }; });
+  const C = T.cells.map(([q, r, , e]) => { const x = CR * SQ * (q + r / 2), y = CR * 1.5 * r * K, h = TOPV ? 0 : 3 + e * 3.4; return { q, r, e, x, y, ty: y - h }; });
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const c of C) { x0 = Math.min(x0, c.x - CR); x1 = Math.max(x1, c.x + CR); y0 = Math.min(y0, c.ty - CR - 20); y1 = Math.max(y1, c.y + CR + BASE); }
   B = { x0, x1, y0: y0 - 70, h: y1 - y0 + 120, w: x1 - x0 };
@@ -466,7 +467,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   { const au = FC.filter((f) => f.group === "au"), bb = bbox(au.flatMap((f) => f.cells));
     shift(au, (B.x1 - 20) - bb.x0, (B.y0 + B.h * 0.64) - bb.y0); }
   for (const f of FC) {
-    f.cells.forEach((c) => { c.h = 3 + c.e * 3.4; c.ty = c.y - c.h; });
+    f.cells.forEach((c) => { c.h = TOPV ? 0 : 3 + c.e * 3.4; c.ty = c.y - c.h; });
     f.B = { x0: Math.min(...f.cells.map((c) => c.x)) - CR, x1: Math.max(...f.cells.map((c) => c.x)) + CR, y0: Math.min(...f.cells.map((c) => c.ty)) - CR - 30, y1: Math.max(...f.cells.map((c) => c.y)) + CR + BASE };
     // airport position: same projection offset as the cells
     const c0 = f.D.cells[0], raw = { x: CR * SQ * (c0[0] + c0[1] / 2), y: CR * 1.5 * c0[1] * K }, ox = f.cells[0].x - raw.x, oy = f.cells[0].y - raw.y;
@@ -586,7 +587,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button>`;
+  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="statBtn">瀏覽統計</button><button class="walk" id="viewBtn" aria-pressed="${TOPV}" title="切換俯視／立體視角">俯視</button>`;
   bind();
   setVB(targetVB());
   startWalk();
@@ -729,7 +730,7 @@ function pickFlight() {
 function bind() {
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
-  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "viewBtn") { switchView(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
@@ -989,6 +990,10 @@ function tick(now) {
   const dt = lastT ? Math.min(.05, (now - lastT) / 1000) : 0; lastT = now;
   if (!document.hidden) drawWalkers(dt, now);
   walkRaf = requestAnimationFrame(tick);
+}
+function switchView() {
+  try { localStorage.setItem("nsb-view", TOPV ? "iso" : "top"); sessionStorage.setItem("nsb-skipgate", "1"); } catch {}
+  location.reload();
 }
 function toggleWalk() {
   walkOn = !walkOn;
@@ -1427,7 +1432,12 @@ function gate() {
   cols.innerHTML = CAR_COLORS.map((c, i) => `<button type="button" role="radio" data-c="${c}" style="background:${c}" aria-label="車子顏色 ${i + 1}"></button>`).join("");
   cols.addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (!b) return; pick = b.dataset.c; meS.picked = true; paint(); });
   paint();
-  setTimeout(() => inp.focus(), 50);
+  let skip = false;
+  try { skip = sessionStorage.getItem("nsb-skipgate") === "1"; sessionStorage.removeItem("nsb-skipgate"); } catch {}
+  if (skip && inp.value) {
+    meS.nick = inp.value; meS.color = pick; meS.picked = true; meS.entered = true;
+    g.classList.add("out"); g.hidden = true; setTimeout(() => { share(); renderOnline(); toast(TOPV ? "已切換為俯視視角" : "已切換為立體視角"); }, 0);
+  } else setTimeout(() => inp.focus(), 50);
   $("#gateF").addEventListener("submit", (e) => {
     e.preventDefault();
     const n = cleanNick(inp.value);
