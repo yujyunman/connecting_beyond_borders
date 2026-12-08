@@ -576,11 +576,9 @@ let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE =
 const FOREIGN_DEF = [
   { key: "th", reg: "thai", file: "thailand", name: "泰國（曼谷）", short: "泰國", city: "曼谷", lat: 13.69, lon: 100.75, color: "#f2b705", hours: "約 4 小時", group: "sea", mark: "temple",
     intro: "泰國是本計畫的跨境合作國家，合作夥伴有朱拉隆功大學、法政大學與農業大學。從桃園國際機場搭機飛往曼谷，航程約 4 小時。" },
-  { key: "vn", reg: "viet", file: "vietnam", name: "越南（河內）", short: "越南", city: "河內", lat: 21.22, lon: 105.81, color: "#e8505b", hours: "約 3 小時", group: "sea", mark: "pagoda" },
-  { key: "au", reg: "aus", file: "australia", name: "澳洲（雪梨）", short: "澳洲", city: "雪梨", lat: -33.94, lon: 151.18, color: "#3fb6c9", hours: "約 9 小時", group: "au", mark: "opera" },
 ];
 let FC = [];
-// overseas partner universities, indexed after the countries (14, 15, 16)
+// overseas partner universities, indexed after the countries (12, 13, 14)
 const OS_DEF = [
   { key: "chula", c: "th", name: "朱拉隆功大學", short: "朱拉隆功", city: "曼谷・暹羅區", lat: 13.7384, lon: 100.5322, color: "#e86aa6", founded: "1917", site: "https://www.chula.ac.th/", d: [-30, 16],
     intro: "朱拉隆功大學位於泰國曼谷暹羅區，1917 年創校，是泰國最古老的大學。" },
@@ -590,7 +588,7 @@ const OS_DEF = [
     intro: "農業大學（Kasetsart University）1943 年創校，是泰國第一所農業大學。主校區位於曼谷北部的挽卿（Bang Khen），全國另有多個分校區。" },
 ];
 let OS = [];
-const FI0 = 11, OI0 = 14, isF = (i) => i >= FI0 && i < OI0, isAbroad = (i) => i >= FI0, fcByReg = (reg) => FC.find((f) => f.reg === reg);
+const FI0 = 11, OI0 = FI0 + FOREIGN_DEF.length, isF = (i) => i >= FI0 && i < OI0, isAbroad = (i) => i >= FI0, fcByReg = (reg) => FC.find((f) => f.reg === reg);
 const countryOf = (i) => (isF(i) ? FC[i - FI0].key : i >= OI0 && OS[i - OI0] ? OS[i - OI0].c : null);
 const sameCountry = (a, b) => !!countryOf(a) && countryOf(a) === countryOf(b);
 const HOSTED = !!(window.claude && window.claude.use); // inside Claude, or on the Firebase back end
@@ -618,8 +616,8 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   const shift = (list, ox, oy) => list.forEach((f) => f.cells.forEach((c) => { c.x += ox; c.y += oy; }));
   { const sea = FC.filter((f) => f.group === "sea"), bb = bbox(sea.flatMap((f) => f.cells));
     shift(sea, (B.x0 - 210) - bb.x1, (B.y0 + B.h * 0.6) - (bb.y0 + bb.y1) / 2); }
-  { const au = FC.filter((f) => f.group === "au"), bb = bbox(au.flatMap((f) => f.cells));
-    shift(au, (B.x1 - 20) - bb.x0, (B.y0 + B.h * 0.64) - bb.y0); }
+  { const au = FC.filter((f) => f.group === "au");
+    if (au.length) { const bb = bbox(au.flatMap((f) => f.cells)); shift(au, (B.x1 - 20) - bb.x0, (B.y0 + B.h * 0.64) - bb.y0); } }
   for (const f of FC) {
     f.cells.forEach((c) => { c.h = 3 + c.e * 3.4; c.ty = c.y - c.h; });
     f.B = { x0: Math.min(...f.cells.map((c) => c.x)) - CR, x1: Math.max(...f.cells.map((c) => c.x)) + CR, y0: Math.min(...f.cells.map((c) => c.ty)) - CR - 30, y1: Math.max(...f.cells.map((c) => c.y)) + CR + BASE };
@@ -1365,12 +1363,12 @@ async function resolveNames() {
 }
 function startPeople() {
   gate();
-  let saved = null; try { saved = +localStorage.getItem("nsb-at"); } catch {}
+  let saved = null; try { saved = +localStorage.getItem("nsb-at2"); } catch {}
   meS.at = meS.from = Number.isInteger(saved) && place(saved) ? saved : Math.floor(Math.random() * pins.length);
   meS.start = 0;
   renderOnline();
   requestAnimationFrame(peopleLoop);
-  addEventListener("pagehide", () => { try { localStorage.setItem("nsb-at", String(meS.at)); } catch {} });
+  addEventListener("pagehide", () => { try { localStorage.setItem("nsb-at2", String(meS.at)); } catch {} });
   $("#onList").addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (!b) return; const p = place(+b.dataset.go); if (p && state.zoom !== p.reg) { state.school = null; zoom(p.reg); } });
   (async () => {
     if (!window.claude || !claude.use) return;

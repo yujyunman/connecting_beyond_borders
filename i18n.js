@@ -255,7 +255,7 @@
     box.addEventListener("click", (e) => { const b = e.target.closest("[data-l]"); if (b) set(b.dataset.l); });
     document.body.appendChild(box);
     const css = document.createElement("style");
-    css.textContent = `#langSw{position:fixed;right:max(2vw,12px);top:calc(max(2.4vh,12px) + 98px);z-index:25;display:flex;gap:2px;padding:3px;background:var(--card,#fff);border:2px solid #fff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
+    css.textContent = `#langSw{position:fixed;right:calc(max(2vw,12px) + min(260px,44vw) + 10px);top:max(2.4vh,12px);z-index:25;display:flex;gap:2px;padding:3px;background:var(--card,#fff);border:2px solid #fff;border-radius:999px;box-shadow:0 2px 8px rgba(0,0,0,.14)}
 #langSw button{border:0;background:none;color:var(--ink,#4a3b5c);border-radius:999px;min-width:40px;min-height:32px;padding:0 10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 #langSw button[aria-pressed=true]{background:var(--accent,#ff7aa2);color:#fff}
 @media(max-width:700px){#langSw{top:max(1.6vh,8px);right:max(2vw,8px)}#langSw button{min-width:34px;padding:0 7px;font-size:12px}header h1{margin-right:124px}}`;
