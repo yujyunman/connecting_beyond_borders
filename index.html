@@ -308,6 +308,10 @@ dialog::backdrop{background:rgba(10,30,45,.45)}
 .facts b{font-size:17px}
 .intro{font-size:17px;white-space:pre-wrap;max-width:68ch}
 .intro .ih{color:var(--accent);font-size:18px}
+.lang{display:inline-flex;gap:4px;padding:4px;margin:4px 0 12px;background:var(--soft);border-radius:999px}
+.lang button{border:0;background:none;color:var(--ink);border-radius:999px;padding:6px 16px;min-height:36px;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--accent);color:#fff}
+.intro[lang=en]{max-width:72ch;line-height:1.65}
 .intro .it{display:block;color:var(--accent);font-size:clamp(21px,2.6vw,26px);line-height:1.4;margin-bottom:-1.1em}
 textarea,input[type=text],input[type=url]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 textarea{min-height:200px;resize:vertical}
@@ -558,7 +562,8 @@ function box(x, y, w, h) {
     `<polygon class="rf" points="${pts([[x - w, y - h], [x, y + k - h], [x + w, y - h], [x, y - k - h]])}"/>`;
 }
 const svg = $("#map"), lines = $("#lines"), labels = $("#labels"), dlg = $("#dlg");
-const state = { region: null, school: null, zoom: null, tab: "map", vid: 0 };
+const state = { region: null, school: null, zoom: null, tab: "map", vid: 0, lang: "zh" };
+try { if (localStorage.getItem("nsb-lang") === "en") state.lang = "en"; } catch {}
 let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE = null, SEAB = null;
 // overseas destinations, indexed after the 11 schools (11, 12, 13)
 const FOREIGN_DEF = [
@@ -1776,7 +1781,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
-      <div id="introView"><p class="intro">${esc(text).replace(/^【([^\n]*)】$/gm, "<b class=\"it\">$1</b>").replace(/^([壹貳參肆伍陸一二三四五六七八九十]、[^\n]{1,30})$/gm, "<b class=\"ih\">$1</b>")}</p>${r.intro || p.foreign || p.intro.length > 200 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      <div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 200 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
@@ -1876,6 +1881,10 @@ const VIDEOS = {
 // school emblems, shown at the top of the introduction tab
 const EMBLEMS = { chihlee: "images/chihlee-emblem.png", tku: "images/tku-emblem.png", cycu: "images/cycu-emblem.png", nycu: "images/nycu-emblem.png", cmu: "images/cmu-emblem.png", kmu: "images/kmu-emblem.png", tcu: "images/tcu-emblem.png", nthu: "images/nthu-emblem.png", ntou: "images/ntou-emblem.png", tmu: "images/tmu-emblem.png", niu: "images/niu-emblem.png", chula: "images/chula-emblem.png", tu: "images/tu-emblem.png", ku: "images/ku-emblem.png" };
 // news coverage per school: title and link from the source; summary written for this site
+// English versions of the 計畫簡介 text (shown with a 中文 / English switch)
+const INTRO_EN = {
+  ntou: "【From Ocean Expertise to Global Learning Impact: Building a Cross-Border Digital Learning Ecosystem】\n\nHow can digital learning transform a university's distinctive expertise into educational opportunities beyond national borders?\n\nAt National Taiwan Ocean University (NTOU), digital learning is more than the adoption of educational technology. It is a strategic approach to connecting knowledge, people, institutions, and cultures. With support from Taiwan's Ministry of Education, NTOU is integrating its ocean-related expertise with digital innovation to create a more accessible, collaborative, and sustainable learning ecosystem.\n\nThis exhibition showcases four key dimensions of NTOU's digital learning development, highlighting its achievements, international partnerships, and future directions.\n\n## 1. Data-Driven Innovation: Building an Inter-University Digital Learning Ecosystem\nThrough institutional support and faculty incentive programs, NTOU encourages the development of digital courses, theme-based learning materials, and the integration of open textbooks into teaching. Between 2018 and 2026, NTOU facilitated 81 inter-university courses, generating 3,935 course enrollments. Learning analytics and student engagement data further inform teaching strategies and continuous course improvement, supporting an evidence-based approach to educational innovation.\n\n## 2. From Partnership Agreements to Cross-Border Co-Creation\nNTOU's international digital learning partnerships have evolved from institutional agreements into meaningful educational collaboration. Following the establishment of inter-university digital learning collaboration in 2022, NTOU expanded its partnerships to Suranaree University of Technology and Prince of Songkla University in Thailand in 2024, followed by Nha Trang University in Vietnam in 2025.\n\nIn 2026, these partnerships progressed to cross-border course co-production, faculty collaboration, student exchanges, and two-way laboratory learning experiences. These initiatives demonstrate how digital education can serve as a catalyst for deeper academic engagement and international talent development.\n\n## 3. Transforming Ocean Expertise into Digital Courses for Global Learning\nDrawing on its strengths in aquaculture, biotechnology, and ocean sustainability, NTOU is developing distinctive digital courses that connect scientific knowledge with practical applications and global challenges.\n\nFeatured courses include:\n• Modern Technologies in Gene Expression and Genome Editing\n• Applied Biotechnology in Fisheries\n• Application of Molecular Biology: How to Detect Pathogens in Aquaculture\n• Our Ocean, Our Futures\n\nThrough international faculty collaboration, multilingual learning resources, and practice-oriented course design, NTOU seeks to make specialized ocean-related knowledge more accessible to learners across borders while addressing the educational and industrial needs of Southeast Asia.\n\n## 4. Using Student Data to Shape International Outreach\nAn analysis of 561 international and overseas students revealed that 62.7% came from Indonesia and Malaysia. By examining student demographics, admission pathways, and learning-related data, NTOU is gaining a deeper understanding of its international student population.\n\nCombined with educational outreach initiatives in Vietnam, Malaysia, and Indonesia, these insights provide a foundation for more targeted digital course promotion and future international education partnerships.\n\n## Connecting Knowledge. Empowering Learners. Expanding Global Impact.\nThrough digital innovation, cross-border collaboration, and ocean-centered education, NTOU is transforming its institutional expertise into shared learning opportunities.\n\nOur vision is to create a future in which knowledge travels beyond borders, educational partnerships generate lasting value, and learners from diverse backgrounds can participate in a more inclusive and sustainable global learning community.",
+};
 const NEWS = {
   ntou: [
     { date: "2026-12-02", source: "國立臺灣海洋大學 媒體公關暨出版中心",
@@ -2012,7 +2021,13 @@ async function addLink(e) {
   vids.push({ url: u, title: t || "外部影片" });
   try { await save({ videos: vids }); state.vid = vids.length - 1; renderDlg(); say("已加入。"); } catch { say("儲存失敗，請稍後再試。"); }
 }
+function introHtml(t) {
+  return esc(t).replace(/^【([^\n]*)】$/gm, "<b class=\"it\">$1</b>")
+    .replace(/^## ([^\n]+)$/gm, "<b class=\"ih\">$1</b>")
+    .replace(/^([壹貳參肆伍陸一二三四五六七八九十]、[^\n]{1,30})$/gm, "<b class=\"ih\">$1</b>");
+}
 async function onPane(e) {
+  const lg = e.target.closest("[data-lang]"); if (lg) { state.lang = lg.dataset.lang; try { localStorage.setItem("nsb-lang", state.lang); } catch {} renderDlg(); return; }
   const ps = e.target.closest("[data-pst]"); if (ps) { state.pst = +ps.dataset.pst; renderDlg(); return; }
   const gv = e.target.closest("[data-govid]"); if (gv) { state.tab = "video"; state.vid = +gv.dataset.govid; renderDlg(); return; }
   if (e.target.closest("[data-pplay]")) { state.pPause = !state.pPause; renderDlg(); return; }
