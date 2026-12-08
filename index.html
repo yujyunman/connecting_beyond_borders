@@ -1653,6 +1653,9 @@ async function saveMine() {
   ST.saving = false;
   if (ST.again) { ST.again = false; saveMine(); }
 }
+// Visit stats only count for the current round. Raise STATS_ROUND to clear every earlier visit record (votes are kept).
+const STATS_ROUND = 2;
+const curStats = (d) => !!d && d.statsRound === STATS_ROUND;
 async function statsInit(u) {
   if (!db || !u) return;
   let uid = null; try { uid = await u.id(); } catch {}
@@ -1666,13 +1669,14 @@ async function statsInit(u) {
   if (!uid) return;
   ST.uid = uid;
   let prev = null; try { const g = await db.doc("visits/" + uid).get(); if (g.exists) prev = g.data(); } catch {}
+  const old = prev, cur = curStats(prev) ? prev : null;
   const clicks = {}, days = {};
-  if (prev && prev.clicks && typeof prev.clicks === "object") for (const k in prev.clicks) if (/^[a-z]{2,8}$/.test(k)) clicks[k] = num0(prev.clicks[k]);
-  if (prev && prev.days && typeof prev.days === "object") for (const k in prev.days) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = true;
+  if (cur && cur.clicks && typeof prev.clicks === "object") for (const k in cur.clicks) if (/^[a-z]{2,8}$/.test(k)) clicks[k] = num0(cur.clicks[k]);
+  if (cur && cur.days && typeof cur.days === "object") for (const k in cur.days) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = true;
   for (const k in ST.local) clicks[k] = (clicks[k] || 0) + ST.local[k];
   days[today()] = true;
-  const vote = prev && VOTE_KEYS().includes(prev.vote) && prev.voteRound === VOTE_ROUND ? { vote: prev.vote, voteAt: num0(prev.voteAt), voteRound: VOTE_ROUND } : {};
-  ST.mine = { ...vote, clicks, days, peak: Math.max(num0(prev && prev.peak), everyone().length), first: (prev && /^\d{4}-\d\d-\d\d$/.test(prev.first) ? prev.first : today()), last: today() };
+  const vote = old && VOTE_KEYS().includes(old.vote) && old.voteRound === VOTE_ROUND ? { vote: old.vote, voteAt: num0(old.voteAt), voteRound: VOTE_ROUND } : {};
+  ST.mine = { ...vote, statsRound: STATS_ROUND, clicks, days, peak: Math.max(num0(cur && cur.peak), everyone().length), first: (cur && /^\d{4}-\d\d-\d\d$/.test(cur.first) ? cur.first : today()), last: today() };
   queueSave();
 }
 function totals() {
@@ -1681,12 +1685,13 @@ function totals() {
   const t = today(), clicks = {};
   let visitors = 0, todayN = 0, peak = 0;
   for (const [, d] of docs) {
+    if (!curStats(d)) continue; // records from an earlier stats round no longer count
     visitors++;
     if (d.days && d.days[t] === true) todayN++;
     peak = Math.max(peak, num0(d.peak));
     if (d.clicks && typeof d.clicks === "object") for (const k in d.clicks) clicks[k] = (clicks[k] || 0) + num0(d.clicks[k]);
   }
-  if (!docs.length) for (const k in ST.local) clicks[k] = ST.local[k];
+  if (!visitors) for (const k in ST.local) clicks[k] = ST.local[k];
   return { visitors, todayN, peak: Math.max(peak, everyone().length), clicks };
 }
 // popularity = visits (clicks) + votes (each vote counts as 5 visits); the most popular school glows biggest and hottest
