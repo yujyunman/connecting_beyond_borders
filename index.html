@@ -269,6 +269,16 @@ body.night .lbeam{opacity:.9}
 @media(max-width:700px){#clockChip{top:auto;right:auto;left:max(3vw,14px);bottom:calc(var(--rgh,96px) + 18px)}}
 @media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout,.dolphin{display:none}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
+/* popularity glow: a live heat map of visits and votes */
+.aura{transition:opacity 1.2s}
+.aura ellipse{transform-box:fill-box;transform-origin:center}
+.aura>ellipse:first-child{animation:aura var(--sp,2.6s) ease-in-out infinite}
+.aura .ar2{opacity:0}
+.aura.top .ar2{opacity:.9;animation:auraSpin 6s linear infinite}
+.aura .ar2{--s1:var(--s2)}
+@keyframes aura{0%,100%{transform:scale(var(--s0,.9));opacity:.65}50%{transform:scale(var(--s1,1.1));opacity:1}}
+@keyframes auraSpin{from{transform:scale(var(--s1,1.1)) rotate(0)}to{transform:scale(var(--s1,1.1)) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aura>ellipse:first-child,.aura.top .ar2{animation:none}}
 .pin .lm{transform-box:fill-box;transform-origin:50% 100%}
 .pin:hover .lm,.pin.hov .lm,.pin:focus-visible .lm{animation:lmwig .9s ease-in-out infinite}
 @keyframes lmwig{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-6deg) scale(1.12)}45%{transform:rotate(5deg) scale(1.12)}70%{transform:rotate(-3deg) scale(1.08)}85%{transform:rotate(2deg) scale(1.05)}}
@@ -829,12 +839,14 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     const fd = `M${fly[0][0].toFixed(1)} ${fly[0][1].toFixed(1)}` + fly.slice(1).map((q) => `L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
     flights += `<path class="flight glow" d="${fd}"/><path class="flight" d="${fd}"/>`;
   }
-  const defs = `<defs><radialGradient id="lmGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd76a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+  const heatDefs = pins.concat(OS).map((p) => `<radialGradient id="heat-${p.key}"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop class="hs1" offset=".35" stop-color="#7fd3ff" stop-opacity=".75"/><stop class="hs2" offset="1" stop-color="#7fd3ff" stop-opacity="0"/></radialGradient>`).join("");
+  const defs = `<defs>${heatDefs}<radialGradient id="lmGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd76a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
     <linearGradient id="beamG"><stop offset="0" stop-color="#fff6c4" stop-opacity=".95"/><stop offset=".6" stop-color="#fff6c4" stop-opacity=".25"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient></defs>`;
   // the terrain dims at night; school buildings, cars and the airship sit outside it so they stay lit
   let out = defs + `<g id="terrain">` + wv + deco + foreignSvg + isl + buildRoads(U) + tower(TPE.x, TPE.y) + flights + `</g>`;
   for (const p of pins.concat(OS).sort((a, b) => a.y - b.y)) {
     out += `<g class="pin" data-k="${p.i}"><title>${esc(p.name)}</title>
+      <g class="aura" data-heat="${p.key}" style="opacity:0"><ellipse cx="${p.x + (LM_DX[p.key] || 0)}" cy="${p.y - 8}" rx="18" ry="15" fill="url(#heat-${p.key})"/><ellipse class="ar2" cx="${p.x + (LM_DX[p.key] || 0)}" cy="${p.y - 8}" rx="20" ry="16.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="3 4"/></g>
       <ellipse cx="${p.x}" cy="${p.y}" rx="13" ry="4" fill="${p.color}" opacity=".28"/><ellipse cx="${p.x}" cy="${p.y}" rx="9" ry="2.6" fill="rgba(120,80,120,.22)"/>
       <circle class="ring" cx="${p.x}" cy="${p.y - 12}" r="15" stroke="${p.color}"/>
       <g transform="translate(${p.x + (LM_DX[p.key] || 0)} ${p.y}) scale(.9)"><ellipse class="lglow" cx="0" cy="-12" rx="26" ry="21" fill="url(#lmGlow)"/><g class="lm">${landmark(p)}</g></g></g>`;
@@ -842,6 +854,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   out += `<g id="trails" pointer-events="none"></g><g id="walk" pointer-events="none"></g><g id="people" pointer-events="none"></g><g id="ship" class="ship" role="button" tabindex="0" aria-label="計畫辦公室飛行船"><g class="shipbob">${shipSvg()}</g></g>`;
   svg.innerHTML = out;
   if ($("#clockChip")) dayNight();
+  heatUpdate();
   const plane = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
   labels.innerHTML = pins.map((p) => `<button class="lb" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
     OS.map((p) => `<button class="lb hide" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
@@ -1609,6 +1622,7 @@ function bump(key) {
   ST.local[key] = (ST.local[key] || 0) + 1;
   if (ST.mine) { ST.mine.clicks[key] = num0(ST.mine.clicks[key]) + 1; ST.mine.last = today(); queueSave(); }
   if ($("#statsDlg").open) renderStats();
+  heatUpdate();
 }
 function notePeak(n) { if (ST.mine && n > num0(ST.mine.peak)) { ST.mine.peak = n; queueSave(); } }
 function queueSave() { clearTimeout(ST.timer); ST.timer = setTimeout(saveMine, 1200); }
@@ -1629,6 +1643,7 @@ async function statsInit(u) {
     ST.all = all; ST.ok = true;
     if ($("#statsDlg").open) renderStats();
     if ($("#voteDlg").open) renderVote();
+    heatUpdate();
   }, () => {});
   if (!uid) return;
   ST.uid = uid;
@@ -1656,6 +1671,24 @@ function totals() {
   if (!docs.length) for (const k in ST.local) clicks[k] = ST.local[k];
   return { visitors, todayN, peak: Math.max(peak, everyone().length), clicks };
 }
+// popularity = visits (clicks) + votes (each vote counts as 5 visits); the most popular school glows biggest and hottest
+let heatSig = "";
+function heatUpdate() {
+  const T = totals(), V = typeof voteTally === "function" ? voteTally().n : {};
+  const score = {}; let max = 0;
+  for (const p of pins.concat(OS)) { const v = (T.clicks[p.key] || 0) + 5 * (V[p.key] || 0); score[p.key] = v; max = Math.max(max, v); }
+  const sig = JSON.stringify(score); if (sig === heatSig) return; heatSig = sig;
+  const top = Object.keys(score).filter((k) => max > 0 && score[k] === max);
+  const heatCol = (l) => (l < .5 ? mixHex("#7fd3ff", "#ffd36b", l * 2) : mixHex("#ffd36b", "#ff5f8a", (l - .5) * 2));
+  for (const g of document.querySelectorAll(".aura[data-heat]")) {
+    const k = g.dataset.heat, l = max ? Math.sqrt(score[k] / max) : 0, c = heatCol(l);
+    const gr = document.getElementById("heat-" + k); if (gr) { gr.querySelector(".hs1").setAttribute("stop-color", c); gr.querySelector(".hs2").setAttribute("stop-color", c); }
+    g.style.opacity = score[k] ? (.55 + .45 * l).toFixed(2) : "0";
+    g.style.setProperty("--s0", (.95 + 1.0 * l).toFixed(2)); g.style.setProperty("--s1", (1.2 + 1.4 * l).toFixed(2));
+    g.style.setProperty("--sp", (3.4 - 1.9 * l).toFixed(2) + "s"); g.style.setProperty("--s2", (.8 + .9 * l).toFixed(2));
+    g.classList.toggle("top", top.includes(k) && top.length < 4);
+  }
+}
 function renderStats() {
   const T = totals(), now = everyone().length;
   const rows = pins.map((p) => ({ key: p.key, name: p.name, short: p.short, color: p.color })).concat(OS.map((o) => ({ key: o.key, name: o.name, short: o.short, color: o.color })), FC.map((f) => ({ key: f.key, name: "飛往" + f.name, short: "飛" + f.short, color: f.color })))
@@ -1667,7 +1700,8 @@ function renderStats() {
   $("#stPane").innerHTML = `<div class="kpis">${kp("目前在線", now)}${kp("今日到訪", live ? T.todayN : (ST.mine ? 1 : 0))}${kp("累計到訪人數", live ? T.visitors : 0)}${kp("最高同時在線", T.peak)}</div>
     <h3 style="margin:0 0 8px;font-weight:400">各校點擊次數・共 ${total.toLocaleString("zh-TW")} 次</h3>
     <ul class="bars">${rows.map((r) => `<li><span class="nm" title="${esc(r.name)}">${esc(innerWidth < 600 ? r.short : r.name)}</span><span class="tr"><i style="width:${(r.n / max * 100).toFixed(1)}%;background:${r.color}"></i></span><span class="n">${r.n.toLocaleString("zh-TW")}${r.mine ? ` <small>你 ${r.mine}</small>` : ""}</span></li>`).join("")}</ul>
-    <p class="note" style="margin-top:14px">${live ? "統計會即時更新。每位瀏覽者各自記錄，只存次數，不存名字。" : HOSTED ? "目前無法連上統計資料，只顯示你這次的點擊。" : "目前只顯示你這次的點擊。"}${MODE === "firebase" ? "所有訪客都會被記錄（每個瀏覽器算一位訪客）。" : HOSTED ? "只有登入 Claude、且有參與權限的瀏覽者會被記錄；未登入或僅能檢視的訪客不會列入。" : "這個版本是靜態網站，不會跨瀏覽者記錄統計。"}</p>`;
+    <p class="note" style="margin-top:14px">🔥 地圖上學校周圍的光環就是人氣熱度：瀏覽次數加上得票數越多，光環越大、越亮、顏色越暖，閃爍也越快。</p>
+    <p class="note" style="margin-top:6px">${live ? "統計會即時更新。每位瀏覽者各自記錄，只存次數，不存名字。" : HOSTED ? "目前無法連上統計資料，只顯示你這次的點擊。" : "目前只顯示你這次的點擊。"}${MODE === "firebase" ? "所有訪客都會被記錄（每個瀏覽器算一位訪客）。" : HOSTED ? "只有登入 Claude、且有參與權限的瀏覽者會被記錄；未登入或僅能檢視的訪客不會列入。" : "這個版本是靜態網站，不會跨瀏覽者記錄統計。"}</p>`;
 }
 function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.showModal(); }
 
@@ -1708,7 +1742,7 @@ async function voteClick(e) {
     ST.mine.vote = k; ST.mine.voteAt = Date.now(); ST.mine.voteRound = VOTE_ROUND;
     try { await db.doc("visits/" + ST.uid).set(JSON.parse(JSON.stringify(ST.mine))); toast("投票成功！感謝你的一票 🏆"); }
     catch { delete ST.mine.vote; delete ST.mine.voteAt; delete ST.mine.voteRound; toast("投票沒有成功，請稍後再試"); }
-    voteBusy = false; votePick = ""; renderVote();
+    voteBusy = false; votePick = ""; renderVote(); heatUpdate();
   }
 }
 function openVote() { votePick = ""; renderVote(); const d = $("#voteDlg"); if (!d.open) d.showModal(); }

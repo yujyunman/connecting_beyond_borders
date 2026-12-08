@@ -107,6 +107,7 @@
     "計畫辦公室": ["Project Office", "สำนักงานโครงการ"], "計畫辦公室 點我": ["Project Office · tap me", "สำนักงานโครงการ · แตะ"], "點我": ["tap me", "แตะ"],
     "計畫辦公室飛行船": ["Project Office airship", "เรือเหาะสำนักงานโครงการ"], "新南向數位共學跨境合作計畫辦公室": ["New Southbound Cross-Border Digital Co-Learning Project Office", "สำนักงานโครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดนฯ"],
     "送出表情": ["Send a reaction", "ส่งอีโมจิ"], "送出愛心": ["Send a heart", "ส่งหัวใจ"], "送出拍手": ["Send applause", "ส่งเสียงปรบมือ"], "送出慶祝": ["Send a celebration", "ส่งการฉลอง"],
+    "🔥 地圖上學校周圍的光環就是人氣熱度：瀏覽次數加上得票數越多，光環越大、越亮、顏色越暖，閃爍也越快。": ["🔥 The glow around each school on the map shows its popularity: the more visits and votes, the bigger, brighter, warmer and faster-pulsing the glow.", "🔥 แสงรอบมหาวิทยาลัยบนแผนที่แสดงความนิยม ยิ่งมีผู้เข้าชมและคะแนนโหวตมาก แสงยิ่งใหญ่ สว่าง อบอุ่น และกะพริบเร็วขึ้น"],
     "教育部": ["Ministry of Education", "กระทรวงศึกษาธิการ"],
     "教育部標誌": ["Ministry of Education emblem", "ตราสัญลักษณ์กระทรวงศึกษาธิการ"], "中華民國教育部": ["Ministry of Education, Republic of China (Taiwan)", "กระทรวงศึกษาธิการ สาธารณรัฐจีน (ไต้หวัน)"],
     "中華民國教育部標誌": ["Emblem of the Ministry of Education, Republic of China (Taiwan)", "ตราสัญลักษณ์กระทรวงศึกษาธิการ สาธารณรัฐจีน (ไต้หวัน)"],
