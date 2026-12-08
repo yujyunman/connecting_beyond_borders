@@ -235,6 +235,9 @@ h1{margin:0;font-size:clamp(22px,3.2vw,40px);line-height:1.15;font-weight:400;te
 .lb i{width:11px;height:11px;border-radius:50%;flex:none}
 .lb b{font-size:15px;font-weight:700;display:block;line-height:1.25}
 .lb small{display:block;font-size:12px;color:var(--mute);line-height:1.2}
+html:not([lang^=zh]) .lb b{font-size:13.5px}html:not([lang^=zh]) .lb small{font-size:11px}html:not([lang^=zh]) .lb{padding:4px 12px 4px 8px}
+html:not([lang^=zh]) h1{font-size:clamp(20px,2.4vw,30px)}
+html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{display:block}
 .lb.on{outline:2.5px solid currentColor}
 .lb.hide{display:none}
 .lb .s{display:none}
@@ -429,6 +432,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
   </div>
   <div class="pane" id="pane" role="tabpanel"></div>
 </dialog>
+<script src="i18n.js"></script>
 <script src="firebase-config.js"></script>
 <script>
 // Firebase back end for hosting outside Claude (e.g. GitHub Pages). It offers the same small
@@ -564,6 +568,9 @@ function box(x, y, w, h) {
 const svg = $("#map"), lines = $("#lines"), labels = $("#labels"), dlg = $("#dlg");
 const state = { region: null, school: null, zoom: null, tab: "map", vid: 0, lang: "zh" };
 try { if (localStorage.getItem("nsb-lang") === "en") state.lang = "en"; } catch {}
+// the interface language (i18n.js) also picks the intro language: English (or Thai) visitors get the English intro when there is one
+if (window.I18N && I18N.lang !== "zh") state.lang = "en";
+addEventListener("nsb-lang", (e) => { state.lang = e.detail === "zh" ? "zh" : "en"; if (dlg.open) renderDlg(); layout(); });
 let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE = null, SEAB = null;
 // overseas destinations, indexed after the 11 schools (11, 12, 13)
 const FOREIGN_DEF = [
@@ -780,6 +787,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
   $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+  requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
   startWalk();
@@ -846,7 +854,9 @@ function layout() {
     if (a.x < 0 || a.x > W || a.y < 0 || a.y > H) ea.classList.add("hide");
     for (const f of FC) {
       const b = toPx(f.x, f.y - 26), eb = $("#ap-" + f.key);
-      put(eb, b.x + 14, b.y - eb.offsetHeight / 2, (!state.zoom && innerWidth >= 900) || state.zoom === f.reg);
+      // in English / Thai the school labels are wider, so Hanoi's label goes on the left of its airport
+      const lf = f.key === "vn" && !state.zoom && !document.documentElement.lang.startsWith("zh");
+      put(eb, lf ? b.x - eb.offsetWidth - 14 : b.x + 14, b.y - eb.offsetHeight / 2, (!state.zoom && innerWidth >= 900) || state.zoom === f.reg);
       if (b.x < 0 || b.x > W || b.y < 0 || b.y > H) eb.classList.add("hide");
     } }
   const top = $("header").getBoundingClientRect().bottom + 10;
