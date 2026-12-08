@@ -241,13 +241,28 @@ body{background:radial-gradient(ellipse 45% 35% at 25% 30%,rgba(255,255,255,.38)
 @keyframes sea{from{background-position:0% 0%}to{background-position:100% 100%}}
 /* day and night: --sea is set from Taiwan time by script; the map dims at night and windows light up */
 html,body{transition:background-color 2s}
-#map{transition:filter 2s}
+#terrain{transition:filter 2s}
 #sky{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:0;transition:opacity 2s}
 #sky i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fffbe6;box-shadow:0 0 6px #fffbe6;animation:tw 3s ease-in-out infinite}
 #sky .moon{position:absolute;right:9vw;top:13vh;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#ffe9a8);box-shadow:0 0 30px 8px rgba(255,240,180,.45)}
 #sky .moon::after{content:"";position:absolute;left:30%;top:52%;width:9px;height:9px;border-radius:50%;background:rgba(220,190,120,.35)}
 #map,#lines,#tags,#labels{z-index:1}
 body.night .f1{fill:#ffe38a}body.night .f2{fill:#f2c86b}body.dusk .f1{fill:#fff0c2}
+/* night: school buildings light up, the lighthouse sweeps the sea, shooting stars */
+.lglow,.lbeam{opacity:0;transition:opacity 2s;pointer-events:none}
+.lm .w{transition:fill 2s}
+body.night .lm .w{fill:#ffe36b}
+body.night .pin .lm{filter:drop-shadow(0 0 2px rgba(255,214,90,.75))}body.dusk .lm .w{fill:#ffe9b8}
+body.night .lm .lamp{fill:#fffbe0}
+body.night .lglow{opacity:.75;animation:lglow 3.6s ease-in-out infinite alternate}body.dusk .lglow{opacity:.3}
+@keyframes lglow{from{opacity:.55}to{opacity:.9}}
+body.night .lbeam{opacity:.9}
+#sky .star4{position:absolute;width:14px;height:14px;background:none;box-shadow:none;animation:tw4 2.6s ease-in-out infinite}
+#sky .star4::before{content:"✦";position:absolute;inset:0;color:#fffbe6;font-size:14px;line-height:14px;text-shadow:0 0 8px #fff6c4}
+@keyframes tw4{0%,100%{opacity:.25;transform:scale(.6) rotate(0)}50%{opacity:1;transform:scale(1.15) rotate(20deg)}}
+#sky .meteor{position:absolute;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,251,230,0),#fffbe6 85%,#fff);box-shadow:0 0 8px rgba(255,251,230,.8);transform-origin:100% 50%;animation:meteor 1.1s ease-in forwards}
+@keyframes meteor{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scaleX(.3)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(1)}}
+@media (prefers-reduced-motion:reduce){body.night .lglow{animation:none}#sky .meteor{display:none}}
 #clockChip{position:fixed;right:max(2vw,12px);top:calc(max(2.4vh,12px) + 54px);z-index:4;border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:flex;align-items:center;gap:6px}
 #clockChip .ic{font-size:18px;line-height:1}
 #clockChip small{color:var(--mute)}
@@ -814,15 +829,19 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     const fd = `M${fly[0][0].toFixed(1)} ${fly[0][1].toFixed(1)}` + fly.slice(1).map((q) => `L${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
     flights += `<path class="flight glow" d="${fd}"/><path class="flight" d="${fd}"/>`;
   }
-  let out = wv + deco + foreignSvg + isl + buildRoads(U) + tower(TPE.x, TPE.y) + flights;
+  const defs = `<defs><radialGradient id="lmGlow"><stop offset="0" stop-color="#ffe9a0" stop-opacity=".95"/><stop offset=".55" stop-color="#ffd76a" stop-opacity=".35"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="beamG"><stop offset="0" stop-color="#fff6c4" stop-opacity=".95"/><stop offset=".6" stop-color="#fff6c4" stop-opacity=".25"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></linearGradient></defs>`;
+  // the terrain dims at night; school buildings, cars and the airship sit outside it so they stay lit
+  let out = defs + `<g id="terrain">` + wv + deco + foreignSvg + isl + buildRoads(U) + tower(TPE.x, TPE.y) + flights + `</g>`;
   for (const p of pins.concat(OS).sort((a, b) => a.y - b.y)) {
     out += `<g class="pin" data-k="${p.i}"><title>${esc(p.name)}</title>
       <ellipse cx="${p.x}" cy="${p.y}" rx="13" ry="4" fill="${p.color}" opacity=".28"/><ellipse cx="${p.x}" cy="${p.y}" rx="9" ry="2.6" fill="rgba(120,80,120,.22)"/>
       <circle class="ring" cx="${p.x}" cy="${p.y - 12}" r="15" stroke="${p.color}"/>
-      <g transform="translate(${p.x + (LM_DX[p.key] || 0)} ${p.y}) scale(.9)"><g class="lm">${landmark(p)}</g></g></g>`;
+      <g transform="translate(${p.x + (LM_DX[p.key] || 0)} ${p.y}) scale(.9)"><ellipse class="lglow" cx="0" cy="-12" rx="26" ry="21" fill="url(#lmGlow)"/><g class="lm">${landmark(p)}</g></g></g>`;
   }
   out += `<g id="trails" pointer-events="none"></g><g id="walk" pointer-events="none"></g><g id="people" pointer-events="none"></g><g id="ship" class="ship" role="button" tabindex="0" aria-label="計畫辦公室飛行船"><g class="shipbob">${shipSvg()}</g></g>`;
   svg.innerHTML = out;
+  if ($("#clockChip")) dayNight();
   const plane = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>`;
   labels.innerHTML = pins.map((p) => `<button class="lb" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
     OS.map((p) => `<button class="lb hide" data-k="${p.i}" style="color:${p.color}" aria-label="${esc(p.name + "，" + p.city)}"><i style="background:${p.color}"></i><span style="color:var(--ink)"><b class="f">${esc(p.name)}</b><b class="s">${esc(p.short)}</b><small>${esc(p.city)}</small></span></button>`).join("") +
@@ -1373,7 +1392,7 @@ function goTo(k, cb) {
 /* ---------------- school landmarks: small cute buildings in place of pins (stylised, not exact) ---------------- */
 const LM_S = 'stroke="#fff" stroke-width=".8" stroke-linejoin="round"';
 const LM_DX = { nthu: -12, nycu: 10 }; // these two campuses are next door: nudge the buildings apart
-const lmWin = (x, y, w, h, cols, rows, gx, gy, fill = "#bfe3ff") => { let s = ""; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<rect x="${x + i * gx}" y="${y + j * gy}" width="${w}" height="${h}" rx=".5" fill="${fill}"/>`; return s; };
+const lmWin = (x, y, w, h, cols, rows, gx, gy, fill = "#bfe3ff") => { let s = ""; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<rect class="w" x="${x + i * gx}" y="${y + j * gy}" width="${w}" height="${h}" rx=".5" fill="${fill}"/>`; return s; };
 const LANDMARKS = {
   // 淡江：宮燈教室 — green-tiled palace hall with red columns and palace lanterns
   tku: () => `<rect x="-10" y="-11" width="20" height="11" fill="#fff3e6" ${LM_S}/>
@@ -1382,9 +1401,10 @@ const LANDMARKS = {
     <rect x="-9.5" y="-18" width="19" height="1.8" rx=".9" fill="#2f9466"/>
     ${[-14, 14].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="-8" stroke="#b08a6e" stroke-width="1.1"/><path d="M${x - 3} -8.6h6" stroke="#b08a6e" stroke-width="1"/><ellipse cx="${x}" cy="-10.2" rx="2.1" ry="2.6" fill="#ff6b6b" ${LM_S}/><rect x="${x - 1}" y="-13.3" width="2" height=".9" fill="#ffcf5a"/>`).join("")}`,
   // 海大：lighthouse by the waves (Keelung harbour)
-  ntou: () => `<path d="M-4.2 0L-3 -18L3 -18L4.2 0Z" fill="#fff" stroke="#e6eef7" stroke-width=".8"/>
+  ntou: () => `<g class="lbeam" transform="translate(0 -20)"><path d="M0 -1.6L150 -26L150 26L0 1.6Z" fill="url(#beamG)"><animateTransform attributeName="transform" type="rotate" values="-80;20;-80" dur="9s" repeatCount="indefinite"/></path></g>
+    <path d="M-4.2 0L-3 -18L3 -18L4.2 0Z" fill="#fff" stroke="#e6eef7" stroke-width=".8"/>
     <path d="M-3.8 -5L3.8 -5L3.6 -8.4L-3.6 -8.4Z M-3.3 -12L3.3 -12L3.1 -15L-3.1 -15Z" fill="#ff6b7a"/>
-    <rect x="-3.6" y="-22" width="7.2" height="4" rx=".6" fill="#ffe27a" ${LM_S}/>
+    <rect class="lamp" x="-3.6" y="-22" width="7.2" height="4" rx=".6" fill="#ffe27a" ${LM_S}/>
     <path d="M-4.6 -22L0 -26.5L4.6 -22Z" fill="#ff6b7a" ${LM_S}/><circle cx="0" cy="-27" r=".9" fill="#ff6b7a"/>
     <path d="M4 -20.5L12 -23.5L12 -17.5Z" fill="#fff6b0" opacity=".75"/>
     <rect x="-1.2" y="-3.4" width="2.4" height="3.4" rx="1.2" fill="#9fb8d8"/>
@@ -1417,7 +1437,7 @@ const LANDMARKS = {
   // 陽明交大：glass tower with a chip (semiconductor) badge
   nycu: () => `<rect x="-13" y="-10" width="8" height="10" fill="#fff3e6" ${LM_S}/>${lmWin(-11.5, -8, 2, 2, 2, 2, 3, 3.5)}
     <rect x="-6" y="-27" width="13" height="27" rx="1" fill="#eaf4ff" ${LM_S}/>
-    ${[0, 1, 2, 3, 4, 5].map((j) => `<rect x="-4.6" y="${-24 + j * 3.8}" width="10.2" height="1.6" rx=".6" fill="#bfe3ff"/>`).join("")}
+    ${[0, 1, 2, 3, 4, 5].map((j) => `<rect class="w" x="-4.6" y="${-24 + j * 3.8}" width="10.2" height="1.6" rx=".6" fill="#bfe3ff"/>`).join("")}
     <rect x="-6.4" y="-28.6" width="13.8" height="2.6" rx="1" fill="#a98bff"/>
     <rect x="-1.9" y="-16.4" width="5" height="5" rx=".8" fill="#4a3b5c"/><path d="M-1 -17.6v1.2M.6 -17.6v1.2M2.2 -17.6v1.2M-1 -11.4v1.2M.6 -11.4v1.2M2.2 -11.4v1.2" stroke="#4a3b5c" stroke-width=".55"/><rect x="-.4" y="-14.9" width="2" height="2" fill="#ffcf5a"/>`,
   // 宜大：century-old hall, a big tree and 龜山島 behind
@@ -1885,7 +1905,7 @@ function dayNight() {
   const f = (h - a[0]) / ((b[0] - a[0]) || 1), sea = mixHex(a[1], b[1], f), br = a[2] + (b[2] - a[2]) * f, nt = a[3] + (b[3] - a[3]) * f;
   const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light";
   document.documentElement.style.setProperty("--sea", dark && nt < .5 ? mixHex(sea, "#2b3a63", .55) : sea);
-  $("#map").style.filter = br < .999 ? `brightness(${br.toFixed(2)}) saturate(${(.75 + .25 * br).toFixed(2)})` : "";
+  const ter = document.getElementById("terrain"); if (ter) ter.style.filter = br < .999 ? `brightness(${br.toFixed(2)}) saturate(${(.75 + .25 * br).toFixed(2)})` : "";
   $("#sky").style.opacity = Math.max(0, nt - .2).toFixed(2);
   const ph = h >= 19.5 || h < 5 ? 3 : h < 7 ? 4 : h >= 16.5 ? 2 : 1;
   document.body.classList.toggle("night", ph === 3); document.body.classList.toggle("dusk", ph === 2 || ph === 4);
@@ -1896,6 +1916,18 @@ function dayNight() {
 function startDayNight() {
   const sky = $("#sky");
   for (let k = 0; k < 60; k++) { const h = hash("st" + k), i = document.createElement("i"); i.style.left = (h % 1000) / 10 + "%"; i.style.top = ((h >>> 10) % 1000) / 10 + "%"; i.style.animationDelay = -((h >>> 4) % 30) / 10 + "s"; if (h % 5 === 0) { i.style.width = i.style.height = "4px"; } sky.appendChild(i); }
+  for (let k = 0; k < 14; k++) { const h = hash("sp" + k), i = document.createElement("i"); i.className = "star4"; i.style.left = (h % 1000) / 10 + "%"; i.style.top = ((h >>> 10) % 600) / 10 + "%"; i.style.animationDelay = -((h >>> 4) % 26) / 10 + "s"; sky.appendChild(i); }
+  // a shooting star every 5–12 s while it is night
+  const meteor = () => {
+    if (document.body.classList.contains("night") && !document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const m = document.createElement("span"); m.className = "meteor";
+      m.style.left = (15 + Math.random() * 70) + "%"; m.style.top = (3 + Math.random() * 35) + "%";
+      m.style.setProperty("--a", (20 + Math.random() * 25).toFixed(0) + "deg"); m.style.setProperty("--d", (160 + Math.random() * 160).toFixed(0) + "px");
+      sky.appendChild(m); setTimeout(() => m.remove(), 1300);
+    }
+    setTimeout(meteor, 5000 + Math.random() * 7000);
+  };
+  setTimeout(meteor, 3000);
   $("#clockChip").onclick = () => { dnMode = (dnMode + 1) % PHASES.length; dayNight(); };
   dayNight(); setInterval(dayNight, 30000);
 }
