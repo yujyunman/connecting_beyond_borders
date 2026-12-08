@@ -416,7 +416,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="dlg" aria-labelledby="dn">
   <div class="dh"><span class="dot" id="dd"></span><div><h2 id="dn"></h2><p id="dm"></p></div><button class="x" id="dx" aria-label="關閉">✕</button></div>
   <div class="tabs" role="tablist" id="tabs">
-    <button role="tab" data-t="intro">校園簡介</button>
+    <button role="tab" data-t="intro">計畫簡介</button>
     <button role="tab" data-t="poster">展示計畫海報</button>
     <button role="tab" data-t="video">影片展示</button>
     <button role="tab" data-t="photo" hidden>活動照片</button>
@@ -1755,7 +1755,7 @@ function renderDlg() {
   const TABS = (p.i >= OI0 ? ["intro", "photo"] : ["intro", "poster", "video"]).concat(NEWS[p.key] ? ["news"] : []);
   if (!TABS.includes(state.tab)) state.tab = "intro";
   document.querySelectorAll("#tabs [data-t]").forEach((b) => { b.hidden = !TABS.includes(b.dataset.t); const on = b.dataset.t === state.tab; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
-  { const th = !!p.foreign, L = { intro: th ? "簡介" : "校園簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
+  { const th = !!p.foreign, L = { intro: th ? "簡介" : p.i >= OI0 ? "校園簡介" : "計畫簡介" }; document.querySelectorAll("#tabs [data-t]").forEach((b) => { if (L[b.dataset.t]) b.textContent = L[b.dataset.t]; }); }
   const pane = $("#pane"), ed = canEdit;
   const up = (field, accept, label) => (ed && assets ? `<label class="btn ghost">${label}<input type="file" hidden accept="${accept}" data-up="${field}"></label>` : "") +
     (ed && MODE === "firebase" && field !== "video" ? `<form class="row" data-link="${field}" style="flex-basis:100%"><input type="url" placeholder="或貼上 https:// 圖片網址" aria-label="圖片網址"><button class="btn ghost" type="submit">使用此網址</button></form>` : "");
@@ -2030,7 +2030,7 @@ async function onPane(e) {
   }
   if (t.dataset.act === "editIntro") {
     const p = place(state.school), cur = typeof row().intro === "string" && row().intro.trim() ? row().intro : p.intro;
-    $("#introView").innerHTML = `<textarea id="introT" aria-label="校園簡介"></textarea><div class="tools"><button class="btn" data-act="saveIntro">儲存簡介</button><button class="btn ghost" data-act="cancelIntro">取消</button></div>`;
+    $("#introView").innerHTML = `<textarea id="introT" aria-label="計畫簡介"></textarea><div class="tools"><button class="btn" data-act="saveIntro">儲存簡介</button><button class="btn ghost" data-act="cancelIntro">取消</button></div>`;
     $("#introT").value = cur; $("#introT").focus(); t.remove();
   } else if (t.dataset.act === "saveIntro") {
     t.disabled = true; say("儲存中…");
