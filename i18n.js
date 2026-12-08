@@ -66,6 +66,7 @@
     "白天": ["Day", "กลางวัน"], "黃昏": ["Dusk", "เย็น"], "夜晚": ["Night", "กลางคืน"], "清晨": ["Dawn", "รุ่งเช้า"], "自動": ["Auto", "อัตโนมัติ"],
     "點一下切換": ["Tap to change", "แตะเพื่อเปลี่ยน"], "點一下可預覽不同時段": ["Tap to preview other times of day", "แตะเพื่อดูช่วงเวลาอื่น"],
     // ---- gate
+    "攜手打造跨境數位共學": ["Building cross-border digital co-learning together", "ร่วมกันสร้างการเรียนรู้ดิจิทัลข้ามพรมแดน"], "所夥伴學校": ["partner schools", "มหาวิทยาลัยพันธมิตร"], "開場動畫": ["Opening animation", "แอนิเมชันเปิด"],
     "歡迎來到策展島": ["Welcome to Showcase Island", "ยินดีต้อนรับสู่เกาะนิทรรศการ"], "請輸入你的名字": ["Enter your name", "กรอกชื่อของคุณ"],
     "名字會顯示在你的車子上，正在瀏覽的人都看得到。": ["Your name appears on your car, and everyone browsing can see it.", "ชื่อของคุณจะแสดงบนรถ และทุกคนที่กำลังเข้าชมจะเห็น"],
     "名字會顯示在你的車子上。": ["Your name appears on your car.", "ชื่อของคุณจะแสดงบนรถ"],
