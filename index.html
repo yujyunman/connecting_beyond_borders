@@ -40,6 +40,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .flight.glow{stroke:#ffd6e4;stroke-width:6;stroke-dasharray:none;opacity:.45;animation:none}
 @keyframes flightd{to{stroke-dashoffset:-44}}
 .foreign{cursor:pointer}
+.erawan .smoke{opacity:.75;animation:smoke 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes smoke{0%{opacity:0;transform:translateY(1px) scaleY(.6)}40%{opacity:.8}100%{opacity:0;transform:translateY(-3px) scaleY(1.1)}}
+@media (prefers-reduced-motion:reduce){.erawan .smoke{animation:none}}
 .lb.ap{color:#e0a000}
 .lb.ap svg{width:16px;height:16px;flex:none}
 #toast{position:fixed;left:50%;top:max(2.4vh,12px);transform:translate(-50%,-220%);z-index:6;background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 18px;font-size:16px;box-shadow:0 6px 16px rgba(255,122,162,.35);transition:transform .35s}
@@ -836,17 +839,42 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     pagoda: (tx, ty) => `<g>${[0, 1, 2].map((k) => `<rect x="${tx - 7 + k * 1.6}" y="${ty - 5 - k * 6}" width="${14 - k * 3.2}" height="4.4" rx="1" fill="#fff3e6" stroke="#e8505b" stroke-width=".6"/><path d="M${tx - 9 + k * 1.6} ${ty - 5 - k * 6}Q${tx} ${ty - 8.5 - k * 6} ${tx + 9 - k * 1.6} ${ty - 5 - k * 6}Z" fill="#e8505b"/>`).join("")}<circle cx="${tx}" cy="${ty - 23}" r="1.4" fill="#ffd25e"/></g>`,
     opera: (tx, ty) => `<g><rect x="${tx - 12}" y="${ty - 3}" width="24" height="3.4" rx="1" fill="#f3eadf" stroke="#d9c9b6" stroke-width=".5"/>${[[-8, 9], [-2, 12], [4, 10], [9, 7]].map(([dx, h]) => `<path d="M${tx + dx - 4} ${ty - 3}Q${tx + dx - 3} ${ty - 3 - h} ${tx + dx + 3} ${ty - 3 - h * .9}Q${tx + dx + 1} ${ty - 6} ${tx + dx + 2} ${ty - 3}Z" fill="#fff" stroke="#b9d7e6" stroke-width=".7"/>`).join("")}</g>`,
   };
+  // 四面神 (Phra Phrom at the Erawan Shrine, Bangkok): golden four-faced Brahma under a little Thai pavilion,
+  // with marigold garlands, two offering elephants and a curl of incense
+  const ele = (x, m) => `<g transform="translate(${x} 0) scale(${m} 1)"><ellipse cx="0" cy="-2.4" rx="2.5" ry="1.8" fill="#c9c1d8"/><circle cx="2.3" cy="-3.3" r="1.4" fill="#c9c1d8"/><path d="M3.4 -2.9q.9 1.3.1 2.5" stroke="#c9c1d8" stroke-width=".8" fill="none" stroke-linecap="round"/><path d="M-1.6 -1.2v1.3M1 -1.2v1.3" stroke="#b1a8c4" stroke-width=".9"/><circle cx="2.6" cy="-3.6" r=".3" fill="#5a4a6a"/><path d="M-2.4 -4.2h3" stroke="#e8505b" stroke-width=".8"/></g>`;
+  const brahma = (x, y) => `<g class="erawan" transform="translate(${x} ${y}) scale(1.2)"><title>四面神（曼谷愛侶灣四面佛）</title>
+    <ellipse class="lglow" cx="0" cy="-12" rx="18" ry="15" fill="url(#lmGlow)"/>
+    <ellipse cx="0" cy="1" rx="15" ry="3" fill="rgba(120,80,40,.2)"/>${ele(-12.5, 1)}${ele(12.5, -1)}
+    <rect x="-9.5" y="-3" width="19" height="3.8" rx="1.2" fill="#fffaf0" stroke="#e2c27a" stroke-width=".6"/>
+    <rect x="-7" y="-6" width="14" height="3.2" rx="1" fill="#fff" stroke="#e2c27a" stroke-width=".6"/>
+    ${[-8, -6, -4, -2, 0, 2, 4, 6, 8].map((d, k) => `<circle cx="${d}" cy="-1.1" r=".95" fill="${k % 2 ? "#ffd23f" : "#ff9f1c"}"/>`).join("")}
+    <rect x="-6.8" y="-19" width="1.5" height="13" rx=".5" fill="#f2b705"/><rect x="5.3" y="-19" width="1.5" height="13" rx=".5" fill="#f2b705"/>
+    <path d="M-3 -6Q-3.6 -11 0 -11.4Q3.6 -11 3 -6Z" fill="#ffcf3a" stroke="#d99a00" stroke-width=".5"/>
+    <path d="M-2.6 -9.8L-4.8 -12.4M-2.8 -8.4L-5 -7.6M2.6 -9.8L4.8 -12.4M2.8 -8.4L5 -7.6" stroke="#ffcf3a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="-1.9" cy="-13" r="1.25" fill="#f5b82a"/><circle cx="1.9" cy="-13" r="1.25" fill="#f5b82a"/>
+    <circle cx="0" cy="-13.2" r="1.65" fill="#ffd95e" stroke="#d99a00" stroke-width=".4"/>
+    <path d="M-1.1 -14.6L0 -17.8L1.1 -14.6Z" fill="#f2b705"/>
+    <path d="M-5.3 -17Q0 -14.2 5.3 -17" stroke="#ff9f1c" stroke-width="1.1" stroke-dasharray="1 .9" fill="none" stroke-linecap="round"/>
+    <path d="M-9.5 -19L0 -23.5L9.5 -19Z" fill="#e8505b" stroke="#f2b705" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M-6.3 -22.4L0 -26L6.3 -22.4Z" fill="#d6403a" stroke="#f2b705" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M-9.5 -19q-1.4 -1.7.2 -2.7M9.5 -19q1.4 -1.7 -.2 -2.7" stroke="#f2b705" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <path d="M-1.5 -25.2L0 -32L1.5 -25.2Z" fill="#ffd25e" stroke="#e8a920" stroke-width=".5" stroke-linejoin="round"/>
+    <path class="smoke" d="M8.2 -6.2q1.6 -2.6 0 -5.2t0 -5.2" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/><rect x="7.6" y="-6.2" width="1.2" height="3.2" rx=".3" fill="#a0522d"/></g>`;
   let foreignSvg = "", flights = "";
   for (const f of FC) {
     let g = "";
+    // Thailand: put the Erawan Shrine on a free lowland cell a little away from the airport and the universities
+    const shrine = f.key !== "th" ? null : f.cells.filter((c) => c.e <= 2 && Math.hypot(c.x - f.x, c.y - f.gy) > CR * 2.6 && !OS.some((o) => o.cell === c || Math.hypot(c.x - o.cell.x, c.y - o.cell.y) < CR * 1.8))
+      .sort((a, b) => Math.hypot(a.x - f.x - 120, a.y - f.gy + 72) - Math.hypot(b.x - f.x - 120, b.y - f.gy + 72))[0];
     for (const c of f.cells.slice().sort((a, b) => a.y - b.y || a.x - b.x)) {
       const t = hexV(c.x, c.ty), b = hexV(c.x, c.y + BASE), h = hash(f.key + c.q + "," + c.r);
       g += `<polygon class="sR" points="${pts([t[1], t[2], t[3], b[3], b[2], b[1]])}"/><polygon class="sL" points="${pts([t[3], t[4], t[5], b[5], b[4], b[3]])}"/><polygon class="top" points="${pts(t)}" fill="${TOPS[c.e]}"/>`;
-      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2 || OS.some((o) => o.cell === c)) continue;
+      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2 || OS.some((o) => o.cell === c) || (shrine && Math.hypot(c.x - shrine.x, c.y - shrine.y) < (c.y > shrine.y ? CR * 2.2 : CR * 1.2))) continue;
       if (c.e <= 1 && h % 7 < 2) g += box(c.x, c.ty + 1, 5, 7 + h % 9);
       else if ((h >>> 4) % 3 < (c.e >= 2 ? 2 : 1)) { const v = (h >>> 9) % 7, cls = v === 0 ? "cn pk" : v < 4 ? "cn lt" : "cn"; g += `<line class="tk" x1="${c.x}" y1="${c.ty + 1}" x2="${c.x}" y2="${c.ty - 4}"/><circle class="${cls}" cx="${c.x}" cy="${c.ty - 8}" r="4.6"/><circle class="hl" cx="${c.x - 1.6}" cy="${c.ty - 9.8}" r="1.2"/>`; }
     }
     g += MARKS[f.mark](f.x - 16, f.y - 2);
+    if (shrine) g += brahma(shrine.x, shrine.ty + 1);
     f.svg = g; OS.forEach((o) => { if (o.c === f.key) o.svg = g; });
     foreignSvg += `<g class="foreign" data-fi="${f.i}">${g}${tower(f.x + 4, f.y)}</g>`;
     // flight arc Taoyuan -> this airport
