@@ -308,6 +308,7 @@ dialog::backdrop{background:rgba(10,30,45,.45)}
 .facts b{font-size:17px}
 .intro{font-size:17px;white-space:pre-wrap;max-width:68ch}
 .intro .ih{color:var(--accent);font-size:18px}
+.intro .it{display:block;color:var(--accent);font-size:clamp(21px,2.6vw,26px);line-height:1.4;margin-bottom:-1.1em}
 textarea,input[type=text],input[type=url]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 textarea{min-height:200px;resize:vertical}
 .loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:center}
@@ -1775,7 +1776,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
-      <div id="introView"><p class="intro">${esc(text).replace(/^(【[^\n]*】|[壹貳參肆伍陸一二三四五六七八九十]、[^\n]{1,30})$/gm, "<b class=\"ih\">$1</b>")}</p>${r.intro || p.foreign || p.intro.length > 200 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      <div id="introView"><p class="intro">${esc(text).replace(/^【([^\n]*)】$/gm, "<b class=\"it\">$1</b>").replace(/^([壹貳參肆伍陸一二三四五六七八九十]、[^\n]{1,30})$/gm, "<b class=\"ih\">$1</b>")}</p>${r.intro || p.foreign || p.intro.length > 200 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
