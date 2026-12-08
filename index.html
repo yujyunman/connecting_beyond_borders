@@ -56,20 +56,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 #intro .ib{position:absolute;left:50%;top:var(--cy);width:0;height:0;--a:calc(var(--k) / var(--n) * 360deg - 90deg)}
 #intro .ib>*{position:absolute}
 #intro .ie{width:clamp(52px,8vmin,86px);aspect-ratio:1;border-radius:50%;background:#fff;border:3px solid var(--c);box-shadow:0 6px 16px rgba(150,100,170,.25);overflow:hidden;display:grid;place-items:center;
-  left:calc(cos(var(--a)) * var(--r));top:calc(sin(var(--a)) * var(--r));translate:-50% -50%;opacity:0;scale:.2;animation:ipop .55s cubic-bezier(.3,1.7,.5,1) forwards,ibob 2.4s ease-in-out infinite alternate;animation-delay:calc(.7s + var(--k) * .23s),calc(1.4s + var(--k) * .23s)}
+  left:calc(cos(var(--a)) * var(--r));top:calc(sin(var(--a)) * var(--r));translate:-50% -50%;opacity:0;scale:.2;animation:ipop .55s cubic-bezier(.3,1.7,.5,1) forwards,ibob 2.4s ease-in-out infinite alternate;animation-delay:calc(1.1s + var(--k) * .23s),calc(1.8s + var(--k) * .23s)}
 #intro .ie img{width:100%;height:100%;object-fit:contain}
-#intro .ib b{left:calc(cos(var(--a)) * var(--r));top:calc(sin(var(--a)) * var(--r) + clamp(52px,8vmin,86px) / 2 + 6px);translate:-50% 0;white-space:nowrap;background:var(--c);color:#fff;border:2px solid #fff;border-radius:999px;padding:1px 10px;font-size:clamp(11px,1.6vmin,14px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12);opacity:0;animation:ifade .4s ease forwards;animation-delay:calc(.95s + var(--k) * .23s)}
+#intro .ib b{left:calc(cos(var(--a)) * var(--r));top:calc(sin(var(--a)) * var(--r) + clamp(52px,8vmin,86px) / 2 + 6px);translate:-50% 0;white-space:nowrap;background:var(--c);color:#fff;border:2px solid #fff;border-radius:999px;padding:1px 10px;font-size:clamp(11px,1.6vmin,14px);font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12);opacity:0;animation:ifade .4s ease forwards;animation-delay:calc(1.35s + var(--k) * .23s)}
 @keyframes ipop{from{opacity:0;scale:.2}to{opacity:1;scale:1}}
 @keyframes ibob{to{margin-top:-6px}}
 @keyframes ifade{to{opacity:1}}
 #intro.burst .ie,#intro.burst .ib b{transition:left .8s cubic-bezier(.5,0,.8,.4),top .8s cubic-bezier(.5,0,.8,.4),opacity .8s;opacity:0!important;left:calc(cos(var(--a)) * var(--r) * 3.2);top:calc(sin(var(--a)) * var(--r) * 3.2)}
 #intro .ic{position:relative;top:calc(var(--r) * -.12);text-align:center;color:#4a3b5c;max-width:min(44vmin,380px);padding:0 10px}
-#intro .inum{font-size:clamp(48px,10vmin,96px);font-weight:800;line-height:1;color:var(--accent,#ff7aa2);text-shadow:0 4px 0 #fff,0 8px 20px rgba(255,122,162,.35);opacity:0;animation:ifade .4s ease .5s forwards}
+#intro .inum{font-size:clamp(40px,8vmin,78px);font-weight:800;line-height:1;color:var(--accent,#ff7aa2);text-shadow:0 4px 0 #fff,0 8px 20px rgba(255,122,162,.35);opacity:0;animation:ifade .4s ease .5s forwards}
+#intro .imoe{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px}
+#intro .imoe img{width:clamp(56px,9vmin,88px);height:auto;border-radius:50%;background:#fff;opacity:0;scale:.3;box-shadow:0 0 0 0 rgba(28,173,203,.45);animation:ipop .7s cubic-bezier(.3,1.7,.5,1) .2s forwards,iglow 2.2s ease-out 1s infinite}
+#intro .imoe small{font-size:clamp(12px,1.7vmin,15px);font-weight:700;color:#1c8fb0;letter-spacing:.2em;opacity:0;animation:ifade .5s ease .6s forwards}
+@keyframes iglow{0%{box-shadow:0 0 0 0 rgba(28,173,203,.45)}70%,100%{box-shadow:0 0 0 18px rgba(28,173,203,0)}}
 #intro .inum.pop span{display:inline-block;animation:inum .3s ease}
 @keyframes inum{from{scale:1.35}}
 #intro .isub{margin:2px 0 10px;font-size:clamp(14px,2.2vmin,18px);font-weight:700;color:#7a6a8c;opacity:0;animation:ifade .4s ease .6s forwards}
-#intro .ih1{margin:0;font-size:clamp(16px,2.9vmin,26px);font-weight:700;line-height:1.3;opacity:0;translate:0 12px;animation:iup .7s ease forwards;animation-delay:calc(.9s + 11 * .23s)}
-#intro .itag{margin:8px 0 0;font-size:clamp(13px,2vmin,16px);color:#7a6a8c;opacity:0;translate:0 10px;animation:iup .7s ease forwards;animation-delay:calc(1.3s + 11 * .23s)}
+#intro .ih1{margin:0;font-size:clamp(16px,2.9vmin,26px);font-weight:700;line-height:1.3;opacity:0;translate:0 12px;animation:iup .7s ease forwards;animation-delay:calc(1.3s + 11 * .23s)}
+#intro .itag{margin:8px 0 0;font-size:clamp(13px,2vmin,16px);color:#7a6a8c;opacity:0;translate:0 10px;animation:iup .7s ease forwards;animation-delay:calc(1.7s + 11 * .23s)}
 @keyframes iup{to{opacity:1;translate:0 0}}
 #intro .iskip{position:absolute;right:max(3vw,14px);bottom:max(3vh,14px);border:2px solid #fff;background:rgba(255,255,255,.9);color:var(--accent,#ff7aa2);border-radius:999px;padding:8px 18px;min-height:44px;font:inherit;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 @media(max-aspect-ratio:4/5){#intro{--r:min(36vw,24vh);--cy:36%}#intro .ic{position:absolute;left:0;right:0;margin:auto;top:calc(36% + var(--r) + clamp(52px,8vmin,86px) / 2 + 40px);max-width:86vw}#intro .ie{width:clamp(44px,7vmin,70px)}#intro .ib b{top:calc(sin(var(--a)) * var(--r) + clamp(44px,7vmin,70px) / 2 + 4px)}}
@@ -2127,7 +2131,7 @@ async function onPane(e) {
   el.innerHTML = `<div class="isky"><i class="ic1"></i><i class="ic2"></i><i class="ic3"></i></div>
     <div class="iring">${list.map((s, k) => `<div class="ib" style="--k:${k};--n:${list.length};--c:${s.color}">
       <span class="ie">${EMBLEMS[s.key] ? `<img src="${esc(EMBLEMS[s.key])}" alt="">` : ""}</span><b>${esc(s.short)}</b></div>`).join("")}</div>
-    <div class="ic"><div class="inum"><span id="iNum">0</span></div><p class="isub">所夥伴學校</p>
+    <div class="ic"><div class="imoe"><img src="images/moe-seal.png" alt=""><small>教育部</small></div><div class="inum"><span id="iNum">0</span></div><p class="isub">所夥伴學校</p>
       <h1 class="ih1">新南向數位共學跨境合作計畫</h1><p class="itag">攜手打造跨境數位共學</p></div>
     <button type="button" class="iskip" id="iSkip">跳過 ›</button>`;
   document.body.appendChild(el);
@@ -2142,7 +2146,7 @@ async function onPane(e) {
   addEventListener("keydown", key);
   $("#iSkip").onclick = end;
   // count 0 → 11 as the emblems arrive
-  const num = $("#iNum"), n = list.length, t0 = 700, step = 230;
+  const num = $("#iNum"), n = list.length, t0 = 1100, step = 230;
   for (let k = 1; k <= n; k++) setTimeout(() => { if (!done) { num.textContent = k; num.parentNode.classList.remove("pop"); void num.offsetWidth; num.parentNode.classList.add("pop"); } }, t0 + k * step);
   t1 = setTimeout(() => el.classList.add("burst"), t0 + n * step + 2200);
   t2 = setTimeout(end, t0 + n * step + 3000);
