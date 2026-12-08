@@ -438,7 +438,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
   <div class="pane"><div class="ogrid" id="flyList" style="grid-template-columns:minmax(0,1fr)"></div></div>
 </dialog>
 <dialog id="officeDlg" aria-labelledby="ofT">
-  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀臺灣 11 校、泰國 3 校與海外三國</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
+  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀臺灣 11 校與泰國 3 校</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
   <div class="pane" id="ofPane"></div>
 </dialog>
 <dialog id="statsDlg" aria-labelledby="stT">
@@ -1650,6 +1650,7 @@ function renderOffice() {
   const desc = typeof o.desc === "string" && o.desc.trim() ? o.desc : OFFICE_DESC;
   const stops = pins.concat(FC.slice(0, 1), OS, FC.slice(1));
   $("#ofPane").innerHTML = `<div class="oinfo" id="ofView">
+      <div class="emb"><img src="images/moe-seal.png" width="320" height="320" alt="中華民國教育部標誌"><div><small>教育部標誌</small><b>中華民國教育部</b></div></div>
       <h3>計畫說明</h3><p class="intro">${esc(desc)}</p>
       <h3>計畫目標</h3><p class="intro">${esc(goal)}</p>
       <h3>計畫期程</h3><p class="intro">自 115 年 3 月 1 日至 117 年 2 月 28 日止</p>
