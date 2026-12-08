@@ -1431,7 +1431,7 @@ async function statsInit(u) {
   if (prev && prev.days && typeof prev.days === "object") for (const k in prev.days) if (/^\d{4}-\d\d-\d\d$/.test(k)) days[k] = true;
   for (const k in ST.local) clicks[k] = (clicks[k] || 0) + ST.local[k];
   days[today()] = true;
-  const vote = prev && VOTE_KEYS().includes(prev.vote) ? { vote: prev.vote, voteAt: num0(prev.voteAt) } : {};
+  const vote = prev && VOTE_KEYS().includes(prev.vote) && prev.voteRound === VOTE_ROUND ? { vote: prev.vote, voteAt: num0(prev.voteAt), voteRound: VOTE_ROUND } : {};
   ST.mine = { ...vote, clicks, days, peak: Math.max(num0(prev && prev.peak), everyone().length), first: (prev && /^\d{4}-\d\d-\d\d$/.test(prev.first) ? prev.first : today()), last: today() };
   queueSave();
 }
@@ -1465,12 +1465,14 @@ function renderStats() {
 function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.showModal(); }
 
 /* ---------------- best-curation vote: 11 Taiwan partner schools, one vote per visitor ---------------- */
+// Votes only count for the current round. Raise VOTE_ROUND to clear every earlier vote.
+const VOTE_ROUND = 2;
 const VOTE_KEYS = () => pins.map((p) => p.key);
 let votePick = "", voteBusy = false;
 function voteTally() {
   const keys = VOTE_KEYS(), n = {}; let total = 0;
   const docs = { ...ST.all }; if (ST.uid && ST.mine) docs[ST.uid] = ST.mine;
-  for (const id in docs) { const v = docs[id] && docs[id].vote; if (keys.includes(v)) { n[v] = (n[v] || 0) + 1; total++; } }
+  for (const id in docs) { const v = docs[id] && docs[id].vote; if (keys.includes(v) && docs[id].voteRound === VOTE_ROUND) { n[v] = (n[v] || 0) + 1; total++; } }
   return { n, total };
 }
 function renderVote() {
@@ -1496,9 +1498,9 @@ async function voteClick(e) {
   if (b.dataset.vok && !voteBusy && ST.mine && !ST.mine.vote) {
     const k = b.dataset.vok; if (!VOTE_KEYS().includes(k)) return;
     voteBusy = true; renderVote();
-    ST.mine.vote = k; ST.mine.voteAt = Date.now();
+    ST.mine.vote = k; ST.mine.voteAt = Date.now(); ST.mine.voteRound = VOTE_ROUND;
     try { await db.doc("visits/" + ST.uid).set(JSON.parse(JSON.stringify(ST.mine))); toast("投票成功！感謝你的一票 🏆"); }
-    catch { delete ST.mine.vote; delete ST.mine.voteAt; toast("投票沒有成功，請稍後再試"); }
+    catch { delete ST.mine.vote; delete ST.mine.voteAt; delete ST.mine.voteRound; toast("投票沒有成功，請稍後再試"); }
     voteBusy = false; votePick = ""; renderVote();
   }
 }
