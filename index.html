@@ -290,6 +290,16 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
 .trail{fill:none;stroke-linecap:round}
 .burst{fill:none;stroke-width:2}
 #tags{position:fixed;inset:0;pointer-events:none;z-index:2}
+#rxBar{position:fixed;right:max(2vw,12px);bottom:max(2.4vh,12px);z-index:5;display:flex;gap:6px;padding:5px;background:var(--card);border:2px solid #fff;border-radius:999px;box-shadow:0 4px 14px rgba(150,100,170,.22)}
+#rxBar[hidden]{display:none}
+#rxBar button{width:46px;height:46px;border:0;border-radius:50%;background:var(--soft);font-size:24px;line-height:1;cursor:pointer;transition:transform .15s}
+#rxBar button:hover{transform:scale(1.12)}
+#rxBar button:active,#rxBar button.hit{transform:scale(.86)}
+@media(max-width:700px){#rxBar{right:max(2vw,12px);bottom:calc(var(--rgh,96px) + 76px);gap:4px;padding:4px}#rxBar button{width:40px;height:40px;font-size:21px}}
+.rxf{position:fixed;left:0;top:0;z-index:3;pointer-events:none;font-size:26px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18));animation:rxup 1.9s cubic-bezier(.2,.7,.4,1) forwards}
+.rxf.s{font-size:16px;animation-duration:1.5s}
+@keyframes rxup{0%{opacity:0;transform:translate(-50%,0) scale(.3)}12%{opacity:1;transform:translate(calc(-50% + var(--dx) * .2),-14px) scale(1.15)}60%{opacity:1;transform:translate(calc(-50% + var(--dx) * .7),-70px) scale(1) rotate(var(--rt))}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-110px) scale(.9) rotate(var(--rt))}}
+@media (prefers-reduced-motion:reduce){.rxf{animation:rxfade 1.4s forwards}@keyframes rxfade{0%,70%{opacity:1;transform:translate(-50%,-30px)}100%{opacity:0;transform:translate(-50%,-30px)}}}
 #gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(191,232,247,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #gate.out{opacity:0;pointer-events:none;transition:opacity .4s}
 .gcard{width:min(400px,100%);background:var(--paper);border:3px solid var(--line);border-radius:30px;padding:26px 24px 20px;text-align:center;box-shadow:0 20px 50px rgba(150,100,170,.28)}
@@ -436,6 +446,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
   <div class="tbar"><span id="tBarTx"></span><div class="ttrack"><i id="tFill"></i></div><button id="tSkip" type="button">跳過 ›</button></div>
 </div>
 <div id="tags"></div>
+<div id="rxBar" role="group" aria-label="送出表情" hidden><button type="button" data-rx="0" aria-label="送出愛心">❤️</button><button type="button" data-rx="1" aria-label="送出拍手">👏</button><button type="button" data-rx="2" aria-label="送出慶祝">🎉</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <button id="shipTag">計畫辦公室<small>點我</small></button>
 <div id="labels"></div>
@@ -963,6 +974,7 @@ function pickFlight() {
   if (!d.open) d.showModal();
 }
 function bind() {
+  $("#rxBar").addEventListener("click", (e) => { const b = e.target.closest("[data-rx]"); if (!b) return; sendReact(+b.dataset.rx); b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 150); });
   // hovering a school's label wiggles its landmark too
   const hov = (k) => { svg.querySelectorAll(".pin.hov").forEach((g) => g.classList.remove("hov")); if (k != null) svg.querySelector(`.pin[data-k="${k}"]`)?.classList.add("hov"); };
   labels.addEventListener("pointerover", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
@@ -1302,7 +1314,7 @@ function drawPeople(now) {
     const sub = p.walking ? (p.air ? "飛往 " : "前往 ") + place(st.at).short : st.visiting ? "參觀中" : "";
     if (a.em.textContent !== sub) a.em.textContent = sub;
     const sx = m.a * x + m.c * (y - 22) + m.e, sy = m.b * x + m.d * (y - 22) + m.f;
-    a.tag.style.left = sx.toFixed(1) + "px"; a.tag.style.top = sy.toFixed(1) + "px";
+    a.tag.style.left = sx.toFixed(1) + "px"; a.tag.style.top = sy.toFixed(1) + "px"; a.sx = sx; a.sy = sy;
     a.tag.style.display = sx < -40 || sy < -10 || sx > innerWidth + 40 || sy > innerHeight + 30 ? "none" : "";
   }
 }
@@ -1311,6 +1323,7 @@ function placeText(st) { const pl = place(st.at); return pl ? (durFor(st.from, s
 function renderOnline() {
   const list = everyone();
   $("#onCount").textContent = `在線 ${list.length} 人`;
+  $("#rxBar").hidden = !meS.entered;
   notePeak(list.length);
   if ($("#statsDlg").open) renderStats();
   const ul = $("#onList"); ul.textContent = "";
@@ -1321,6 +1334,27 @@ function renderOnline() {
     w.textContent = placeText(st);
     d.append(n, w); b.append(img, d); b.dataset.go = st.at; li.appendChild(b); ul.appendChild(li);
   }
+}
+/* ---------------- reactions: ❤️👏🎉 float up from your car, for everyone online to see ---------------- */
+const RX = ["❤️", "👏", "🎉"];
+let rxN = 0, rxLast = 0;
+function rxFloat(key, emoji) {
+  const a = avatars.get(key);
+  if (!a || a.sx == null || a.tag.style.display === "none") return;
+  const mk1 = (cls, dx, delay) => {
+    const f = document.createElement("span"); f.className = "rxf" + cls; f.textContent = emoji; f.setAttribute("aria-hidden", "true");
+    f.style.left = (a.sx + (cls ? (dx > 0 ? 10 : -10) : 0)) + "px"; f.style.top = (a.sy - 14) + "px";
+    f.style.setProperty("--dx", dx + "px"); f.style.setProperty("--rt", (dx / 3).toFixed(0) + "deg"); f.style.animationDelay = delay + "ms";
+    $("#tags").appendChild(f); setTimeout(() => f.remove(), 2200 + delay);
+  };
+  mk1("", (Math.random() - .5) * 30, 0); mk1(" s", -18 - Math.random() * 14, 120); mk1(" s", 18 + Math.random() * 14, 220);
+}
+function sendReact(i) {
+  if (!RX[i] || !meS.entered) return;
+  const now = Date.now(); if (now - rxLast < 350) return; rxLast = now;
+  rxN = (rxN + 1) % 100000;
+  rxFloat("me", RX[i]);
+  if (room) room.presence({ rx: { e: i, n: rxN } }).catch(() => {});
 }
 function share() {
   if (!room) return;
@@ -1526,8 +1560,10 @@ function startPeople() {
           seen.add(pr.peer);
           let st = peerState.get(pr.peer);
           const c = pz.who && typeof pz.who.c === "string" && /^#[0-9a-f]{3,8}$|^rgb|^hsl|^oklch/i.test(pz.who.c) ? pz.who.c : null;
-          if (!st) { st = { key: pr.peer, from: at, at, start: 0, visiting: !!pz.v, color: c || "#6b7a85", colorSet: !!c, id: pr.by || (typeof pz.id === "string" ? pz.id : null), name: "", avatar: "", nick: cleanNick(pz.nick) }; peerState.set(pr.peer, st); }
+          const rx = pz.rx && Number.isInteger(pz.rx.n) && Number.isInteger(pz.rx.e) && RX[pz.rx.e] ? pz.rx : null;
+          if (!st) { st = { key: pr.peer, from: at, at, start: 0, visiting: !!pz.v, color: c || "#6b7a85", colorSet: !!c, id: pr.by || (typeof pz.id === "string" ? pz.id : null), name: "", avatar: "", nick: cleanNick(pz.nick), rxN: rx ? rx.n : 0 }; peerState.set(pr.peer, st); }
           else {
+            if (rx && rx.n !== st.rxN) { st.rxN = rx.n; rxFloat(st.key, RX[rx.e]); }
             if (st.at !== at) { st.from = from; st.at = at; st.start = Date.now(); }
             st.visiting = !!pz.v; st.nick = cleanNick(pz.nick); if (c) { st.color = c; st.colorSet = true; }
           }

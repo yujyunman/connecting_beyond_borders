@@ -106,6 +106,7 @@
     // ---- airship / office
     "計畫辦公室": ["Project Office", "สำนักงานโครงการ"], "計畫辦公室 點我": ["Project Office · tap me", "สำนักงานโครงการ · แตะ"], "點我": ["tap me", "แตะ"],
     "計畫辦公室飛行船": ["Project Office airship", "เรือเหาะสำนักงานโครงการ"], "新南向數位共學跨境合作計畫辦公室": ["New Southbound Cross-Border Digital Co-Learning Project Office", "สำนักงานโครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดนฯ"],
+    "送出表情": ["Send a reaction", "ส่งอีโมจิ"], "送出愛心": ["Send a heart", "ส่งหัวใจ"], "送出拍手": ["Send applause", "ส่งเสียงปรบมือ"], "送出慶祝": ["Send a celebration", "ส่งการฉลอง"],
     "教育部": ["Ministry of Education", "กระทรวงศึกษาธิการ"],
     "教育部標誌": ["Ministry of Education emblem", "ตราสัญลักษณ์กระทรวงศึกษาธิการ"], "中華民國教育部": ["Ministry of Education, Republic of China (Taiwan)", "กระทรวงศึกษาธิการ สาธารณรัฐจีน (ไต้หวัน)"],
     "中華民國教育部標誌": ["Emblem of the Ministry of Education, Republic of China (Taiwan)", "ตราสัญลักษณ์กระทรวงศึกษาธิการ สาธารณรัฐจีน (ไต้หวัน)"],
