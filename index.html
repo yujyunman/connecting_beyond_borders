@@ -254,6 +254,10 @@ body.night .f1{fill:#ffe38a}body.night .f2{fill:#f2c86b}body.dusk .f1{fill:#fff0
 @media(max-width:700px){#clockChip{top:auto;right:auto;left:max(3vw,14px);bottom:calc(var(--rgh,96px) + 18px)}}
 @media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout,.dolphin{display:none}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
+.pin .lm{transform-box:fill-box;transform-origin:50% 100%}
+.pin:hover .lm,.pin.hov .lm,.pin:focus-visible .lm{animation:lmwig .9s ease-in-out infinite}
+@keyframes lmwig{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-6deg) scale(1.12)}45%{transform:rotate(5deg) scale(1.12)}70%{transform:rotate(-3deg) scale(1.08)}85%{transform:rotate(2deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.pin:hover .lm,.pin.hov .lm{animation:none;transform:scale(1.1)}}
 .pin.dim,.lb.dim{opacity:.25}
 .ring{fill:none;stroke-width:2;opacity:0}
 .pin.on .ring{opacity:1;animation:pulse 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -802,11 +806,9 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   let out = wv + deco + foreignSvg + isl + buildRoads(U) + tower(TPE.x, TPE.y) + flights;
   for (const p of pins.concat(OS).sort((a, b) => a.y - b.y)) {
     out += `<g class="pin" data-k="${p.i}"><title>${esc(p.name)}</title>
-      <ellipse cx="${p.x}" cy="${p.y}" rx="5" ry="2.4" fill="rgba(120,80,120,.22)"/>
-      <circle class="ring" cx="${p.x}" cy="${p.y - 16}" r="9" stroke="${p.color}"/>
-      <line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${p.y - 11}" stroke="#a88b80" stroke-width="1.5" stroke-linecap="round"/>
-      <circle cx="${p.x}" cy="${p.y - 16}" r="6.4" fill="${p.color}" stroke="#fff" stroke-width="2"/>
-      <circle cx="${p.x - 2}" cy="${p.y - 18}" r="1.6" fill="#fff" opacity=".85"/></g>`;
+      <ellipse cx="${p.x}" cy="${p.y}" rx="13" ry="4" fill="${p.color}" opacity=".28"/><ellipse cx="${p.x}" cy="${p.y}" rx="9" ry="2.6" fill="rgba(120,80,120,.22)"/>
+      <circle class="ring" cx="${p.x}" cy="${p.y - 12}" r="15" stroke="${p.color}"/>
+      <g transform="translate(${p.x + (LM_DX[p.key] || 0)} ${p.y}) scale(.9)"><g class="lm">${landmark(p)}</g></g></g>`;
   }
   out += `<g id="trails" pointer-events="none"></g><g id="walk" pointer-events="none"></g><g id="people" pointer-events="none"></g><g id="ship" class="ship" role="button" tabindex="0" aria-label="計畫辦公室飛行船"><g class="shipbob">${shipSvg()}</g></g>`;
   svg.innerHTML = out;
@@ -877,7 +879,8 @@ function layout() {
   const m = svg.getScreenCTM(); if (!m) return;
   const toPx = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
   const W = innerWidth, H = innerHeight, gap = 6;
-  const P = pins.concat(OS).map((p) => ({ p, at: toPx(p.x, p.y - 16), el: labels.querySelector(`.lb[data-k="${p.i}"]`) }));
+  const lmOff = 8 + Math.abs(m.a) * 15; // clear of the landmark building
+  const P = pins.concat(OS).map((p) => ({ p, at: toPx(p.x, p.y - 12), el: labels.querySelector(`.lb[data-k="${p.i}"]`) }));
   { const put = (el, x, y, show) => { el.classList.toggle("hide", !show); if (!show) return; el.style.left = Math.max(6, Math.min(W - el.offsetWidth - 6, x)) + "px"; el.style.top = Math.max(6, y) + "px"; };
     const a = toPx(TPE.x, TPE.y - 18), ea = $("#apTPE"), zf = fcByReg(state.zoom);
     put(ea, a.x - ea.offsetWidth - 12, a.y - ea.offsetHeight - 6, !state.zoom || state.zoom === "north" || !!zf);
@@ -897,9 +900,9 @@ function layout() {
     const col = P.filter((q) => q.p.reg === state.zoom).sort((a, b) => a.at.y - b.at.y);
     P.forEach((q) => q.el.classList.toggle("hide", q.p.reg !== state.zoom));
     // overseas campuses: one column to the left of the pins, clear of the airport label on the right
-    const leftCol = !!fcByReg(state.zoom) && col.length > 0, lx = leftCol ? Math.min(...col.map((q) => q.at.x)) - 26 : 0;
+    const leftCol = !!fcByReg(state.zoom) && col.length > 0, lx = leftCol ? Math.min(...col.map((q) => q.at.x)) - lmOff - 6 : 0;
     col.forEach((q) => { q.w = q.el.offsetWidth; q.h = q.el.offsetHeight; q.y = q.at.y - q.h / 2;
-      if (leftCol) q.x = Math.max(6, lx - q.w); else { q.x = q.at.x + 16; if (q.x + q.w > W - 6) q.x = q.at.x - 16 - q.w; } });
+      if (leftCol) q.x = Math.max(6, lx - q.w); else { q.x = q.at.x + lmOff; if (q.x + q.w > W - 6) q.x = q.at.x - lmOff - q.w; } });
     for (let k = 1; k < col.length; k++) for (let j = 0; j < k; j++) {
       const A = col[j], Bq = col[k];
       if (A.x < Bq.x + Bq.w && Bq.x < A.x + A.w && Bq.y < A.y + A.h + gap) Bq.y = A.y + A.h + gap;
@@ -960,6 +963,12 @@ function pickFlight() {
   if (!d.open) d.showModal();
 }
 function bind() {
+  // hovering a school's label wiggles its landmark too
+  const hov = (k) => { svg.querySelectorAll(".pin.hov").forEach((g) => g.classList.remove("hov")); if (k != null) svg.querySelector(`.pin[data-k="${k}"]`)?.classList.add("hov"); };
+  labels.addEventListener("pointerover", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
+  labels.addEventListener("pointerout", (e) => { if (!e.relatedTarget || !e.relatedTarget.closest || !e.relatedTarget.closest(".lb[data-k]")) hov(null); });
+  labels.addEventListener("focusin", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
+  labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
   $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
@@ -1327,6 +1336,102 @@ function goTo(k, cb) {
   if (d && meS.entered) tripStart(meS.from, k, d);
   setTimeout(() => { renderOnline(); arrive(place(k)); if (TRIP.on && TRIP.k === k) tripArrive(cb); else cb && cb(); }, d);
 }
+/* ---------------- school landmarks: small cute buildings in place of pins (stylised, not exact) ---------------- */
+const LM_S = 'stroke="#fff" stroke-width=".8" stroke-linejoin="round"';
+const LM_DX = { nthu: -12, nycu: 10 }; // these two campuses are next door: nudge the buildings apart
+const lmWin = (x, y, w, h, cols, rows, gx, gy, fill = "#bfe3ff") => { let s = ""; for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) s += `<rect x="${x + i * gx}" y="${y + j * gy}" width="${w}" height="${h}" rx=".5" fill="${fill}"/>`; return s; };
+const LANDMARKS = {
+  // 淡江：宮燈教室 — green-tiled palace hall with red columns and palace lanterns
+  tku: () => `<rect x="-10" y="-11" width="20" height="11" fill="#fff3e6" ${LM_S}/>
+    ${[-7.5, -2.5, 2.5, 7.5].map((x) => `<rect x="${x - .7}" y="-10.5" width="1.4" height="10.5" fill="#d9534f"/>`).join("")}
+    <path d="M-14.5 -10Q-11 -11.6 -9 -16.5L9 -16.5Q11 -11.6 14.5 -10Q8 -12.6 0 -12.6Q-8 -12.6 -14.5 -10Z" fill="#43b07a" ${LM_S}/>
+    <rect x="-9.5" y="-18" width="19" height="1.8" rx=".9" fill="#2f9466"/>
+    ${[-14, 14].map((x) => `<line x1="${x}" y1="0" x2="${x}" y2="-8" stroke="#b08a6e" stroke-width="1.1"/><path d="M${x - 3} -8.6h6" stroke="#b08a6e" stroke-width="1"/><ellipse cx="${x}" cy="-10.2" rx="2.1" ry="2.6" fill="#ff6b6b" ${LM_S}/><rect x="${x - 1}" y="-13.3" width="2" height=".9" fill="#ffcf5a"/>`).join("")}`,
+  // 海大：lighthouse by the waves (Keelung harbour)
+  ntou: () => `<path d="M-4.2 0L-3 -18L3 -18L4.2 0Z" fill="#fff" stroke="#e6eef7" stroke-width=".8"/>
+    <path d="M-3.8 -5L3.8 -5L3.6 -8.4L-3.6 -8.4Z M-3.3 -12L3.3 -12L3.1 -15L-3.1 -15Z" fill="#ff6b7a"/>
+    <rect x="-3.6" y="-22" width="7.2" height="4" rx=".6" fill="#ffe27a" ${LM_S}/>
+    <path d="M-4.6 -22L0 -26.5L4.6 -22Z" fill="#ff6b7a" ${LM_S}/><circle cx="0" cy="-27" r=".9" fill="#ff6b7a"/>
+    <path d="M4 -20.5L12 -23.5L12 -17.5Z" fill="#fff6b0" opacity=".75"/>
+    <rect x="-1.2" y="-3.4" width="2.4" height="3.4" rx="1.2" fill="#9fb8d8"/>
+    <path d="M-13 1Q-10.5 -1.6 -8 1T-3 1M3 1Q5.5 -1.6 8 1T13 1" stroke="#5aaee8" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,
+  // 北醫：medical tower with a red cross
+  tmu: () => `<rect x="-12" y="-9" width="7" height="9" fill="#fff3e6" ${LM_S}/>${lmWin(-11, -7, 2, 2, 2, 2, 3, 3.5)}
+    <rect x="-6" y="-24" width="13" height="24" rx="1" fill="#fff" ${LM_S}/>${lmWin(-4, -17, 2.2, 2.4, 3, 4, 3.6, 4)}
+    <rect x="-6.4" y="-25.5" width="13.8" height="2.6" rx="1" fill="#ff8fa3"/>
+    <circle cx=".5" cy="-20.6" r="3" fill="#fff" stroke="#ff8fa3" stroke-width=".8"/><path d="M.5 -22.6v4M-1.5 -20.6h4" stroke="#e8505b" stroke-width="1.4" stroke-linecap="round"/>
+    <rect x="-1.2" y="-4" width="3.4" height="4" rx="1" fill="#9fb8d8"/>`,
+  // 致理：campus building with a clock tower
+  chihlee: () => `<rect x="-12" y="-11" width="24" height="11" fill="#fff3e6" ${LM_S}/>${lmWin(-10.5, -8.5, 2.4, 2.4, 2, 2, 4, 4)}${lmWin(5, -8.5, 2.4, 2.4, 2, 2, 4, 4)}
+    <rect x="-4" y="-23" width="8" height="23" fill="#f7d7c8" ${LM_S}/>
+    <path d="M-5 -23L0 -27.5L5 -23Z" fill="#5b9dff" ${LM_S}/>
+    <circle cx="0" cy="-18.5" r="2.8" fill="#fff" stroke="#5b9dff" stroke-width=".8"/><path d="M0 -18.5V-20.4M0 -18.5H1.5" stroke="#4a3b5c" stroke-width=".6" stroke-linecap="round"/>
+    <rect x="-1.6" y="-5" width="3.2" height="5" rx="1.6" fill="#9fb8d8"/>`,
+  // 中原：chapel with a spire and cross
+  cycu: () => `<rect x="-9" y="-12" width="18" height="12" fill="#fffaf3" ${LM_S}/>
+    <path d="M-10.5 -11.5L0 -19.5L10.5 -11.5Z" fill="#7fa7ff" ${LM_S}/>
+    <rect x="-2.6" y="-25" width="5.2" height="8" fill="#fffaf3" ${LM_S}/><path d="M-3.4 -25L0 -30L3.4 -25Z" fill="#7fa7ff" ${LM_S}/>
+    <path d="M0 -30v-4M-1.5 -32.6h3" stroke="#ffcf5a" stroke-width="1" stroke-linecap="round"/>
+    <circle cx="0" cy="-14.5" r="1.8" fill="#ffd6e4" stroke="#fff" stroke-width=".5"/>
+    <path d="M-2 0V-5Q0 -7.6 2 -5V0Z" fill="#c49a83"/>${lmWin(-7.5, -8, 2, 3, 1, 1, 0, 0)}${lmWin(5.5, -8, 2, 3, 1, 1, 0, 0)}`,
+  // 清大：the main gate with its arch beam
+  nthu: () => `<path d="M-6 0L-2 -10L2 -10L6 0Z" fill="#ece3f7"/>
+    <rect x="-12" y="-17" width="4.6" height="17" rx=".8" fill="#fffaf3" ${LM_S}/><rect x="7.4" y="-17" width="4.6" height="17" rx=".8" fill="#fffaf3" ${LM_S}/>
+    <rect x="-14" y="-21.5" width="28" height="5" rx="1.4" fill="#a98bff" ${LM_S}/>
+    <rect x="-6" y="-20.4" width="12" height="2.8" rx="1" fill="#fff" opacity=".9"/><path d="M-4 -19h3M1 -19h3" stroke="#a98bff" stroke-width=".9" stroke-linecap="round"/>
+    <circle cx="-15.5" cy="-5" r="3.4" fill="#8fd6a8" ${LM_S}/><circle cx="15.5" cy="-5" r="3.4" fill="#8fd6a8" ${LM_S}/>`,
+  // 陽明交大：glass tower with a chip (semiconductor) badge
+  nycu: () => `<rect x="-13" y="-10" width="8" height="10" fill="#fff3e6" ${LM_S}/>${lmWin(-11.5, -8, 2, 2, 2, 2, 3, 3.5)}
+    <rect x="-6" y="-27" width="13" height="27" rx="1" fill="#eaf4ff" ${LM_S}/>
+    ${[0, 1, 2, 3, 4, 5].map((j) => `<rect x="-4.6" y="${-24 + j * 3.8}" width="10.2" height="1.6" rx=".6" fill="#bfe3ff"/>`).join("")}
+    <rect x="-6.4" y="-28.6" width="13.8" height="2.6" rx="1" fill="#a98bff"/>
+    <rect x="-1.9" y="-16.4" width="5" height="5" rx=".8" fill="#4a3b5c"/><path d="M-1 -17.6v1.2M.6 -17.6v1.2M2.2 -17.6v1.2M-1 -11.4v1.2M.6 -11.4v1.2M2.2 -11.4v1.2" stroke="#4a3b5c" stroke-width=".55"/><rect x="-.4" y="-14.9" width="2" height="2" fill="#ffcf5a"/>`,
+  // 宜大：century-old hall, a big tree and 龜山島 behind
+  niu: () => `<path d="M6 -8Q9 -16 14 -13Q17 -14 19 -8Z" fill="#9ccfb5" opacity=".9"/>
+    <rect x="-11" y="-10" width="20" height="10" fill="#fffaf3" ${LM_S}/>${lmWin(-9, -7.5, 2.4, 3, 4, 1, 4.6, 0)}
+    <path d="M-13 -9.6L-8.5 -15.5L6.5 -15.5L11 -9.6Z" fill="#e9a86b" ${LM_S}/>
+    <rect x="-3.4" y="-19" width="5" height="4" rx=".6" fill="#33c29a" ${LM_S}/><text x="-.9" y="-16.1" font-size="3" text-anchor="middle" fill="#fff" font-weight="700">100</text>
+    <rect x="-1.6" y="-4" width="3" height="4" rx="1" fill="#c49a83"/>
+    <rect x="-15.6" y="-7" width="1.6" height="7" fill="#c49a83"/><circle cx="-14.8" cy="-10" r="4.6" fill="#8fd6a8" ${LM_S}/>`,
+  // 中國醫：traditional two-tier roof with a medicine gourd
+  cmu: () => `<rect x="-10" y="-9" width="20" height="9" fill="#fff3e6" ${LM_S}/>${lmWin(-8, -7, 2.4, 3, 4, 1, 4.4, 0)}
+    <path d="M-13 -8.6Q-9 -10 -8 -13L8 -13Q9 -10 13 -8.6Z" fill="#ffaa33" ${LM_S}/>
+    <rect x="-6.5" y="-17.5" width="13" height="4.8" fill="#fff3e6" ${LM_S}/>
+    <path d="M-9.5 -17Q-6.5 -18.4 -5.5 -21L5.5 -21Q6.5 -18.4 9.5 -17Z" fill="#ffaa33" ${LM_S}/>
+    <circle cx="0" cy="-23.4" r="1.6" fill="#e0904a" ${LM_S}/><circle cx="0" cy="-26.6" r="1.2" fill="#e0904a" ${LM_S}/><path d="M0 -27.8v-1.4" stroke="#43b07a" stroke-width=".8"/>
+    <rect x="-1.6" y="-4" width="3.2" height="4" rx="1" fill="#c49a83"/>`,
+  // 慈濟：grey-roofed white hall in the 靜思 style, with a lotus
+  tcu: () => `<rect x="-11" y="-10" width="22" height="10" fill="#fff" ${LM_S}/>
+    ${[-8, -3.5, 1, 5.5].map((x) => `<rect x="${x}" y="-8" width="2.6" height="8" fill="#e8edf3"/>`).join("")}
+    <path d="M-13.5 -9.6L0 -16L13.5 -9.6Z" fill="#8f9bb0" ${LM_S}/>
+    <path d="M-8 -15.2L0 -21L8 -15.2Z" fill="#a6b0c2" ${LM_S}/>
+    <path d="M-15 0q1 -4 3 -4q2 0 3 4z" fill="#ffc4d8" ${LM_S}/><path d="M-12 -4.4q.6 -2 1.4 0" fill="#ff9ec0"/>
+    <path d="M10 0q1 -3.4 2.6 -3.4t2.6 3.4z" fill="#8fd6a8" ${LM_S}/>`,
+  // 高醫：southern hospital tower with a cross and a palm tree
+  kmu: () => `<rect x="-6" y="-26" width="14" height="26" rx="1" fill="#fff" ${LM_S}/>${lmWin(-4, -19, 2.4, 2.4, 3, 4, 3.8, 4.2)}
+    <rect x="-6.4" y="-27.6" width="14.8" height="2.6" rx="1" fill="#ff7d93"/>
+    <path d="M1 -24v3.6M-.8 -22.2h3.6" stroke="#e8505b" stroke-width="1.3" stroke-linecap="round"/>
+    <rect x="-.6" y="-4" width="3.4" height="4" rx="1" fill="#9fb8d8"/>
+    <path d="M-11 0Q-11.6 -7 -10.4 -13" stroke="#c49a83" stroke-width="1.4" fill="none"/>
+    <path d="M-10.4 -13Q-15 -14 -16 -10M-10.4 -13Q-6 -14.6 -5.4 -10.6M-10.4 -13Q-12 -17.6 -15.6 -16.4M-10.4 -13Q-8 -17.4 -5.6 -16" stroke="#43b07a" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,
+  // จุฬาฯ：Thai pavilion with tiered roofs and golden finials
+  chula: () => `<rect x="-9" y="-9" width="18" height="9" fill="#fffaf3" ${LM_S}/>${lmWin(-7, -7, 2, 3.4, 4, 1, 4.3, 0, "#ffd6e4")}
+    <path d="M-12.5 -8.6L-6 -14L6 -14L12.5 -8.6Z" fill="#e86aa6" ${LM_S}/>
+    <path d="M-8.5 -13.6L-3 -19.5L3 -19.5L8.5 -13.6Z" fill="#f08cbb" ${LM_S}/>
+    <path d="M-12.5 -8.6q-1.6 -1 -1 -3M12.5 -8.6q1.6 -1 1 -3M-3 -19.5L0 -24.5L3 -19.5" stroke="#ffcf5a" stroke-width="1.1" fill="none" stroke-linecap="round"/>`,
+  // ธรรมศาสตร์：the Dome building
+  tu: () => `<rect x="-12" y="-9" width="24" height="9" fill="#fffaf3" ${LM_S}/>${lmWin(-10.5, -7, 2, 3, 2, 1, 3.4, 0)}${lmWin(5.5, -7, 2, 3, 2, 1, 3.4, 0)}
+    <rect x="-4" y="-17" width="8" height="17" fill="#fffaf3" ${LM_S}/><rect x="-4" y="-12" width="8" height="1.4" fill="#d6403a"/>
+    <path d="M-4.6 -17Q-4.6 -23.6 0 -24.4Q4.6 -23.6 4.6 -17Z" fill="#f2c94c" ${LM_S}/><path d="M0 -24.4v-2.6" stroke="#d6403a" stroke-width="1"/>
+    <rect x="-1.4" y="-5" width="2.8" height="5" rx="1.4" fill="#d6403a" opacity=".8"/>`,
+  // เกษตรศาสตร์：green Thai-style hall with rice stalks
+  ku: () => `<rect x="-9" y="-9" width="18" height="9" fill="#fffaf3" ${LM_S}/>${lmWin(-7, -7, 2, 3.4, 4, 1, 4.3, 0)}
+    <path d="M-12 -8.6L-5 -16L5 -16L12 -8.6Z" fill="#2e9e6a" ${LM_S}/>
+    <path d="M-5 -16L0 -21L5 -16" fill="#43b07a" ${LM_S}/>
+    ${[-14, -12, 12, 14].map((x, i) => `<path d="M${x} 0V-7" stroke="#a7c957" stroke-width=".9"/><ellipse cx="${x + (i % 2 ? .8 : -.8)}" cy="-7.6" rx="1.1" ry="2" fill="#f2c94c"/>`).join("")}`,
+};
+const landmark = (p) => (LANDMARKS[p.key] ? LANDMARKS[p.key]() : `<line x1="0" y1="0" x2="0" y2="-11" stroke="#a88b80" stroke-width="1.5" stroke-linecap="round"/><circle cx="0" cy="-16" r="6.4" fill="${p.color}" stroke="#fff" stroke-width="2"/>`);
+
 /* ---------------- trip cut-scene: car on the highway / plane in the sky ---------------- */
 const TRIP = { on: false, k: -1, segs: [], d: 0, t0: 0, raf: 0, mode: "", built: false, timer: 0 };
 function tripBuild() {
