@@ -400,6 +400,22 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
 dialog{border:3px solid var(--line);padding:0;border-radius:30px;width:min(960px,94vw);height:min(720px,90vh);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,20,40,.35);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(10,30,45,.45)}
+/* how-to guide (README) popup */
+#helpDlg{width:min(860px,94vw);height:auto;max-height:90vh}
+#helpDlg .pane{overflow:auto}
+.hq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px;padding:0;list-style:none;counter-reset:hq}
+.hq li{counter-increment:hq;position:relative;background:var(--soft);border-radius:18px;padding:14px 14px 12px 50px;line-height:1.55}
+.hq li::before{content:counter(hq);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:700}
+.hq b{display:block;font-size:15px;margin-bottom:2px}
+.hg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.hc{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:2px solid var(--line);border-radius:16px;line-height:1.55}
+.hc .hi{font-size:24px;line-height:1.1;flex:none;width:30px;text-align:center}
+.hc b{display:block;font-size:15px}
+.hc span{color:var(--mute);font-size:13.5px}
+#helpDlg h3{margin:4px 0 10px;font-size:16px}
+.hf{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:18px}
+.hf .hn{color:var(--mute);font-size:14px;flex:1 1 260px}
+@media(max-width:700px){.hq,.hg{grid-template-columns:minmax(0,1fr)}}
 .dh{display:flex;gap:14px;align-items:flex-start;padding:20px 22px 10px}
 .dh .dot{width:14px;height:14px;border-radius:50%;margin-top:12px;flex:none}
 .dh h2{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.2;font-weight:400}
@@ -544,6 +560,10 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="officeDlg" aria-labelledby="ofT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀臺灣 11 校與泰國 3 校</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
   <div class="pane" id="ofPane"></div>
+</dialog>
+<dialog id="helpDlg" aria-labelledby="hpT">
+  <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="hpT"></h2><p id="hpSub"></p></div><button class="x" id="hpX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="hpPane"></div>
 </dialog>
 <dialog id="statsDlg" aria-labelledby="stT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="stT">瀏覽統計</h2><p id="stSub">線上人數與各校點擊次數</p></div><button class="x" id="stX" aria-label="關閉">✕</button></div>
@@ -947,12 +967,12 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
   startWalk();
-  startDayNight(); startSeasons();
+  startDayNight(); startSeasons(); initHelp();
   startPeople();
   new ResizeObserver(() => { if (!anim) setVB(targetVB()); }).observe(document.body);
 }).catch(() => {});
@@ -1101,7 +1121,7 @@ function bind() {
   labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
-  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
@@ -2107,6 +2127,38 @@ function startSeasons() {
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(seasonUpdate, 400); });
 }
 
+/* ---------------- how-to guide (README popup) ---------------- */
+// written per language (zh / en / th) rather than through the i18n dictionary, so it reads naturally in each
+const HELP = {
+  zh: { t: "📖 網站導覽說明", sub: "第一次來？花 30 秒看看怎麼逛", q: "快速上手", f: "功能一覽", ok: "開始探索 →", no: "之後隨時可以點左下角「📖 使用說明」再打開這個視窗。",
+    steps: [["輸入名字、選車色", "你的小車會出現在地圖上，其他線上的人也看得到。"], ["點校名卡片或地標", "地圖兩側的校名卡片、或地圖上的小建築，都能進入該校展示。"], ["看簡介、海報、影片", "學校視窗上方有分頁可以切換，按 ✕ 或空白處關閉。"]],
+    items: [["🗺️", "區域按鈕", "左下角「北部、竹苗、中部…泰國」可放大到該區域，再點一次回到全圖。"], ["🚗", "過場動畫", "點學校時，汽車沿高速公路、或飛機飛越天空，帶你抵達學校。"], ["✈️", "出國參訪", "點「桃園國際機場」選擇國家，飛往泰國看朱拉隆功、法政、農業三所大學。"], ["🎈", "計畫辦公室", "點飛行船旁的「計畫辦公室」看計畫資訊，按「全部導覽」自動依序參觀各校。"], ["🖼️", "海報幻燈片", "海報每 5 秒換一張，可切換「縮放平移／翻頁」效果，滑鼠移上去暫停。"], ["🏆", "最佳策展票選", "從 11 所夥伴學校中投下你的一票，一人一票。"], ["📊", "瀏覽統計・人氣光環", "看線上人數與各校點擊數；地圖上學校的光環越大越亮，代表越受歡迎。"], ["❤️", "互動表情", "右下角點 ❤️👏🎉，表情會從你的車子飄出來，其他人也看得到。"], ["🌐", "360° 環景", "把整張地圖變成立體模型，拖曳旋轉、滾輪縮放。"], ["🌙", "日夜・季節天氣", "地圖跟著台灣時間變白天黑夜、跟著日期換季、跟著台北天氣下雨；點右上角按鈕可預覽。"], ["🚦", "示意車流", "開關地圖上來來往往的小車。"], ["🔤", "語言切換", "右上角可切換 中文／English／ไทย。"]] },
+  en: { t: "📖 How to explore this site", sub: "First time here? A 30-second tour", q: "Quick start", f: "Everything you can do", ok: "Start exploring →", no: "You can reopen this any time with “📖 Guide” at the bottom-left.",
+    steps: [["Enter a name, pick a colour", "Your little car appears on the map, and everyone online can see it."], ["Tap a school card or landmark", "The name cards on both sides of the map, or the tiny buildings on it, open that school."], ["Read, watch, browse", "Use the tabs at the top of the school window; tap ✕ or outside to close."]],
+    items: [["🗺️", "Region buttons", "Bottom-left: North, Hsinchu–Miaoli, Central… Thailand zoom in to that area; tap again for the whole map."], ["🚗", "Travel scenes", "When you pick a school, a car drives the highway or a plane flies you there."], ["✈️", "Go abroad", "Tap Taoyuan Airport and choose a country to visit Chulalongkorn, Thammasat and Kasetsart in Thailand."], ["🎈", "Project Office", "Tap the Project Office by the airship for project info, or press “Full tour” to visit every school in turn."], ["🖼️", "Poster slideshow", "Posters change every 5 s with a pan-and-zoom or page-flip effect; hover to pause."], ["🏆", "Best Curation vote", "Cast your one vote for one of the 11 partner schools."], ["📊", "Stats & popularity glow", "See who's online and school visits; the bigger and brighter a school's glow, the more popular it is."], ["❤️", "Reactions", "Tap ❤️👏🎉 at the bottom-right; they float up from your car for everyone to see."], ["🌐", "360° view", "Turns the map into a 3D model: drag to rotate, scroll to zoom."], ["🌙", "Day, night, seasons & weather", "The map follows Taiwan's time, the season and Taipei's weather; tap the top-right buttons to preview."], ["🚦", "Traffic", "Turn the little cars driving around the map on or off."], ["🔤", "Language", "Switch between 中文 / English / ไทย at the top-right."]] },
+  th: { t: "📖 วิธีใช้งานเว็บไซต์", sub: "มาครั้งแรก? ดูวิธีเที่ยวชมใน 30 วินาที", q: "เริ่มต้นใช้งาน", f: "ฟีเจอร์ทั้งหมด", ok: "เริ่มสำรวจ →", no: "เปิดหน้านี้อีกครั้งได้ทุกเมื่อที่ปุ่ม “📖 วิธีใช้” มุมซ้ายล่าง",
+    steps: [["ใส่ชื่อและเลือกสีรถ", "รถคันเล็กของคุณจะปรากฏบนแผนที่ ทุกคนที่ออนไลน์จะเห็นด้วย"], ["แตะการ์ดชื่อหรือแลนด์มาร์ก", "การ์ดชื่อทั้งสองข้างของแผนที่ หรืออาคารเล็ก ๆ บนแผนที่ จะเปิดหน้าของมหาวิทยาลัยนั้น"], ["อ่าน ดูโปสเตอร์ และวิดีโอ", "สลับแท็บด้านบนหน้าต่าง แตะ ✕ หรือพื้นที่ว่างเพื่อปิด"]],
+    items: [["🗺️", "ปุ่มภูมิภาค", "มุมซ้ายล่าง: ภาคเหนือ ซินจู๋–เหมียวลี่ ภาคกลาง… ไทย เพื่อซูมเข้าไป แตะอีกครั้งเพื่อกลับแผนที่ทั้งหมด"], ["🚗", "ฉากการเดินทาง", "เมื่อเลือกมหาวิทยาลัย รถจะวิ่งบนทางหลวงหรือเครื่องบินจะพาคุณบินไปถึง"], ["✈️", "ไปต่างประเทศ", "แตะสนามบินเถาหยวนแล้วเลือกประเทศ เพื่อไปชมจุฬาฯ ธรรมศาสตร์ และเกษตรศาสตร์"], ["🎈", "สำนักงานโครงการ", "แตะสำนักงานโครงการข้างเรือเหาะเพื่อดูข้อมูล หรือกด “ทัวร์ทั้งหมด” เพื่อชมทุกแห่งตามลำดับ"], ["🖼️", "สไลด์โปสเตอร์", "โปสเตอร์เปลี่ยนทุก 5 วินาที เลือกเอฟเฟกต์ซูม-แพนหรือพลิกหน้าได้ วางเมาส์เพื่อหยุด"], ["🏆", "โหวตการจัดแสดงยอดเยี่ยม", "โหวตให้ 1 ใน 11 มหาวิทยาลัยพันธมิตร หนึ่งคนหนึ่งเสียง"], ["📊", "สถิติและแสงความนิยม", "ดูจำนวนคนออนไลน์และยอดเข้าชม แสงรอบมหาวิทยาลัยยิ่งใหญ่และสว่าง ยิ่งได้รับความนิยม"], ["❤️", "อีโมจิโต้ตอบ", "แตะ ❤️👏🎉 มุมขวาล่าง อีโมจิจะลอยออกจากรถของคุณให้ทุกคนเห็น"], ["🌐", "มุมมอง 360°", "เปลี่ยนแผนที่เป็นโมเดล 3 มิติ ลากเพื่อหมุน เลื่อนเพื่อซูม"], ["🌙", "กลางวัน กลางคืน ฤดูกาล และอากาศ", "แผนที่เปลี่ยนตามเวลาไต้หวัน ฤดูกาล และสภาพอากาศไทเป แตะปุ่มมุมขวาบนเพื่อดูตัวอย่าง"], ["🚦", "การจราจร", "เปิดหรือปิดรถเล็ก ๆ ที่วิ่งไปมาบนแผนที่"], ["🔤", "ภาษา", "สลับ 中文 / English / ไทย ที่มุมขวาบน"]] },
+};
+function renderHelp() {
+  const L = HELP[(window.I18N && I18N.lang) || "zh"] || HELP.zh;
+  $("#hpT").textContent = L.t; $("#hpSub").textContent = L.sub;
+  $("#hpPane").innerHTML = `<h3>${L.q}</h3><ol class="hq">${L.steps.map(([a, b]) => `<li><b>${a}</b>${b}</li>`).join("")}</ol>
+    <h3>${L.f}</h3><div class="hg">${L.items.map(([i, a, b]) => `<div class="hc"><span class="hi" aria-hidden="true">${i}</span><div><b>${a}</b><span>${b}</span></div></div>`).join("")}</div>
+    <div class="hf"><span class="hn">${L.no}</span><button class="btn" id="hpGo">${L.ok}</button></div>`;
+}
+function openHelp() { renderHelp(); const d = $("#helpDlg"); if (!d.open) d.showModal(); }
+// pops up by itself only on a visitor's first time; afterwards it opens from the 📖 button
+function maybeHelp() { let seen = true; try { seen = !!localStorage.getItem("nsb-help"); localStorage.setItem("nsb-help", "seen"); } catch (_) {} if (!seen && !document.querySelector("dialog[open]")) openHelp(); }
+function initHelp() {
+  const d = $("#helpDlg");
+  $("#hpX").onclick = () => d.close();
+  d.addEventListener("click", (e) => {
+    if (e.target === d || e.target.id === "hpGo") d.close();
+  });
+  addEventListener("nsb-lang", () => { if (d.open) renderHelp(); });
+}
+
 /* ---------------- name gate ---------------- */
 function cleanNick(v) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, "").trim().slice(0, 16) : ""; }
 const CAR_COLORS = ["#ff7d93", "#5b9dff", "#ffaa33", "#33c29a", "#a98bff"];
@@ -2134,6 +2186,7 @@ function gate() {
     try { localStorage.setItem("nsb-nick", n); localStorage.setItem("nsb-color", pick); } catch {}
     g.classList.add("out"); setTimeout(() => (g.hidden = true), 420);
     share(); renderOnline();
+    setTimeout(maybeHelp, 900);
   });
 }
 
