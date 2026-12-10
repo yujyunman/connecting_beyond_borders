@@ -350,6 +350,22 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
 .rg button i{width:11px;height:11px;border-radius:50%}
 .rg button[aria-pressed=true]{border-color:var(--accent)}
 .rg em{font-style:normal;color:var(--mute)}
+.rgw{position:relative}
+.rg:has(.rgm:not([hidden])){z-index:6}
+#regBtn{font-weight:700}#regBtn.on{border-color:var(--accent);color:var(--accent)}#regBtn .car{font-size:11px;transition:transform .2s}#regBtn[aria-expanded=true] .car{transform:rotate(180deg)}
+.rgm{position:absolute;left:0;bottom:calc(100% + 8px);width:min(400px,calc(100vw - 28px));max-height:min(70vh,560px);overflow:auto;background:var(--card);border:2px solid #fff;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.2);padding:10px 12px 12px;z-index:5;animation:rgIn .18s ease;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@keyframes rgIn{from{opacity:0;transform:translateY(6px)}}
+.rgm .rgh{margin:10px 4px 4px;font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.06em}
+.rgm .rga{width:100%;justify-content:center;font-weight:700}
+.rgi{display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:16px}
+.rgi:hover{background:var(--soft)}
+.rgi>button{box-shadow:none;background:transparent;border-color:transparent;padding:4px 8px;min-height:34px;width:100%;justify-content:flex-start}
+.rgi>button b{font-size:15px}.rgi>button em{margin-left:auto}
+.rgi>button[aria-pressed=true]{border-color:var(--accent);background:var(--card)}
+.rgs{display:flex;flex-wrap:wrap;gap:4px;padding-left:24px}
+.rgs button{min-height:28px;padding:2px 10px;font-size:12.5px;box-shadow:none;border:1.5px solid var(--line,#eee);background:var(--card)}
+.rgs button:hover{border-color:var(--accent);color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.rgm{animation:none}}
 .rg .walk{background:var(--accent);color:#fff}
 .rg .walk[aria-pressed=false]{background:var(--card);color:var(--ink)}
 .wk .leg{stroke:#3a2a22;stroke-width:1.5;stroke-linecap:round}
@@ -967,7 +983,14 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     `<button class="lb ap" id="apTPE" data-fly="pick">${plane}<span style="color:var(--ink)"><b class="f">桃園國際機場</b><b class="s">桃園機場</b><small>點我搭飛機出國</small></span></button>` +
     FC.map((f) => `<button class="lb ap" id="ap-${f.key}" data-fly="${f.i}" style="color:${f.color}">${plane}<span style="color:var(--ink)"><b class="f">${esc(f.short)}・${esc(f.city)}機場</b><b class="s">${esc(f.short)}</b><small>從桃園飛抵這裡</small></span></button>`).join("");
   const counts = {}; pins.forEach((p) => (counts[p.reg] = (counts[p.reg] || 0) + 1));
-  $("#regions").innerHTML = Object.entries(REG).map(([k, [n, c]]) => `<button data-r="${k}" aria-pressed="false"><i style="background:${c}"></i>${n}<em>${counts[k] || 0}</em></button>`).join("") + FC.map((f) => { const n = OS.filter((o) => o.c === f.key).length; return `<button data-r="${f.reg}" aria-pressed="false"><i style="background:${f.color}"></i>${esc(f.short)}${n ? `<em>${n}</em>` : ""}</button>`; }).join("") + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+  // region filter buttons live in one "地區選單" popover, grouped Taiwan / abroad, each with its schools
+  const regItem = (r, name, col, n, schools) => `<div class="rgi"><button data-r="${r}" aria-pressed="false"><i style="background:${col}"></i><b>${name}</b>${n ? `<em>${n} 校</em>` : ""}</button><div class="rgs">${schools.map((p) => `<button data-open="${p.i}">${esc(p.short)}</button>`).join("")}</div></div>`;
+  $("#regions").innerHTML = `<div class="rgw"><button id="regBtn" aria-haspopup="true" aria-expanded="false" aria-controls="regMenu">🗺️ <span id="regCur">地區選單</span> <span class="car" aria-hidden="true">▾</span></button>
+    <div id="regMenu" class="rgm" hidden role="menu" aria-label="依區域檢視">
+      <button class="rga" data-r="">🌏 全部地圖</button>
+      <p class="rgh">臺灣夥伴學校</p>${Object.entries(REG).map(([k, [n, c]]) => regItem(k, n, c, counts[k] || 0, pins.filter((p) => p.reg === k))).join("")}
+      <p class="rgh">海外合作大學</p>${FC.map((f) => regItem(f.reg, esc(f.short), f.color, OS.filter((o) => o.c === f.key).length, OS.filter((o) => o.c === f.key))).join("")}
+    </div></div>` + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
@@ -1082,7 +1105,8 @@ function apply() {
   state.region = state.zoom;
   document.querySelectorAll(".pin").forEach((g) => { const p = place(+g.dataset.k); g.classList.toggle("dim", isDim(p)); g.classList.toggle("on", state.school === p.i); });
   document.querySelectorAll(".lb[data-k]").forEach((b) => { const p = place(+b.dataset.k); b.classList.toggle("dim", isDim(p)); b.classList.toggle("on", state.school === p.i); });
-  document.querySelectorAll(".rg button[data-r]").forEach((b) => b.setAttribute("aria-pressed", state.zoom === b.dataset.r));
+  document.querySelectorAll(".rg button[data-r]").forEach((b) => b.setAttribute("aria-pressed", (state.zoom || "") === b.dataset.r));
+  { const cur = $("#regCur"), z = state.zoom, f = FC.find((x) => x.reg === z); if (cur) { cur.textContent = !z ? "地區選單" : REG[z] ? REG[z][0] : f ? f.short : "地區選單"; $("#regBtn").classList.toggle("on", !!z); } }
   layout();
 }
 function openSchool(k) {
@@ -1121,7 +1145,14 @@ function bind() {
   labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
   svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
-  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+  const regMenu = (open) => { const m = $("#regMenu"), b = $("#regBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); };
+  document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".rgw")) regMenu(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#regMenu") && !$("#regMenu").hidden) { regMenu(false); $("#regBtn").focus(); } });
+  $("#regions").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+    if (b.id === "regBtn") { regMenu($("#regMenu").hidden); return; }
+    if (b.dataset.open != null) { regMenu(false); openSchool(+b.dataset.open); return; }
+    if (b.closest("#regMenu")) { regMenu(false); state.school = null; const r = b.dataset.r || null; zoom(r && state.zoom === r ? null : r); return; }
+    if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
