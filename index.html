@@ -350,6 +350,32 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
 .rg button i{width:11px;height:11px;border-radius:50%}
 .rg button[aria-pressed=true]{border-color:var(--accent)}
 .rg em{font-style:normal;color:var(--mute)}
+/* phone: one ☰ menu sheet instead of buttons along the bottom */
+#mMenuBtn,#mSheet,#mScrim,.rg .mOnly{display:none}
+@media(max-width:700px){
+  #mMenuBtn{display:flex;align-items:center;gap:6px;position:fixed;left:max(3vw,14px);bottom:max(2.4vh,12px);z-index:6;border:2px solid #fff;background:var(--accent);color:#fff;border-radius:999px;padding:8px 10px 8px 16px;font:inherit;font-size:15px;font-weight:700;min-height:44px;box-shadow:0 4px 14px rgba(150,100,170,.3)}
+  #mMenuBtn em{font-style:normal;background:#fff;color:var(--accent);border-radius:999px;min-width:24px;padding:1px 7px;font-size:12.5px;text-align:center;display:inline-flex;align-items:center;gap:4px}
+  #mMenuBtn em::before{content:"";width:7px;height:7px;border-radius:50%;background:#2ecc71}
+  body.pano-on #mMenuBtn{visibility:hidden}
+  #mScrim:not([hidden]){display:block;position:fixed;inset:0;background:rgba(20,30,50,.28);z-index:7}
+  #mSheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;max-height:80vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;z-index:8;padding:6px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.2);animation:sheetUp .25s ease}
+  @keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
+  #mSheet .msh{position:sticky;top:-6px;background:var(--card);display:flex;align-items:center;justify-content:space-between;padding:10px 0 6px;z-index:1}
+  #mSheet .msh b{font-size:17px}
+  #mSheet .msh button{border:0;background:var(--soft);width:36px;height:36px;border-radius:50%;font-size:16px;color:var(--ink)}
+  #mSheet h4{margin:14px 2px 8px;font-size:13px;color:var(--mute);letter-spacing:.04em}
+  #mSheet #regions,#mSheet #envChips,#mSheet #rxBar,#mSheet #online{position:static;inset:auto;max-width:none;width:auto;box-shadow:none;transform:none}
+  #mSheet #regions{display:flex;flex-wrap:wrap;gap:6px}
+  #mSheet #regBtn{display:none}
+  #mSheet .rgw{width:100%}
+  #mSheet #regMenu{display:block;position:static;width:auto;max-height:none;overflow:visible;box-shadow:none;border:2px solid var(--soft);padding:6px 8px 8px;animation:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  #mSheet .rg .mOnly{display:block;width:100%;margin:12px 2px 2px;font-size:13px;color:var(--mute);font-weight:700;letter-spacing:.04em}
+  #mSheet #envChips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+  #mSheet #rxBar{display:inline-flex;border-color:var(--soft)}#mSheet #rxBar[hidden]{display:none}
+  #mSheet #rxBar button{width:48px;height:48px;font-size:24px}
+  #mSheet #online{border:2px solid var(--soft);border-radius:16px;max-height:none}
+}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){#mSheet:not([hidden]){animation:none}}
 .rgw{position:relative}
 .rg:has(.rgm:not([hidden])){z-index:6}
 #regBtn{font-weight:700}#regBtn.on{border-color:var(--accent);color:var(--accent)}#regBtn .car{font-size:11px;transition:transform .2s}#regBtn[aria-expanded=true] .car{transform:rotate(180deg)}
@@ -569,6 +595,15 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <div id="labels"></div>
 <details id="online"><summary><span class="live"></span><span id="onCount">在線 1 人</span></summary><ul id="onList"></ul></details>
 <nav class="rg" id="regions" aria-label="依區域檢視"></nav>
+<button id="mMenuBtn" aria-expanded="false" aria-controls="mSheet"><span aria-hidden="true">☰</span> <span>選單</span><em id="mOn" title="在線人數">1</em></button>
+<div id="mScrim" hidden></div>
+<section id="mSheet" hidden aria-label="選單">
+  <div class="msh"><b>選單</b><button id="mClose" aria-label="關閉">✕</button></div>
+  <h4>🗺️ 地區與功能</h4><div id="mSlot-regions"></div>
+  <h4>💬 送出表情</h4><div id="mSlot-rxBar"></div>
+  <h4>🕒 時間・季節天氣</h4><div id="mSlot-envChips"></div>
+  <h4>👥 在線訪客</h4><div id="mSlot-online"></div>
+</section>
 <dialog id="flyDlg" aria-labelledby="flyT" style="width:min(420px,94vw);height:auto">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="flyT">從桃園國際機場出發</h2><p>選擇要飛往的國家</p></div><button class="x" id="flyX" aria-label="關閉">✕</button></div>
   <div class="pane"><div class="ogrid" id="flyList" style="grid-template-columns:minmax(0,1fr)"></div></div>
@@ -990,12 +1025,12 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
       <button class="rga" data-r="">🌏 全部地圖</button>
       <p class="rgh">臺灣夥伴學校</p>${Object.entries(REG).map(([k, [n, c]]) => regItem(k, n, c, counts[k] || 0, pins.filter((p) => p.reg === k))).join("")}
       <p class="rgh">海外合作大學</p>${FC.map((f) => regItem(f.reg, esc(f.short), f.color, OS.filter((o) => o.c === f.key).length, OS.filter((o) => o.c === f.key))).join("")}
-    </div></div>` + `<button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+    </div></div>` + `<p class="rgh mOnly">功能</p><button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
   startWalk();
-  startDayNight(); startSeasons(); initHelp();
+  startDayNight(); startSeasons(); initHelp(); initMobileMenu();
   startPeople();
   new ResizeObserver(() => { if (!anim) setVB(targetVB()); }).observe(document.body);
 }).catch(() => {});
@@ -1047,7 +1082,7 @@ function zoom(reg, done) {
 
 function layout() {
   if (!pins.length) return;
-  { const on = $("#online"), rh = $("#regions").getBoundingClientRect().height; on.style.bottom = innerWidth <= 700 ? (rh + 22) + "px" : ""; document.documentElement.style.setProperty("--rgh", rh + "px"); }
+  { const on = $("#online"), rh = mobileUI() ? $("#mMenuBtn").offsetHeight : $("#regions").getBoundingClientRect().height; on.style.bottom = innerWidth <= 700 ? (rh + 22) + "px" : ""; document.documentElement.style.setProperty("--rgh", rh + "px"); }
   const m = svg.getScreenCTM(); if (!m) return;
   const toPx = (x, y) => ({ x: m.a * x + m.c * y + m.e, y: m.b * x + m.d * y + m.f });
   const W = innerWidth, H = innerHeight, gap = 6;
@@ -1065,7 +1100,7 @@ function layout() {
       if (b.x < 0 || b.x > W || b.y < 0 || b.y > H) eb.classList.add("hide");
     } }
   const top = $("header").getBoundingClientRect().bottom + 10;
-  const bottom = H - ($("#regions").getBoundingClientRect().height + 24);
+  const bottom = H - ((mobileUI() ? $("#mMenuBtn").offsetHeight : $("#regions").getBoundingClientRect().height) + 24);
   lines.setAttribute("viewBox", `0 0 ${W} ${H}`);
   if (state.zoom) {
     // zoomed: labels sit beside their own pins, others hidden
@@ -2188,6 +2223,41 @@ function initHelp() {
     if (e.target === d || e.target.id === "hpGo") d.close();
   });
   addEventListener("nsb-lang", () => { if (d.open) renderHelp(); });
+}
+
+/* ---------------- phone layout: everything that sat along the bottom goes into one ☰ menu sheet ---------------- */
+const MQ = matchMedia("(max-width:700px)");
+const mobileUI = () => MQ.matches;
+const M_PARTS = ["regions", "rxBar", "envChips", "online"];
+let mHomes = null;
+function mSheet(open) {
+  const sh = $("#mSheet"); if (!sh) return;
+  sh.hidden = !open; $("#mScrim").hidden = !open; $("#mMenuBtn").setAttribute("aria-expanded", open);
+  if (open) { const m = $("#regMenu"); if (m) m.hidden = false; }
+}
+function placeMobile() {
+  if (!mHomes) mHomes = M_PARTS.map((id) => { const el = $("#" + id), ph = document.createComment(id); el.before(ph); return [el, ph]; });
+  const m = mobileUI();
+  for (const [el, ph] of mHomes) { const tgt = m ? $("#mSlot-" + el.id) : null; if (m && el.parentNode !== tgt) tgt.appendChild(el); else if (!m && el.previousSibling !== ph) ph.after(el); }
+  document.body.classList.toggle("mobile-ui", m);
+  if (!m) mSheet(false);
+  if (typeof layout === "function") layout();
+}
+function initMobileMenu() {
+  placeMobile();
+  MQ.addEventListener("change", placeMobile);
+  $("#mMenuBtn").onclick = () => mSheet($("#mSheet").hidden);
+  $("#mClose").onclick = () => mSheet(false);
+  $("#mScrim").onclick = () => mSheet(false);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("#mSheet").hidden) mSheet(false); });
+  // picking a region, a school, a feature or a reaction closes the sheet so the map is visible again
+  $("#mSheet").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b || b.id === "mClose" || b.id === "regBtn") return;
+    if (b.closest("#envChips") || b.closest("#online")) return; // previews and the visitor list keep the sheet open
+    setTimeout(() => mSheet(false), b.closest("#rxBar") ? 250 : 0);
+  });
+  const sync = () => { const n = ($("#onCount").textContent.match(/\d+/) || ["1"])[0]; $("#mOn").textContent = n; };
+  new MutationObserver(sync).observe($("#onCount"), { childList: true, characterData: true, subtree: true }); sync();
 }
 
 /* ---------------- name gate ---------------- */
