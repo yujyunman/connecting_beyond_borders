@@ -442,6 +442,17 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
 dialog{border:3px solid var(--line);padding:0;border-radius:30px;width:min(960px,94vw);height:min(720px,90vh);background:var(--paper);color:var(--ink);box-shadow:0 30px 80px rgba(0,20,40,.35);overflow:hidden}
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:rgba(10,30,45,.45)}
+/* IEC 2026 conference hall in Thailand */
+.iec{cursor:pointer}.iec:hover{filter:brightness(1.08)}.iec:focus-visible{outline:none}.iec:focus-visible>path:first-of-type{stroke:#ff7d93;stroke-width:1.4}
+.iec .iflag{animation:iflag 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:0 50%}
+@keyframes iflag{0%,100%{transform:scaleX(1)}50%{transform:scaleX(.82)}}
+@media (prefers-reduced-motion:reduce){.iec .iflag{animation:none}}
+#iecDlg{width:min(760px,94vw);height:auto;max-height:90vh}#iecDlg .pane{overflow:auto}
+.iecg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.iecg div{background:var(--soft);border-radius:16px;padding:10px 14px;line-height:1.5}.iecg small{display:block;color:var(--mute);font-size:12.5px}.iecg b{font-size:15px}
+.iecT{font-size:20px;font-weight:800;color:var(--accent);margin:4px 0 6px;line-height:1.35}
+.iecS{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}.iecS span{border:1.5px solid var(--line,#eee);border-radius:999px;padding:3px 12px;font-size:13.5px}
+@media(max-width:700px){.iecg{grid-template-columns:minmax(0,1fr)}}
 /* how-to guide (README) popup */
 #helpDlg{width:min(860px,94vw);height:auto;max-height:90vh}
 #helpDlg .pane{overflow:auto}
@@ -611,6 +622,10 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="officeDlg" aria-labelledby="ofT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="ofT">新南向數位共學跨境合作計畫辦公室</h2><p>計畫資訊・搭飛行船參觀臺灣 11 校與泰國 3 校</p></div><button class="x" id="ofX" aria-label="關閉">✕</button></div>
   <div class="pane" id="ofPane"></div>
+</dialog>
+<dialog id="iecDlg" aria-labelledby="iecT">
+  <div class="dh"><span class="dot" style="background:#5b6fd6"></span><div><h2 id="iecT"></h2><p id="iecSub"></p></div><button class="x" id="iecX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="iecPane"></div>
 </dialog>
 <dialog id="helpDlg" aria-labelledby="hpT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="hpT"></h2><p id="hpSub"></p></div><button class="x" id="hpX" aria-label="關閉">✕</button></div>
@@ -971,21 +986,40 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
     <path d="M-9.5 -19q-1.4 -1.7.2 -2.7M9.5 -19q1.4 -1.7 -.2 -2.7" stroke="#f2b705" stroke-width=".8" fill="none" stroke-linecap="round"/>
     <path d="M-1.5 -25.2L0 -32L1.5 -25.2Z" fill="#ffd25e" stroke="#e8a920" stroke-width=".5" stroke-linejoin="round"/>
     <path class="smoke" d="M8.2 -6.2q1.6 -2.6 0 -5.2t0 -5.2" stroke="#fff" stroke-width=".8" fill="none" stroke-linecap="round"/><rect x="7.6" y="-6.2" width="1.2" height="3.2" rx=".3" fill="#a0522d"/></g>`;
+  // IEC 2026 conference hall: a modern hall with a big screen, a banner and a little laptop sign; tap for details
+  const iecHall = (x, y) => `<g class="iec" data-iec="1" transform="translate(${x} ${y}) scale(1.2)" role="button" tabindex="0" aria-label="IEC 2026 國際數位學習研討會"><title>IEC 2026｜第 17 屆 TCU 國際數位學習研討會（點我看介紹）</title>
+    <ellipse class="lglow" cx="0" cy="-11" rx="20" ry="15" fill="url(#lmGlow)"/>
+    <ellipse cx="0" cy="1" rx="15" ry="3" fill="rgba(60,60,120,.2)"/>
+    <path d="M-13 0V-12L0 -17L13 -12V0Z" fill="#eef4ff" stroke="#6c7fd8" stroke-width=".7" stroke-linejoin="round"/>
+    <path d="M-14.5 -11.6L0 -17.6L14.5 -11.6L13 -13.6L0 -19.4L-13 -13.6Z" fill="#5b6fd6"/>
+    <rect x="-8.5" y="-12.5" width="17" height="7.2" rx="1" fill="#2b3a7a"/>
+    <text x="0" y="-7.3" text-anchor="middle" font-size="4.6" font-weight="800" fill="#ffd36b" font-family="Fredoka,Arial,sans-serif">IEC</text>
+    <path class="w" d="M-11 -4h3v4h-3zM8 -4h3v4h-3z" fill="#fff3c4"/>
+    <rect x="-2.4" y="-4.2" width="4.8" height="4.2" rx=".6" fill="#6c7fd8"/>
+    <path d="M14 0V-22" stroke="#8a6d4a" stroke-width=".8"/><path class="iflag" d="M14 -22h8.5l-2 2.6 2 2.6H14Z" fill="#ff7d93"/>
+    <text x="17.8" y="-18.6" text-anchor="middle" font-size="2.6" font-weight="800" fill="#fff" font-family="Fredoka,Arial,sans-serif">2026</text>
+    <g class="ilap"><rect x="-21.5" y="-6.5" width="7" height="4.6" rx=".6" fill="#3d4a8f"/><rect x="-20.8" y="-5.9" width="5.6" height="3.4" fill="#9ad7ff"/><path d="M-22.5 -1.6h9l-1 1.1h-7z" fill="#5b6fd6"/></g>
+    <g transform="translate(0 7)"><rect x="-12" y="-3.2" width="24" height="6.4" rx="3.2" fill="#2b3a7a"/><text x="0" y="1.5" text-anchor="middle" font-size="4" font-weight="700" fill="#fff" font-family="Fredoka,Arial,sans-serif">IEC 2026</text></g></g>`;
   let foreignSvg = "", flights = "";
   for (const f of FC) {
     let g = "";
     // Thailand: put the Erawan Shrine on a free lowland cell a little away from the airport and the universities
     const shrine = f.key !== "th" ? null : f.cells.filter((c) => c.e <= 2 && Math.hypot(c.x - f.x, c.y - f.gy) > CR * 2.6 && !OS.some((o) => o.cell === c || Math.hypot(c.x - o.cell.x, c.y - o.cell.y) < CR * 1.8))
       .sort((a, b) => Math.hypot(a.x - f.x - 120, a.y - f.gy + 72) - Math.hypot(b.x - f.x - 120, b.y - f.gy + 72))[0];
+    // Thailand: the IEC 2026 conference hall (TCU International e-Learning Conference, Bangkok), on another free cell
+    const IEC_AT = [55, 12];
+    const iec = !shrine ? null : f.cells.filter((c) => c.e <= 2 && Math.hypot(c.x - f.x, c.y - f.gy) > CR * 2.6 && Math.hypot(c.x - shrine.x, c.y - shrine.y) > CR * 3.4 && !OS.some((o) => o.cell === c || Math.hypot(c.x - o.cell.x, c.y - o.cell.y) < CR * 1.8))
+      .sort((a, b) => Math.hypot(a.x - f.x - IEC_AT[0], a.y - f.gy - IEC_AT[1]) - Math.hypot(b.x - f.x - IEC_AT[0], b.y - f.gy - IEC_AT[1]))[0];
     for (const c of f.cells.slice().sort((a, b) => a.y - b.y || a.x - b.x)) {
       const t = hexV(c.x, c.ty), b = hexV(c.x, c.y + BASE), h = hash(f.key + c.q + "," + c.r);
       g += `<polygon class="sR" points="${pts([t[1], t[2], t[3], b[3], b[2], b[1]])}"/><polygon class="sL" points="${pts([t[3], t[4], t[5], b[5], b[4], b[3]])}"/><polygon class="top" points="${pts(t)}" fill="${TOPS[c.e]}"/>`;
-      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2 || OS.some((o) => o.cell === c) || (shrine && Math.hypot(c.x - shrine.x, c.y - shrine.y) < (c.y > shrine.y ? CR * 2.2 : CR * 1.2))) continue;
+      if (Math.hypot(c.x - f.x, c.y - f.gy) < CR * 2.2 || OS.some((o) => o.cell === c) || (shrine && Math.hypot(c.x - shrine.x, c.y - shrine.y) < (c.y > shrine.y ? CR * 2.2 : CR * 1.2)) || (iec && Math.hypot(c.x - iec.x, c.y - iec.y) < (c.y > iec.y ? CR * 2.2 : CR * 1.2))) continue;
       if (c.e <= 1 && h % 7 < 2) g += box(c.x, c.ty + 1, 5, 7 + h % 9);
       else if ((h >>> 4) % 3 < (c.e >= 2 ? 2 : 1)) { const v = (h >>> 9) % 7, cls = v === 0 ? "cn pk" : v < 4 ? "cn lt" : "cn"; g += `<line class="tk" x1="${c.x}" y1="${c.ty + 1}" x2="${c.x}" y2="${c.ty - 4}"/><circle class="${cls}" cx="${c.x}" cy="${c.ty - 8}" r="4.6"/><circle class="hl" cx="${c.x - 1.6}" cy="${c.ty - 9.8}" r="1.2"/>`; }
     }
     g += MARKS[f.mark](f.x - 16, f.y - 2);
     if (shrine) g += brahma(shrine.x, shrine.ty + 1);
+    if (iec) g += iecHall(iec.x, iec.ty + 1);
     f.svg = g; OS.forEach((o) => { if (o.c === f.key) o.svg = g; });
     foreignSvg += `<g class="foreign" data-fi="${f.i}">${g}${tower(f.x + 4, f.y)}</g>`;
     // flight arc Taoyuan -> this airport
@@ -1030,7 +1064,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
   bind();
   setVB(targetVB());
   startWalk();
-  startDayNight(); startSeasons(); initHelp(); initMobileMenu();
+  startDayNight(); startSeasons(); initHelp(); initMobileMenu(); initIEC();
   startPeople();
   new ResizeObserver(() => { if (!anim) setVB(targetVB()); }).observe(document.body);
 }).catch(() => {});
@@ -1179,7 +1213,7 @@ function bind() {
   labels.addEventListener("focusin", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
   labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
-  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } if (e.target.closest("[data-iec]")) { openIEC(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
   const regMenu = (open) => { const m = $("#regMenu"), b = $("#regBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); };
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".rgw")) regMenu(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#regMenu") && !$("#regMenu").hidden) { regMenu(false); $("#regBtn").focus(); } });
@@ -2191,6 +2225,41 @@ function startSeasons() {
   $("#seasonChip").onclick = () => { seaMode = (seaMode + 1) % SEA_PREV.length; seasonUpdate(); };
   seasonUpdate(); fetchWx(); setInterval(fetchWx, 30 * 60000);
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(seasonUpdate, 400); });
+}
+
+/* ---------------- IEC 2026 (TCU International e-Learning Conference) info window ---------------- */
+const IEC = {
+  zh: { t: "IEC 2026 國際數位學習研討會", sub: "泰國網路大學（TCU）主辦・曼谷", name: "第 17 屆 TCU 國際數位學習研討會", en: "The 17th TCU International e-Learning Conference 2026 (IEC2026)",
+    rows: [["日期", "2026 年 8 月 6–7 日"], ["地點", "泰國曼谷 Asia Hotel Bangkok（實體＋線上）"], ["大會主題", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["同場舉辦", "第 5 屆國際教育傳播與科技研討會（ICTAECT2026）"]],
+    org: "主辦與合作單位", orgs: ["泰國網路大學 TCU", "泰國高等教育科學研究創新部", "泰國教育傳播與科技學會 THAI AECT", "泰國人工智慧學會 AIAT"],
+    spk: "講者", note: "與本計畫的連結：中國醫藥大學已於 IEC 2026 發表計畫成果；本學期到訪海大的 TCU 主任與顧問群，也是本屆研討會的講者。", go: "前往研討會官網 ↗" },
+  en: { t: "IEC 2026 International e-Learning Conference", sub: "Hosted by Thailand Cyber University (TCU) · Bangkok", name: "The 17th TCU International e-Learning Conference 2026", en: "IEC2026",
+    rows: [["Dates", "6–7 August 2026"], ["Venue", "Asia Hotel Bangkok, Thailand (hybrid)"], ["Theme", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["Held with", "The 5th International Conference on Educational Communication and Technology (ICTAECT2026)"]],
+    org: "Organizers and partners", orgs: ["Thailand Cyber University (TCU)", "Ministry of Higher Education, Science, Research and Innovation", "THAI AECT", "Artificial Intelligence Association of Thailand (AIAT)"],
+    spk: "Speakers", note: "Link to our project: China Medical University presented its project results at IEC 2026, and the TCU director and advisers who visited NTOU this term are speakers at the conference.", go: "Visit the conference website ↗" },
+  th: { t: "IEC 2026 การประชุมวิชาการนานาชาติด้าน e-Learning", sub: "จัดโดยมหาวิทยาลัยไซเบอร์ไทย (TCU) · กรุงเทพฯ", name: "The 17th TCU International e-Learning Conference 2026", en: "IEC2026",
+    rows: [["วันที่", "6–7 สิงหาคม 2026"], ["สถานที่", "โรงแรมเอเชีย กรุงเทพฯ (ไฮบริด)"], ["หัวข้อหลัก", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["จัดร่วมกับ", "ICTAECT2026 ครั้งที่ 5"]],
+    org: "ผู้จัดและหน่วยงานร่วม", orgs: ["มหาวิทยาลัยไซเบอร์ไทย (TCU)", "กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม", "THAI AECT", "สมาคมปัญญาประดิษฐ์ประเทศไทย (AIAT)"],
+    spk: "วิทยากร", note: "ความเชื่อมโยงกับโครงการ: มหาวิทยาลัยจีนการแพทย์นำเสนอผลงานโครงการในงาน IEC 2026 และผู้อำนวยการและที่ปรึกษา TCU ที่มาเยือน NTOU ก็เป็นวิทยากรในงานนี้", go: "ไปที่เว็บไซต์งานประชุม ↗" },
+};
+const IEC_SPEAKERS = ["Prof. Dr. Jintavee Khlaisang", "Assoc. Prof. Dr. Thapanee Thammetar", "Assoc. Prof. Dr. Anuchai Theeraruangchaisri", "Dr. Vorasuang Duangchinda"];
+function renderIEC() {
+  const L = IEC[(window.I18N && I18N.lang) || "zh"] || IEC.zh;
+  $("#iecT").textContent = L.t; $("#iecSub").textContent = L.sub;
+  $("#iecPane").innerHTML = `<p class="iecT">${L.name}</p><p style="margin:0;color:var(--mute)">${L.en}</p>
+    <div class="iecg">${L.rows.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
+    <h3 style="margin:8px 0 4px;font-size:15px">${L.org}</h3><div class="iecS">${L.orgs.map((o) => `<span>${o}</span>`).join("")}</div>
+    <h3 style="margin:8px 0 4px;font-size:15px">${L.spk}</h3><div class="iecS">${IEC_SPEAKERS.map((o) => `<span>${o}</span>`).join("")}</div>
+    <p style="background:var(--soft);border-radius:16px;padding:12px 14px;line-height:1.6;margin:10px 0 16px">🤝 ${L.note}</p>
+    <a class="btn" href="https://iec.thaicyberu.go.th/" target="_blank" rel="noopener">${L.go}</a>`;
+}
+function openIEC() { renderIEC(); const d = $("#iecDlg"); if (!d.open) d.showModal(); }
+function initIEC() {
+  const d = $("#iecDlg");
+  $("#iecX").onclick = () => d.close();
+  d.addEventListener("click", (e) => { if (e.target === d) d.close(); });
+  addEventListener("nsb-lang", () => { if (d.open) renderIEC(); });
+  svg.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-iec]")) { e.preventDefault(); openIEC(); } });
 }
 
 /* ---------------- how-to guide (README popup) ---------------- */
