@@ -285,6 +285,16 @@ body.s-winter .cn{fill:#9fcbb5}body.s-winter .cn.lt{fill:#e4eef0}body.s-winter .
 #season .snow.fl>b{width:auto;height:auto;background:none;box-shadow:none;color:#fff;font-size:calc(var(--z) * 2.4);line-height:1;text-shadow:0 0 4px #cfe9ff}
 #season .rain{top:-20vh}
 #season .rain>b{width:1.6px;height:var(--z);border-radius:2px;background:linear-gradient(rgba(255,255,255,0),rgba(235,245,255,.85));transform:rotate(12deg);animation:none}
+body.xmas #seasonChip{border-color:#ff7a8a}
+#season .xl{position:absolute;width:9px;height:12px;margin-left:-4px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 3px var(--c);animation:xtw 1.6s ease-in-out var(--dl) infinite alternate}
+#season .xl::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;background:#3d4a3a;border-radius:1px}
+#season .xw{position:absolute;left:0;right:0;top:.4vh;height:2px;background:#3d4a3a;opacity:.55;border-radius:2px}
+#season .sleigh{position:absolute;left:-30vw;top:10vh;font-size:clamp(22px,3.4vw,40px);white-space:nowrap;animation:sleigh 34s linear 4s infinite}
+#season .sleigh>b{display:block;font-weight:400;animation:sbob 1.2s ease-in-out infinite alternate;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
+@keyframes xtw{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}
+@keyframes sleigh{0%{transform:translate(0,0)}100%{transform:translate(140vw,-6vh)}}
+@keyframes sbob{from{transform:translateY(-4px) rotate(-3deg)}to{transform:translateY(4px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){#season .sleigh{display:none}#season .xl{animation:none}}
 #season .ff{position:absolute;left:var(--x);top:var(--y);width:5px;height:5px;border-radius:50%;background:#efffa0;box-shadow:0 0 8px 3px rgba(214,255,110,.75),0 0 18px 6px rgba(214,255,110,.25);animation:ffMove var(--d) ease-in-out var(--dl) infinite alternate,ffBlink var(--b) ease-in-out var(--dl) infinite}
 @keyframes ffMove{0%{transform:translate(0,0)}33%{transform:translate(var(--a1),var(--b1))}66%{transform:translate(var(--a2),var(--b2))}100%{transform:translate(var(--a3),var(--b3))}}
 @keyframes ffBlink{0%,100%{opacity:.05}45%,55%{opacity:1}}
@@ -2183,8 +2193,10 @@ function startDayNight() {
 const SEASONS = { spring: ["🌸", "春天"], summer: ["🌿", "夏天"], autumn: ["🍁", "秋天"], winter: ["❄️", "冬天"] };
 const WX = { clear: ["☀️", "晴朗"], cloud: ["⛅", "多雲"], fog: ["🌫️", "有霧"], rain: ["🌧️", "下雨"], storm: ["⛈️", "雷雨"], snow: ["🌨️", "下雪"] };
 // preview cycle for the chip: auto, the four seasons, then weather
-const SEA_PREV = [null, ["spring", "clear"], ["summer", "clear"], ["autumn", "clear"], ["winter", "clear"], [null, "rain"], [null, "storm"]];
+const SEA_PREV = [null, ["spring", "clear"], ["summer", "clear"], ["autumn", "clear"], ["winter", "clear"], ["winter", "clear", 1], [null, "rain"], [null, "storm"]];
 let seaMode = 0, liveWx = null, seaSig = "";
+function twDay() { return new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDate(); }
+const isXmas = () => twMonth() === 12 && twDay() <= 26;
 function twMonth() { return new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getMonth() + 1; }
 const seasonOf = (m) => (m >= 3 && m <= 5 ? "spring" : m <= 8 && m >= 6 ? "summer" : m >= 9 && m <= 11 ? "autumn" : "winter");
 const wxOf = (c) => (c == null ? "clear" : c <= 1 ? "clear" : c <= 3 ? "cloud" : c <= 48 ? "fog" : c >= 95 ? "storm" : (c >= 71 && c <= 77) || c === 85 || c === 86 ? "snow" : "rain");
@@ -2197,12 +2209,13 @@ async function fetchWx() {
 function seasonUpdate() {
   const box = $("#season"); if (!box) return;
   const pv = SEA_PREV[seaMode], sea = (pv && pv[0]) || seasonOf(twMonth()), wx = pv ? pv[1] : wxOf(liveWx && liveWx.code);
-  const night = document.body.classList.contains("night"), dusk = document.body.classList.contains("dusk");
+  const xmas = pv ? !!pv[2] : (isXmas() && sea === "winter"), night = document.body.classList.contains("night"), dusk = document.body.classList.contains("dusk");
   for (const k in SEASONS) document.body.classList.toggle("s-" + k, k === sea);
-  $("#seaIc").textContent = wx === "clear" || wx === "cloud" ? SEASONS[sea][0] : WX[wx][0];
-  $("#seaTx").textContent = (pv && !pv[0] ? WX[wx][1] : SEASONS[sea][1]) + (seaMode ? "（預覽）" : "");
+  document.body.classList.toggle("xmas", xmas);
+  $("#seaIc").textContent = wx === "clear" || wx === "cloud" ? (xmas ? "🎄" : SEASONS[sea][0]) : WX[wx][0];
+  $("#seaTx").textContent = (pv && !pv[0] ? WX[wx][1] : xmas ? "聖誕節" : SEASONS[sea][1]) + (seaMode ? "（預覽）" : "");
   $("#seaTm").textContent = seaMode ? "點一下切換" : WX[wx][1] + (liveWx && liveWx.t != null ? ` ${Math.round(liveWx.t)}°C` : "");
-  const sig = [sea, wx, night || dusk, innerWidth < 700].join("|"); if (sig === seaSig) return; seaSig = sig;
+  const sig = [sea, wx, xmas, night || dusk, innerWidth < 700].join("|"); if (sig === seaSig) return; seaSig = sig;
   const few = innerWidth < 700 ? .55 : 1, R = (k, n) => (hash(sea + wx + k + ":" + n) % 1000) / 1000, html = [];
   const wet = wx === "rain" || wx === "storm";
   const drift = (kind, n, z0, z1, d0, d1, inner = "") => { for (let k = 0; k < Math.round(n * few); k++) html.push(`<i class="pt ${typeof kind === "function" ? kind(k) : kind}" style="--x:${(R(k, 1) * 104 - 2).toFixed(1)}vw;--z:${(z0 + R(k, 2) * (z1 - z0)).toFixed(1)}px;--d:${(d0 + R(k, 3) * (d1 - d0)).toFixed(1)}s;--dl:${(-R(k, 4) * d1).toFixed(1)}s;--dx:${((R(k, 5) - .35) * 30).toFixed(1)}vw;--sw:${(1.6 + R(k, 6) * 2).toFixed(1)}s"><b>${typeof inner === "function" ? inner(k) : inner}</b></i>`); };
@@ -2216,6 +2229,14 @@ function seasonUpdate() {
   if (sea === "spring") drift("petal", 26 * lite, 8, 13, 9, 16);
   if (sea === "autumn") drift("leaf", 16 * lite, 14, 22, 10, 17, (k) => (k % 3 ? "🍁" : "🍂"));
   if (sea === "winter" && wx !== "snow") drift((k) => (k % 7 === 0 ? "snow fl" : "snow"), 38 * lite, 3, 6, 10, 18, (k) => (k % 7 === 0 ? "❄" : ""));
+  if (xmas) {
+    // string lights along the top edge, a few falling gifts and stars, and Santa's sleigh passing by
+    const nb = Math.round(26 * (innerWidth < 700 ? .6 : 1)), cols = ["#ff5d73", "#ffd54a", "#5fd38d", "#6ec6ff", "#ff9bd0"];
+    for (let k = 0; k < nb; k++) html.push(`<i class="xl" style="left:${((k + .5) / nb * 100).toFixed(2)}%;top:${(Math.sin(k / nb * Math.PI * 6) * 0.9 + 1.1).toFixed(2)}vh;--c:${cols[k % 5]};--dl:${(-(k % 5) * .35).toFixed(2)}s"></i>`);
+    html.push(`<i class="xw"></i>`);
+    drift("leaf", 7 * lite, 14, 20, 12, 19, (k) => ["🎁", "⭐", "🔔", "🎀"][k % 4]);
+    html.push(`<i class="sleigh"><b>🦌🦌🛷🎅</b></i>`);
+  }
   if (sea === "summer" && !wet) {
     if (night || dusk) for (let k = 0; k < Math.round(30 * few); k++) { const v = (n) => ((R(k, n) - .5) * 16).toFixed(1) + "vw"; html.push(`<i class="ff" style="--x:${(R(k, 1) * 96 + 2).toFixed(1)}vw;--y:${(30 + R(k, 2) * 64).toFixed(1)}vh;--d:${(6 + R(k, 3) * 8).toFixed(1)}s;--b:${(1.4 + R(k, 4) * 2.4).toFixed(1)}s;--dl:${(-R(k, 5) * 8).toFixed(1)}s;--a1:${v(6)};--b1:${v(7)};--a2:${v(8)};--b2:${v(9)};--a3:${v(10)};--b3:${v(11)}"></i>`); }
     else for (let k = 0; k < 4; k++) html.push(`<i class="bf" style="--y:${(25 + R(k, 1) * 55).toFixed(1)}vh;--z:${(16 + R(k, 2) * 8).toFixed(0)}px;--d:${(22 + R(k, 3) * 16).toFixed(1)}s;--dl:${(-R(k, 4) * 38).toFixed(1)}s"><b>🦋</b></i>`);
