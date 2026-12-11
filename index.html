@@ -2233,15 +2233,15 @@ const IEC = {
   zh: { t: "IEC 2026 國際數位學習研討會", sub: "泰國網路大學（TCU）主辦・曼谷", name: "第 17 屆 TCU 國際數位學習研討會", en: "The 17th TCU International e-Learning Conference 2026 (IEC2026)",
     rows: [["日期", "2026 年 8 月 6–7 日"], ["地點", "泰國曼谷 Asia Hotel Bangkok（實體＋線上）"], ["大會主題", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["同場舉辦", "第 5 屆國際教育傳播與科技研討會（ICTAECT2026）"]],
     org: "主辦與合作單位", orgs: ["泰國網路大學 TCU", "泰國高等教育科學研究創新部", "泰國教育傳播與科技學會 THAI AECT", "泰國人工智慧學會 AIAT"],
-    spk: "講者", ph: "活動照片", phc: ["IEC2026 × ICTAECT2026 × AIAT 會場合影（2026 年 8 月 7 日，曼谷）"], note: "與本計畫的連結：中國醫藥大學已於 IEC 2026 發表計畫成果；本學期到訪海大的 TCU 主任與顧問群，也是本屆研討會的講者。", go: "前往研討會官網 ↗" },
+    spk: "講者", ph: "活動照片", phc: ["IEC2026 × ICTAECT2026 × AIAT 會場合影（2026 年 8 月 7 日，曼谷）"], go: "前往研討會官網 ↗" },
   en: { t: "IEC 2026 International e-Learning Conference", sub: "Hosted by Thailand Cyber University (TCU) · Bangkok", name: "The 17th TCU International e-Learning Conference 2026", en: "IEC2026",
     rows: [["Dates", "6–7 August 2026"], ["Venue", "Asia Hotel Bangkok, Thailand (hybrid)"], ["Theme", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["Held with", "The 5th International Conference on Educational Communication and Technology (ICTAECT2026)"]],
     org: "Organizers and partners", orgs: ["Thailand Cyber University (TCU)", "Ministry of Higher Education, Science, Research and Innovation", "THAI AECT", "Artificial Intelligence Association of Thailand (AIAT)"],
-    spk: "Speakers", ph: "Event photos", phc: ["Group photo at IEC2026 × ICTAECT2026 × AIAT (7 August 2026, Bangkok)"], note: "Link to our project: China Medical University presented its project results at IEC 2026, and the TCU director and advisers who visited NTOU this term are speakers at the conference.", go: "Visit the conference website ↗" },
+    spk: "Speakers", ph: "Event photos", phc: ["Group photo at IEC2026 × ICTAECT2026 × AIAT (7 August 2026, Bangkok)"], go: "Visit the conference website ↗" },
   th: { t: "IEC 2026 การประชุมวิชาการนานาชาติด้าน e-Learning", sub: "จัดโดยมหาวิทยาลัยไซเบอร์ไทย (TCU) · กรุงเทพฯ", name: "The 17th TCU International e-Learning Conference 2026", en: "IEC2026",
     rows: [["วันที่", "6–7 สิงหาคม 2026"], ["สถานที่", "โรงแรมเอเชีย กรุงเทพฯ (ไฮบริด)"], ["หัวข้อหลัก", "Resilient Minds: AI and Online Learning for Uncertain Times"], ["จัดร่วมกับ", "ICTAECT2026 ครั้งที่ 5"]],
     org: "ผู้จัดและหน่วยงานร่วม", orgs: ["มหาวิทยาลัยไซเบอร์ไทย (TCU)", "กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม", "THAI AECT", "สมาคมปัญญาประดิษฐ์ประเทศไทย (AIAT)"],
-    spk: "วิทยากร", ph: "ภาพกิจกรรม", phc: ["ภาพหมู่ในงาน IEC2026 × ICTAECT2026 × AIAT (7 สิงหาคม 2026 กรุงเทพฯ)"], note: "ความเชื่อมโยงกับโครงการ: มหาวิทยาลัยจีนการแพทย์นำเสนอผลงานโครงการในงาน IEC 2026 และผู้อำนวยการและที่ปรึกษา TCU ที่มาเยือน NTOU ก็เป็นวิทยากรในงานนี้", go: "ไปที่เว็บไซต์งานประชุม ↗" },
+    spk: "วิทยากร", ph: "ภาพกิจกรรม", phc: ["ภาพหมู่ในงาน IEC2026 × ICTAECT2026 × AIAT (7 สิงหาคม 2026 กรุงเทพฯ)"], go: "ไปที่เว็บไซต์งานประชุม ↗" },
 };
 const IEC_PHOTOS = ["images/iec-photo-1.jpg"];
 const IEC_SPEAKERS = ["Prof. Dr. Jintavee Khlaisang", "Assoc. Prof. Dr. Thapanee Thammetar", "Assoc. Prof. Dr. Anuchai Theeraruangchaisri", "Dr. Vorasuang Duangchinda"];
@@ -2253,7 +2253,7 @@ function renderIEC() {
     <h3 style="margin:8px 0 4px;font-size:15px">${L.org}</h3><div class="iecS">${L.orgs.map((o) => `<span>${o}</span>`).join("")}</div>
     <h3 style="margin:8px 0 4px;font-size:15px">${L.spk}</h3><div class="iecS">${IEC_SPEAKERS.map((o) => `<span>${o}</span>`).join("")}</div>
     <h3 style="margin:12px 0 6px;font-size:15px">📷 ${L.ph}</h3>${IEC_PHOTOS.map((src, i) => `<figure class="iecP"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(L.phc[i] || L.ph)}" loading="lazy"></a><figcaption>${esc(L.phc[i] || "")}</figcaption></figure>`).join("")}
-    <p style="background:var(--soft);border-radius:16px;padding:12px 14px;line-height:1.6;margin:10px 0 16px">🤝 ${L.note}</p>
+    <div style="height:14px"></div>
     <a class="btn" href="https://iec.thaicyberu.go.th/" target="_blank" rel="noopener">${L.go}</a>`;
 }
 function openIEC() { renderIEC(); const d = $("#iecDlg"); if (!d.open) d.showModal(); }
