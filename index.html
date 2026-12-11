@@ -532,6 +532,9 @@ textarea{min-height:200px;resize:vertical}
 @keyframes fadeHold{0%,60%{opacity:1}100%{opacity:0}}
 @keyframes flipShade{0%,100%{opacity:0}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pstage img{animation:none!important;transform:none!important}.pstage .pold{display:none}.fx-flip::after{display:none}}
+.appr{background:#fff6fa;border:2px solid #ffd3e2;border-radius:16px;padding:12px 16px;margin:0 0 16px}
+.appr h3{margin:0 0 6px;font-size:16px;color:var(--accent)}.appr h4{margin:10px 0 4px;font-size:14px;color:var(--ink)}
+.appr ul{margin:0;padding-left:20px}.appr li{margin:2px 0;font-size:15px;line-height:1.5}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
@@ -2391,6 +2394,24 @@ function gate() {
 /* ---------------- showcase window ---------------- */
 const row = () => rows[place(state.school).key] || {};
 const regName = (p) => (p.foreign ? p.short : p.country ? p.country.short : REG[p.reg][0]);
+const APPROVED = {
+  nycu: [["Devices to Memory: CMOS Logic and Memory Technology Basics", "Introduction to Quantum Mechanics and Carrier Physics in Semiconductors", "Semiconductor Physics and Device Fundamentals"], ["半導體元件物理", "半導體光感測器", "半導體潔淨技術", "陪伴寶貝健康長大：淺談小兒常見疾病"]],
+  tku: [["從運氣到機率到AI 超能力", "AI x 永續競爭力", "效率與人性之間：AI 倫理思辨"], ["生成式AI：打造智慧引擎", "AI 元宇宙角色生成程", "生成式AI：顛覆未來", "探索.海洋.永續"]],
+  nthu: [["Leading and Managing Work in the Age of AI: People, Pressure, and Performance", "Making Sense of AI in Healthcare: Data, Limits, and Responsibility", "Economic Thinking for Sustainable Decision-Making", "Data Science for Business Analytics"], []],
+  tmu: [["轉譯醫學專論", "人類發展學-新生兒至青春期", "中草藥臨床藥物研發"], ["臨床藥學系列-藥物動力學理論到臨床運用", "臨床藥學系列-腎臟衰竭之藥物治療學", "臨床藥學系列-生物製劑新藥與實例", "人工智慧生物資訊分析方法"]],
+  ntou: [["Modern Technologies in Gene Expression and Genome Editing", "Applied Biotechnology in Fisheries", "海洋未來式：海洋素養與藍色公民行動"], ["分子生物學應用於水產養殖", "從臺灣到國際的海洋永續行動"]],
+  niu: [["生成式 AI與雲端應用概論", "運動生理監測實務與應用"], ["物理輕鬆學-靜電與電路", "運動營養學", "保健食品面面觀"]],
+  kmu: [["空氣污染與呼吸健康照護", "呼吸治療與語言治療之專業核心", "呼吸照護患者之溝通與吞嚥安全：跨專業照護模組"], ["幸福入門—正向心理學3.0精進版", "活出健康第二人生(精進版)"]],
+  tcu: [["氣候變遷下防救災的行動力", "身體密碼 I-神經系統"], ["發現中醫藥膳學"]],
+  cycu: [["波濤洶湧的量子革命（上）", "波濤洶湧的量子革命（下）"], ["超級英雄的物理學：從動漫畫學物理", "現代公民的量子素養"]],
+  cmu: [["從藥櫃到餐桌：辛香料的文化與應用"], ["中醫學概論", "中醫針灸學", "透過泰國草藥了解中草藥"]],
+  chihlee: [["行銷管理原來如此（上）", "行銷管理原來如此（下）"], []],
+};
+function approvedHtml(key) {
+  const a = APPROVED[key]; if (!a) return "";
+  const grp = (t, l) => l.length ? `<h4>${t}（${l.length}）</h4><ul>${l.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : "";
+  return `<div class="appr"><h3>✅ 新南向數位共學跨境合作計畫・核定課程</h3>${grp("核定補助新製課程", a[0])}${grp("核定補助精進課程", a[1])}</div>`;
+}
 function renderDlg() {
   if (state.school == null) return;
   setTimeout(armPosters);
@@ -2421,7 +2442,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
-      <div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      ${approvedHtml(p.key)}<div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
