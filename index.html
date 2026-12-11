@@ -522,6 +522,17 @@ textarea{min-height:200px;resize:vertical}
 @keyframes fadeHold{0%,60%{opacity:1}100%{opacity:0}}
 @keyframes flipShade{0%,100%{opacity:0}40%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.pstage img{animation:none!important;transform:none!important}.pstage .pold{display:none}.fx-flip::after{display:none}}
+
+.tun{margin:0 0 16px;border-radius:18px;overflow:hidden;background:linear-gradient(#cfeefb,#fff3f8);border:2px solid #fff;box-shadow:0 4px 12px rgba(150,100,170,.18)}
+.tun svg{display:block;width:100%;height:auto}
+.tun .cap{padding:8px 14px 12px;font-size:14px;color:var(--mute);line-height:1.5}.tun .cap b{color:var(--accent);font-size:16px;font-weight:700}
+.tun .car{animation:tunCar 9s linear infinite}
+.tun .lamps{animation:tunLamp .6s linear infinite}
+.tun .cl{animation:tunCloud 24s linear infinite}
+@keyframes tunCar{0%{transform:translateX(-90px)}100%{transform:translateX(700px)}}
+@keyframes tunLamp{to{stroke-dashoffset:-24}}
+@keyframes tunCloud{0%{transform:translateX(-80px)}100%{transform:translateX(680px)}}
+@media (prefers-reduced-motion:reduce){.tun .car,.tun .lamps,.tun .cl{animation:none}.tun .car{transform:translateX(300px)}}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
@@ -2366,6 +2377,22 @@ function gate() {
 /* ---------------- showcase window ---------------- */
 const row = () => rows[place(state.school).key] || {};
 const regName = (p) => (p.foreign ? p.short : p.country ? p.country.short : REG[p.reg][0]);
+function tunnelHtml() {
+  return `<div class="tun" aria-label="國道5號雪山隧道動畫"><svg viewBox="0 0 600 200" role="img" aria-label="國道5號雪山隧道：車輛由坪林端駛入，穿越雪山山脈，從頭城端出洞進入宜蘭">
+    <g class="cl" fill="#fff" opacity=".9"><ellipse cx="60" cy="30" rx="30" ry="10"/><ellipse cx="82" cy="24" rx="20" ry="9"/></g>
+    <g class="cl" fill="#fff" opacity=".8" style="animation-delay:-12s"><ellipse cx="300" cy="46" rx="26" ry="8"/><ellipse cx="320" cy="41" rx="16" ry="7"/></g>
+    <path d="M0 152 L0 125 Q60 100 120 120 L200 80 Q250 60 300 28 Q350 60 400 44 Q470 75 510 108 Q560 100 600 120 L600 152Z" fill="#b9dcb0"/>
+    <path d="M70 152 L150 92 L205 40 L255 62 L300 28 L345 58 L400 44 L455 92 L530 152Z" fill="#9fc99a"/>
+    <path d="M195 50 L205 40 L216 47 L205 52Z M290 38 L300 28 L311 36 L300 42Z M390 52 L400 44 L410 51 L400 57Z" fill="#fff"/>
+    <rect x="0" y="152" width="600" height="8" fill="#ffd9e6"/>
+    <rect x="0" y="160" width="600" height="40" fill="#d9f0c8"/>
+    <line x1="0" y1="147" x2="600" y2="147" stroke="#fff" stroke-width="2" stroke-dasharray="14 12" opacity=".8"/>
+    <rect x="132" y="116" width="336" height="38" rx="19" fill="#5b4b6e"/>
+    <line class="lamps" x1="140" y1="122" x2="460" y2="122" stroke="#ffe27a" stroke-width="3" stroke-dasharray="6 18" stroke-linecap="round"/>
+    <g font-size="13" font-weight="700" fill="#4a3b5c" text-anchor="middle"><text x="62" y="180">坪林・台北方向</text><text x="540" y="180">頭城・宜蘭方向</text><text x="300" y="104" fill="#fff" stroke="#4a3b5c" stroke-width="3" paint-order="stroke">雪山隧道 12.9 公里</text></g>
+    <g class="car"><g transform="translate(0,128)"><rect x="0" y="6" width="44" height="15" rx="6" fill="#ff7aa2"/><path d="M9 6 L15 -3 L31 -3 L38 6Z" fill="#ff9dbb"/><rect x="16" y="-1" width="6" height="6" rx="1" fill="#e6f7ff"/><rect x="25" y="-1" width="6" height="6" rx="1" fill="#e6f7ff"/><circle cx="11" cy="22" r="5" fill="#4a3b5c"/><circle cx="34" cy="22" r="5" fill="#4a3b5c"/><path d="M44 12 L62 6 L62 20Z" fill="#fff6b0" opacity=".7"/></g></g>
+  </svg><div class="cap"><b>國道5號・雪山隧道</b>　連接台北與宜蘭，全長約 12.9 公里，2006 年通車，讓台北到宜蘭縮短為約 40 分鐘車程。</div></div>`;
+}
 function renderDlg() {
   if (state.school == null) return;
   setTimeout(armPosters);
@@ -2396,7 +2423,7 @@ function renderDlg() {
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
-      <div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
+      ${p.key === "niu" ? tunnelHtml() : ""}<div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
