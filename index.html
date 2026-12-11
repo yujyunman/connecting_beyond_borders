@@ -1930,6 +1930,9 @@ function openStats() { renderStats(); const d = $("#statsDlg"); if (!d.open) d.s
 /* ---------------- best-curation vote: 11 Taiwan partner schools, one vote per visitor ---------------- */
 // Votes only count for the current round. Raise VOTE_ROUND to clear every earlier vote.
 const VOTE_ROUND = 2;
+// Voting closes at the end of 10 Jan 2027 (Taiwan time, UTC+8).
+const VOTE_END = Date.parse("2027-01-10T23:59:59+08:00");
+const voteClosed = () => Date.now() > VOTE_END;
 const VOTE_KEYS = () => pins.map((p) => p.key);
 let votePick = "", voteBusy = false;
 function voteTally() {
@@ -1939,10 +1942,11 @@ function voteTally() {
   return { n, total };
 }
 function renderVote() {
-  const { n, total } = voteTally(), mine = ST.mine && ST.mine.vote, can = !!(db && ST.uid && ST.mine && !ST.err);
+  const { n, total } = voteTally(), mine = ST.mine && ST.mine.vote, closed = voteClosed(), can = !!(db && ST.uid && ST.mine && !ST.err) && !closed;
   const max = Math.max(1, ...Object.values(n)), byKey = (k) => pins.find((p) => p.key === k);
   const head = mine ? `<div class="vmine">🏆 你已投票給 <b>${esc(byKey(mine).name)}</b>，謝謝你的參與！</div>`
-    : can ? `<div class="vmine">看完各校的策展海報與影片後，選出你心中最佳策展內容的學校。<b>每人限投一票，投出後無法更改。</b></div>`
+    : closed ? `<div class="vmine">⏰ 票選已於 2027/1/10 截止，感謝大家的參與！</div>`
+    : can ? `<div class="vmine">看完各校的策展海報與影片後，選出你心中最佳策展內容的學校。<b>每人限投一票，投出後無法更改。</b>票選至 2027/1/10 截止。</div>`
     : `<div class="vmine">${HOSTED || MODE === "firebase" ? "正在連線票選資料，請稍候再試。" : "這個版本無法投票。"}</div>`;
   $("#vtPane").innerHTML = head + `<p class="note" style="margin:0 0 10px">目前共 ${total.toLocaleString("zh-TW")} 票・即時更新</p><ul class="vlist">${pins.map((p) => {
     const c = n[p.key] || 0, pct = total ? Math.round(c / total * 100) : 0, emb = EMBLEMS[p.key];
@@ -1956,9 +1960,9 @@ function renderVote() {
 async function voteClick(e) {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.vsee) { $("#voteDlg").close(); openSchool(+b.dataset.vsee); return; }
-  if (b.dataset.vpick) { votePick = b.dataset.vpick; renderVote(); $(`[data-vok="${votePick}"]`)?.focus(); return; }
+  if (b.dataset.vpick) { if (voteClosed()) { renderVote(); return; } votePick = b.dataset.vpick; renderVote(); $(`[data-vok="${votePick}"]`)?.focus(); return; }
   if (b.dataset.vno) { votePick = ""; renderVote(); return; }
-  if (b.dataset.vok && !voteBusy && ST.mine && !ST.mine.vote) {
+  if (b.dataset.vok && !voteBusy && !voteClosed() && ST.mine && !ST.mine.vote) {
     const k = b.dataset.vok; if (!VOTE_KEYS().includes(k)) return;
     voteBusy = true; renderVote();
     ST.mine.vote = k; ST.mine.voteAt = Date.now(); ST.mine.voteRound = VOTE_ROUND;
