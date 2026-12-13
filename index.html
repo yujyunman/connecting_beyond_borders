@@ -285,6 +285,7 @@ body.s-winter .cn{fill:#9fcbb5}body.s-winter .cn.lt{fill:#e4eef0}body.s-winter .
 #season .snow.fl>b{width:auto;height:auto;background:none;box-shadow:none;color:#fff;font-size:calc(var(--z) * 2.4);line-height:1;text-shadow:0 0 4px #cfe9ff}
 #season .rain{top:-20vh}
 #season .rain>b{width:1.6px;height:var(--z);border-radius:2px;background:linear-gradient(rgba(255,255,255,0),rgba(235,245,255,.85));transform:rotate(12deg);animation:none}
+#musicChip{cursor:pointer}body:not(.xmas) #musicChip{display:none}#musicChip[aria-pressed=true] .ic{animation:muBob .8s ease-in-out infinite alternate}@keyframes muBob{to{transform:translateY(-3px) rotate(12deg)}}
 body.xmas #seasonChip{border-color:#ff7a8a}
 #season .xl{position:absolute;width:9px;height:12px;margin-left:-4px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 3px var(--c);animation:xtw 1.6s ease-in-out var(--dl) infinite alternate}
 #season .xl::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;background:#3d4a3a;border-radius:1px}
@@ -312,8 +313,8 @@ body.night #season .cl{filter:blur(3px) brightness(.5)}body.dusk #season .cl{fil
 #season .flash{position:absolute;inset:0;background:#fff;opacity:0;animation:flash 9s linear infinite}
 @keyframes flash{0%,90%{opacity:0}91%{opacity:.6}92%{opacity:.05}94%{opacity:.45}97%,100%{opacity:0}}
 #season.wet::before{content:"";position:absolute;inset:0;background:rgba(70,90,120,.16)}
-#seasonChip{border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer}
-#seasonChip .ic{font-size:18px;line-height:1}#seasonChip small{color:var(--mute)}
+#musicChip,#seasonChip{border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:flex;align-items:center;gap:6px;cursor:pointer}
+#musicChip .ic,#seasonChip .ic{font-size:18px;line-height:1}#musicChip small,#seasonChip small{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){#season .pt,#season .ff,#season .bf,#season .cl,#season .flash{display:none}}
 #clockChip .ic{font-size:18px;line-height:1}
 #clockChip small{color:var(--mute)}
@@ -564,6 +565,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <div id="sky" aria-hidden="true"><span class="moon"></span></div>
 <div id="season" aria-hidden="true"></div>
 <div id="envChips"><button id="seasonChip" title="依台灣日期與台北即時天氣變化，點一下可預覽"><span class="ic" id="seaIc">🌸</span><span id="seaTx">春天</span><small id="seaTm"></small></button>
+<button id="musicChip" aria-pressed="false" title="播放或關閉聖誕背景音樂"><span class="ic">🎵</span><span id="muTx">聖誕音樂</span><small id="muSt">關</small></button>
 <button id="clockChip" title="點一下可預覽不同時段"><span class="ic" id="clockIc">☀️</span><span id="clockTx">白天</span><small id="clockTm"></small></button></div>
 <svg id="map" role="img" aria-label="新南向數位共學跨境合作計畫：11 所夥伴學校在台灣的位置" preserveAspectRatio="xMidYMid meet"></svg>
 <svg id="lines" aria-hidden="true"></svg>
@@ -1976,6 +1978,65 @@ async function voteClick(e) {
 }
 function openVote() { votePick = ""; renderVote(); const d = $("#voteDlg"); if (!d.open) d.showModal(); }
 
+
+
+/* ---------------- Christmas background music (synthesised music box, public-domain tunes) ---------------- */
+const XM = (() => {
+  const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, "F#4": 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25 };
+  const parse = (str) => str.trim().split(/\s+/).map((t) => { const [n, d] = t.split(":"); return [N[n] || 0, +d]; });
+  const TUNES = [
+    parse("E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1 F4:1 F4:1 E4:1 E4:1 E4:1 E4:1 G4:1 G4:1 F4:1 D4:1 C4:4"),
+    parse("D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3"),
+  ];
+  let ctx = null, master = null, timer = 0, playing = false, ti = 0, ni = 0, t0 = 0, want = false;
+  try { want = localStorage.getItem("nsb-xm") !== "off"; } catch {}
+  const BEAT = 0.46;
+  function note(f, t, d) {
+    if (!f) return;
+    for (const [m, g, dc] of [[1, 0.5, 1.4], [2, 0.16, 0.8], [3.01, 0.06, 0.4]]) {
+      const o = ctx.createOscillator(), e = ctx.createGain();
+      o.type = "sine"; o.frequency.value = f * m;
+      e.gain.setValueAtTime(0.0001, t); e.gain.exponentialRampToValueAtTime(g, t + 0.01);
+      e.gain.exponentialRampToValueAtTime(0.0001, t + Math.min(dc + d * BEAT, 2.2));
+      o.connect(e); e.connect(master); o.start(t); o.stop(t + Math.min(dc + d * BEAT, 2.2) + 0.05);
+    }
+  }
+  function pump() {
+    if (!playing) return;
+    while (t0 < ctx.currentTime + 0.6) {
+      const tune = TUNES[ti], [f, d] = tune[ni];
+      note(f, t0, d); t0 += d * BEAT;
+      if (++ni >= tune.length) { ni = 0; ti = (ti + 1) % TUNES.length; t0 += BEAT * 3; }
+    }
+    timer = setTimeout(pump, 150);
+  }
+  function start() {
+    if (playing) return;
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.16; master.connect(ctx.destination); }
+      ctx.resume(); playing = true; t0 = ctx.currentTime + 0.1; ni = 0; pump();
+    } catch { playing = false; }
+    ui();
+  }
+  function stop() { playing = false; clearTimeout(timer); if (ctx) ctx.suspend().catch(() => {}); ui(); }
+  function ui() {
+    const b = $("#musicChip"); if (!b) return;
+    b.setAttribute("aria-pressed", playing ? "true" : "false");
+    $("#muSt").textContent = playing ? "開" : "關";
+  }
+  const isX = () => document.body.classList.contains("xmas");
+  function toggle() { want = !want; try { localStorage.setItem("nsb-xm", want ? "on" : "off"); } catch {} want ? start() : stop(); }
+  function init() {
+    $("#musicChip").addEventListener("click", toggle);
+    const first = (e) => { if (e.target.closest && e.target.closest("#musicChip")) return; if (want && isX() && !playing) start(); };
+    addEventListener("pointerdown", first, { capture: true }); addEventListener("keydown", first, { capture: true });
+    new MutationObserver(() => { if (!isX() && playing) stop(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (playing) ctx.resume(); });
+    ui();
+  }
+  return { init };
+})();
+XM.init();
 
 /* ---------------- project office airship ---------------- */
 function shipSvg() {
