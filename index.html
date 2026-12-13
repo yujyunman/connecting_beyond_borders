@@ -2010,15 +2010,32 @@ const XM = (() => {
     }
     timer = setTimeout(pump, 150);
   }
+  // iPhones mute Web Audio when the ring/silent switch is on unless a media element is playing, so loop a silent clip too.
+  let keep = null;
+  function keepAlive(on) {
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback";
+      if (!keep) {
+        const n = 800, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, k) => v.setUint8(o + k, c.charCodeAt(0)));
+        w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+        keep = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); keep.loop = true; keep.setAttribute("playsinline", "");
+      }
+      if (on) keep.play().catch(() => {}); else keep.pause();
+    } catch {}
+  }
   function start() {
     if (playing) return;
     try {
-      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.16; master.connect(ctx.destination); }
-      ctx.resume(); playing = true; t0 = ctx.currentTime + 0.1; ni = 0; pump();
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.22; master.connect(ctx.destination); }
+      keepAlive(true);
+      const s0 = ctx.createBufferSource(); s0.buffer = ctx.createBuffer(1, 1, 22050); s0.connect(ctx.destination); s0.start(0); // unlock inside the tap
+      playing = true; t0 = ctx.currentTime + 0.1; ni = 0; pump();
+      const r = ctx.resume(); if (r && r.then) r.then(() => { if (ctx.state !== "running" && playing) { playing = false; clearTimeout(timer); ui(); } }).catch(() => {});
     } catch { playing = false; }
     ui();
   }
-  function stop() { playing = false; clearTimeout(timer); if (ctx) ctx.suspend().catch(() => {}); ui(); }
+  function stop() { playing = false; clearTimeout(timer); keepAlive(false); if (ctx) ctx.suspend().catch(() => {}); ui(); }
   function ui() {
     const b = $("#musicChip"); if (!b) return;
     b.setAttribute("aria-pressed", playing ? "true" : "false");
@@ -2029,9 +2046,9 @@ const XM = (() => {
   function init() {
     $("#musicChip").addEventListener("click", toggle);
     const first = (e) => { if (e.target.closest && e.target.closest("#musicChip")) return; if (want && isX() && !playing) start(); };
-    addEventListener("pointerdown", first, { capture: true }); addEventListener("keydown", first, { capture: true });
+    for (const ev of ["click", "touchend", "keydown"]) addEventListener(ev, first, { capture: true }); // iOS only unlocks audio on click/touchend
     new MutationObserver(() => { if (!isX() && playing) stop(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
-    document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) ctx.suspend().catch(() => {}); else if (playing) ctx.resume(); });
+    document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) { ctx.suspend().catch(() => {}); if (keep) keep.pause(); } else if (playing) { keepAlive(true); ctx.resume(); } });
     ui();
   }
   return { init };
