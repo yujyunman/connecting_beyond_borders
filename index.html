@@ -716,6 +716,8 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
     });
     const db = { doc: docRef, collection: colRef };
     // ---- room: live presence under /presence/<session> ----
+    // Sessions that started before this moment are treated as offline (bump it to log everyone out of the "online" list).
+    const PRES_EPOCH = Date.parse("2026-12-14T19:55:00+08:00");
     const sid = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
     const pref = D.ref(rdb, "presence/" + sid);
     let mine = null;
@@ -728,7 +730,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
       },
       onPeers: (fn) => D.onValue(D.ref(rdb, "presence"), (sn) => {
         const peers = [], now = Date.now();
-        sn.forEach((c) => { const v = c.val() || {}; if (typeof v.uid !== "string") return; peers.push({ peer: c.key, by: v.uid, isMe: v.uid === user.uid, sameTab: c.key === sid, kind: "viewer", guest: false, presence: v.p || {}, updatedAt: now }); });
+        sn.forEach((c) => { const v = c.val() || {}; if (typeof v.uid !== "string") return; if (parseInt(String(c.key).slice(1, 9), 36) < PRES_EPOCH) return; peers.push({ peer: c.key, by: v.uid, isMe: v.uid === user.uid, sameTab: c.key === sid, kind: "viewer", guest: false, presence: v.p || {}, updatedAt: now }); });
         fn({ peers, joined: peers, left: [], updated: [] });
       }),
       onConnection: (fn) => { let was = null; return D.onValue(D.ref(rdb, ".info/connected"), (sn) => { const ok = !!sn.val(); if (ok === was) return; const back = ok && was === false; was = ok; if (back && mine) { D.onDisconnect(pref).remove(); push(); } fn(ok); }); },
