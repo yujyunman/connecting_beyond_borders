@@ -2484,7 +2484,7 @@ const IEC = {
     org: "ผู้จัดและหน่วยงานร่วม", orgs: ["มหาวิทยาลัยไซเบอร์ไทย (TCU)", "กระทรวงการอุดมศึกษา วิทยาศาสตร์ วิจัยและนวัตกรรม", "THAI AECT", "สมาคมปัญญาประดิษฐ์ประเทศไทย (AIAT)"],
     spk: "วิทยากร", ph: "ภาพกิจกรรม", phc: ["ภาพหมู่ในงาน IEC2026 × ICTAECT2026 × AIAT (6 สิงหาคม 2026 กรุงเทพฯ)", "ภาพหมู่ในงาน IEC2026 × ICTAECT2026 × AIAT (7 สิงหาคม 2026 กรุงเทพฯ)"], go: "ไปที่เว็บไซต์งานประชุม ↗" },
 };
-const IEC_VIDEO = "XSaUXhSuuBY";
+const IEC_VIDEOS = ["XSaUXhSuuBY", "KHNZs4QQ0Ds"];
 const IEC_PHOTOS = ["images/iec-photo-2.jpg", "images/iec-photo-1.jpg"];
 const IEC_SPEAKERS = ["Prof. Dr. Jintavee Khlaisang", "Assoc. Prof. Dr. Thapanee Thammetar", "Assoc. Prof. Dr. Anuchai Theeraruangchaisri", "Dr. Vorasuang Duangchinda"];
 function renderIEC() {
@@ -2494,7 +2494,7 @@ function renderIEC() {
     <div class="iecg">${L.rows.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join("")}</div>
     <h3 style="margin:8px 0 4px;font-size:15px">${L.org}</h3><div class="iecS">${L.orgs.map((o) => `<span>${o}</span>`).join("")}</div>
     <h3 style="margin:8px 0 4px;font-size:15px">${L.spk}</h3><div class="iecS">${IEC_SPEAKERS.map((o) => `<span>${o}</span>`).join("")}</div>
-    <h3 style="margin:12px 0 6px;font-size:15px">🎬 ${({ zh: "活動影片", en: "Event video", th: "วิดีโอกิจกรรม" })[(window.I18N && I18N.lang) || "zh"]}</h3>${MODE !== "claude" ? `<div style="position:relative;aspect-ratio:16/9"><iframe src="https://www.youtube-nocookie.com/embed/${IEC_VIDEO}" title="IEC 2026" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : ""}<div class="tools" style="margin-top:8px"><a class="btn ghost" href="https://www.youtube.com/watch?v=${IEC_VIDEO}" target="_blank" rel="noopener">▶ YouTube ↗</a></div>
+    <h3 style="margin:12px 0 6px;font-size:15px">🎬 ${({ zh: "活動影片", en: "Event video", th: "วิดีโอกิจกรรม" })[(window.I18N && I18N.lang) || "zh"]}</h3>${IEC_VIDEOS.map((v) => `${MODE !== "claude" ? `<div style="position:relative;aspect-ratio:16/9;margin-bottom:8px"><iframe src="https://www.youtube-nocookie.com/embed/${v}" title="IEC 2026" style="position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen loading="lazy"></iframe></div>` : ""}<div class="tools" style="margin:0 0 14px"><a class="btn ghost" href="https://www.youtube.com/watch?v=${v}" target="_blank" rel="noopener">▶ YouTube ↗</a></div>`).join("")}
     <h3 style="margin:12px 0 6px;font-size:15px">📷 ${L.ph}</h3>${IEC_PHOTOS.map((src, i) => `<figure class="iecP"><a href="${src}" target="_blank" rel="noopener"><img src="${src}" alt="${esc(L.phc[i] || L.ph)}" loading="lazy"></a><figcaption>${esc(L.phc[i] || "")}</figcaption></figure>`).join("")}
     <div style="height:14px"></div>
     <a class="btn" href="https://iec.thaicyberu.go.th/" target="_blank" rel="noopener">${L.go}</a>`;
