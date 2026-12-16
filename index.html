@@ -574,6 +574,19 @@ textarea{min-height:200px;resize:vertical}
 #topicBar button{border:0;border-radius:999px;background:rgba(255,255,255,.28);color:#fff;font:inherit;font-weight:700;padding:3px 12px;cursor:pointer}
 .lb.tp-on{box-shadow:0 0 0 3px var(--tpc),0 0 20px 7px var(--tpc);z-index:5}
 .lb.tp-off{opacity:.3;filter:grayscale(.7)}
+
+/* day and night extras: a sun that crosses the sky, sea glitter, a moon track on the water, warm horizon light and morning mist */
+#dfx0,#dfx1{position:fixed;inset:0;pointer-events:none}
+#dfx0{z-index:0}#dfx1{z-index:1}
+#dfx0 .sun{position:absolute;width:min(11vw,76px);aspect-ratio:1;border-radius:50%;margin:-38px 0 0 -38px;background:radial-gradient(circle at 40% 38%,#fffbe0,var(--sc,#ffd45a) 62%);box-shadow:0 0 40px 14px var(--sg,rgba(255,214,90,.5));opacity:0;transition:opacity 2s}
+#dfx0 .gl{position:absolute;width:var(--w,3px);height:var(--w,3px);border-radius:50%;background:#fff;box-shadow:0 0 6px 2px rgba(255,255,255,.85);opacity:0;animation:glit var(--t,3s) ease-in-out var(--dl,0s) infinite}
+#dfx0 .mref{position:absolute;right:calc(9vw + 12px);top:calc(13vh + 54px);width:30px;height:46vh;background:repeating-linear-gradient(#fff6c8 0 3px,transparent 3px 11px);mask-image:linear-gradient(#000,transparent);-webkit-mask-image:linear-gradient(#000,transparent);opacity:0;animation:mref 2.4s ease-in-out infinite alternate;transition:opacity 2s}
+@keyframes glit{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:var(--o,.9);transform:scale(1)}}
+@keyframes mref{from{transform:scaleX(.7)}to{transform:scaleX(1.1)}}
+#dfx1 .glow{position:absolute;inset:0;opacity:0;transition:opacity 2s;background:radial-gradient(ellipse 90% 70% at var(--gx,50%) 105%,var(--gc,rgba(255,150,90,.45)),transparent 70%)}
+#dfx1 .mist{position:absolute;left:-40vw;width:80vw;height:22vh;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.75),transparent 70%);filter:blur(14px);opacity:0;transition:opacity 3s;animation:mistMove 70s linear infinite}
+@keyframes mistMove{from{transform:translateX(0)}to{transform:translateX(150vw)}}
+@media (prefers-reduced-motion:reduce){#dfx0 .gl,#dfx0 .mref,#dfx1 .mist{animation:none}}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
@@ -2458,6 +2471,26 @@ const PHASES = [["auto", "", ""], ["day", "☀️", "白天", 12], ["dusk", "�
 let dnMode = 0;
 const mixHex = (a, b, f) => { const p = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)); const A = p(a), B2 = p(b); return "#" + A.map((v, k) => Math.round(v + (B2[k] - v) * f).toString(16).padStart(2, "0")).join(""); };
 function twHour() { const t = new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000); return t.getHours() + t.getMinutes() / 60; }
+function dayFx(h, nt) {
+  const f0 = document.getElementById("dfx0"), f1 = document.getElementById("dfx1"); if (!f0 || !f1) return;
+  // sun: rises ~5:50, sets ~18:10 (Taiwan time), higher at noon, redder near the horizon
+  const t = (h - 5.8) / 12.4, up = t > 0 && t < 1, sun = f0.querySelector(".sun");
+  if (up) {
+    const el = Math.sin(Math.PI * t), warm = 1 - Math.min(1, el * 2.2);
+    sun.style.left = (8 + 84 * t).toFixed(1) + "%"; sun.style.top = (62 - el * 50).toFixed(1) + "%";
+    sun.style.setProperty("--sc", mixHex("#ffd45a", "#ff8a4c", warm)); sun.style.setProperty("--sg", `rgba(255,${Math.round(214 - 80 * warm)},${Math.round(90 - 20 * warm)},.5)`);
+    sun.style.opacity = Math.min(1, el * 6).toFixed(2);
+  } else sun.style.opacity = 0;
+  const day = Math.max(0, 1 - nt * 1.6);
+  f0.querySelectorAll(".gl").forEach((g) => { g.style.setProperty("--o", (.15 + .75 * day).toFixed(2)); g.style.visibility = day > .02 || nt > .6 ? "visible" : "hidden"; });
+  f0.querySelector(".mref").style.opacity = (Math.max(0, nt - .5) * .55).toFixed(2);
+  // warm light low on the horizon at sunrise and sunset, on the side the sun is on
+  const dawn = h > 5 && h < 7.6 ? Math.sin(Math.PI * (h - 5) / 2.6) : 0, dusk = h > 16.6 && h < 19.6 ? Math.sin(Math.PI * (h - 16.6) / 3) : 0, gl = f1.querySelector(".glow");
+  gl.style.opacity = Math.max(dawn, dusk).toFixed(2); gl.style.setProperty("--gx", dawn > dusk ? "12%" : "88%");
+  gl.style.setProperty("--gc", dawn > dusk ? "rgba(255,170,150,.5)" : "rgba(255,140,80,.5)");
+  const mist = h > 4.8 && h < 8.5 ? Math.sin(Math.PI * (h - 4.8) / 3.7) * .55 : 0;
+  f1.querySelectorAll(".mist").forEach((m) => { m.style.opacity = mist.toFixed(2); });
+}
 function dayNight() {
   const real = twHour(), h = dnMode ? PHASES[dnMode][3] : real;
   let a = DAYK[0], b = DAYK[1];
@@ -2467,6 +2500,7 @@ function dayNight() {
   document.documentElement.style.setProperty("--sea", dark && nt < .5 ? mixHex(sea, "#2b3a63", .55) : sea);
   const ter = document.getElementById("terrain"); if (ter) ter.style.filter = br < .999 ? `brightness(${br.toFixed(2)}) saturate(${(.75 + .25 * br).toFixed(2)})` : "";
   $("#sky").style.opacity = Math.max(0, nt - .2).toFixed(2);
+  dayFx(h, nt);
   const ph = h >= 19.5 || h < 5 ? 3 : h < 7 ? 4 : h >= 16.5 ? 2 : 1;
   document.body.classList.toggle("night", ph === 3); document.body.classList.toggle("dusk", ph === 2 || ph === 4);
   $("#clockIc").textContent = PHASES[ph][1]; $("#clockTx").textContent = PHASES[ph][2] + (dnMode ? "（預覽）" : "");
@@ -2476,6 +2510,12 @@ function dayNight() {
 }
 function startDayNight() {
   const sky = $("#sky");
+  { const f0 = document.createElement("div"); f0.id = "dfx0"; f0.setAttribute("aria-hidden", "true");
+    f0.innerHTML = '<span class="sun"></span><span class="mref"></span>' + Array.from({ length: 46 }, (_, k) => { const h = hash("gl" + k); return `<i class="gl" style="left:${(h % 1000) / 10}%;top:${(h >>> 10) % 1000 / 10}%;--w:${2 + (h >>> 5) % 3}px;--t:${2.4 + (h >>> 7) % 30 / 10}s;--dl:${-(h >>> 3) % 40 / 10}s"></i>`; }).join("");
+    sky.after(f0);
+    const f1 = document.createElement("div"); f1.id = "dfx1"; f1.setAttribute("aria-hidden", "true");
+    f1.innerHTML = '<span class="glow"></span><span class="mist" style="top:46vh"></span><span class="mist" style="top:64vh;animation-delay:-35s;width:60vw"></span><span class="mist" style="top:30vh;animation-delay:-18s;height:16vh"></span>';
+    document.getElementById("lines").after(f1); }
   for (let k = 0; k < 60; k++) { const h = hash("st" + k), i = document.createElement("i"); i.style.left = (h % 1000) / 10 + "%"; i.style.top = ((h >>> 10) % 1000) / 10 + "%"; i.style.animationDelay = -((h >>> 4) % 30) / 10 + "s"; if (h % 5 === 0) { i.style.width = i.style.height = "4px"; } sky.appendChild(i); }
   for (let k = 0; k < 14; k++) { const h = hash("sp" + k), i = document.createElement("i"); i.className = "star4"; i.style.left = (h % 1000) / 10 + "%"; i.style.top = ((h >>> 10) % 600) / 10 + "%"; i.style.animationDelay = -((h >>> 4) % 26) / 10 + "s"; sky.appendChild(i); }
   // a shooting star every 5–12 s while it is night
