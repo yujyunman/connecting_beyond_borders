@@ -603,6 +603,20 @@ textarea{min-height:200px;resize:vertical}
 .spk text:nth-child(2){animation-delay:-.35s!important}.spk text:nth-child(3){animation-delay:-.7s!important}
 @keyframes spk{0%,100%{transform:translateY(0) scale(.5);opacity:0}50%{transform:translateY(-3px) scale(1.1);opacity:1}}
 @media (prefers-reduced-motion:reduce){.flg,.xt .xb,#map.popin .lmpop{animation:none}}
+
+/* visitor wall */
+#wallDlg{width:min(780px,94vw);height:auto;max-height:90vh}#wallDlg .pane{overflow:auto}
+.wform{border:2px solid #ffd3e2;border-radius:18px;padding:12px 14px;background:#fff6fa;margin:0 0 14px}
+.wform .row2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.wform select,.wform input[type=text]{font:inherit;border:2px solid #ffd3e2;border-radius:12px;padding:7px 10px;background:#fff;color:#2b2038;min-width:0}
+.wform input[type=text]{flex:1 1 220px}
+.wstk{display:flex;gap:4px}.wstk button{border:2px solid transparent;border-radius:12px;background:#fff;font-size:20px;padding:2px 7px;cursor:pointer}.wstk button.on{border-color:#ff6f9d;background:#ffe3ee}
+.wmsg{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:16px;background:#fff;border:2px solid #f3e3ec;margin:0 0 8px}
+.wmsg .st{font-size:26px;line-height:1.2}.wmsg .bd{flex:1;min-width:0}.wmsg .tx{color:#2b2038;font-size:15px;line-height:1.55;word-break:break-word}
+.wmsg .mt{font-size:12.5px;color:var(--mute);margin-top:2px}.wmsg .mt b{color:#2b2038}
+.wchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.wchips button{border:2px solid #f3cfe0;border-radius:999px;background:#fff;color:#2b2038;font:inherit;font-size:13px;padding:1px 11px;cursor:pointer}.wchips button.on{background:#ff6f9d;border-color:#ff6f9d;color:#fff}
+#wallBubble{position:fixed;z-index:7;max-width:220px;background:#fff;color:#2b2038;border:2px solid #ffb6cf;border-radius:16px;padding:6px 12px;font-size:13.5px;line-height:1.4;box-shadow:0 6px 18px rgba(150,80,120,.28);pointer-events:none;opacity:0;transform:translateY(6px) scale(.9);transition:opacity .4s,transform .4s}
+#wallBubble.on{opacity:1;transform:none}#wallBubble small{display:block;color:#8c7a99;font-size:11.5px}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
@@ -727,6 +741,11 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
   <div class="pane" id="tmPane"></div>
 </dialog>
 <div id="topicBar" hidden></div>
+<dialog id="wallDlg" aria-labelledby="wlT">
+  <div class="dh"><span class="dot" style="background:#ff6f9d"></span><div><h2 id="wlT"></h2><p id="wlSub"></p></div><button class="x" id="wlX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="wlPane"></div>
+</dialog>
+<div id="wallBubble" aria-hidden="true"></div>
 <dialog id="voteDlg" aria-labelledby="vtT">
   <div class="dh"><span class="dot" style="background:#f2b705"></span><div><h2 id="vtT">最佳策展票選</h2><p id="vtSub">11 所夥伴學校・一人一票</p></div><button class="x" id="vtX" aria-label="關閉">✕</button></div>
   <div class="pane" id="vtPane"></div>
@@ -1156,7 +1175,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
       <button class="rga" data-r="">🌏 全部地圖</button>
       <p class="rgh">臺灣夥伴學校</p>${Object.entries(REG).map(([k, [n, c]]) => regItem(k, n, c, counts[k] || 0, pins.filter((p) => p.reg === k))).join("")}
       <p class="rgh">海外合作大學</p>${FC.map((f) => regItem(f.reg, esc(f.short), f.color, OS.filter((o) => o.c === f.key).length, OS.filter((o) => o.c === f.key))).join("")}
-    </div></div>` + `<p class="rgh mOnly">功能</p><button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="topicBtn">${topicLabel()}</button><button class="stat" id="stampBtn">${stampLabel()}</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+    </div></div>` + `<p class="rgh mOnly">功能</p><button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="wallBtn">${wallLabel()}</button><button class="stat" id="topicBtn">${topicLabel()}</button><button class="stat" id="stampBtn">${stampLabel()}</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
@@ -1318,7 +1337,7 @@ function bind() {
     if (b.id === "regBtn") { regMenu($("#regMenu").hidden); return; }
     if (b.dataset.open != null) { regMenu(false); openSchool(+b.dataset.open); return; }
     if (b.closest("#regMenu")) { regMenu(false); state.school = null; const r = b.dataset.r || null; zoom(r && state.zoom === r ? null : r); return; }
-    if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "stampBtn") { openStamps(); return; } if (b.id === "topicBtn") { openTopics(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+    if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "stampBtn") { openStamps(); return; } if (b.id === "topicBtn") { openTopics(); return; } if (b.id === "wallBtn") { openWall(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
@@ -1967,8 +1986,8 @@ async function statsInit(u) {
   for (const k in ST.local) clicks[k] = (clicks[k] || 0) + ST.local[k];
   days[today()] = true;
   const vote = old && VOTE_KEYS().includes(old.vote) && old.voteRound === VOTE_ROUND ? { vote: old.vote, voteAt: num0(old.voteAt), voteRound: VOTE_ROUND } : {};
-  const st = stampsMerge(old && old.stamps);
-  ST.mine = { ...vote, ...(Object.keys(st).length ? { stamps: st } : {}), statsRound: STATS_ROUND, clicks, days, peak: Math.max(num0(cur && cur.peak), everyone().length), first: (cur && /^\d{4}-\d\d-\d\d$/.test(cur.first) ? cur.first : today()), last: today() };
+  const st = stampsMerge(old && old.stamps), wl = wallClean(old && old.wall, true).concat(wallClean(wallLocal, true)).sort((a, b) => b.at - a.at).filter((m, i, arr) => arr.findIndex((x) => x.at === m.at && x.t === m.t) === i).slice(0, WALL_MAX);
+  ST.mine = { ...vote, ...(wl.length ? { wall: wl } : {}), ...(Object.keys(st).length ? { stamps: st } : {}), statsRound: STATS_ROUND, clicks, days, peak: Math.max(num0(cur && cur.peak), everyone().length), first: (cur && /^\d{4}-\d\d-\d\d$/.test(cur.first) ? cur.first : today()), last: today() };
   queueSave();
 }
 function totals() {
@@ -2311,6 +2330,90 @@ function initTopics() {
   topicUi();
 }
 initTopics();
+
+
+/* ---------------- visitor wall: short messages and stickers, kept in each visitor's own visits/<id>.wall (latest 5), shown to everyone ---------------- */
+const WALL_MAX = 5, WALL_GAP = 30000, WALL_LEN = 40, WALL_STK = ["❤️", "👏", "🎉", "⭐", "📚", "🌈"];
+const WALL_HIDE = []; // owner moderation: add "<visitor id>:<time in ms>" of a message to hide it for everyone
+const WUI = {
+  zh: { btn: "留言牆", title: "訪客留言牆", sub: "留一句話或貼圖，大家都看得到", to: "留言給", all: "整個計畫", ph: "寫一句話（最多 40 字）", send: "送出", wait: "休息一下，{s} 秒後可再留言", empty: "還沒有留言，來當第一個吧！", noNet: "目前沒有連上線，留言只會存在這台裝置。", none: "這所學校還沒有留言", short: "請輸入內容", link: "留言不能包含網址", ago: ["剛剛", "{n} 分鐘前", "{n} 小時前", "{n} 天前"], guest: "訪客", filter: "全部", sent: "💬 已送出留言", cnt: "{n} 則" },
+  en: { btn: "Wall", title: "Visitor wall", sub: "Leave a line or a sticker for everyone to see", to: "To", all: "The whole project", ph: "Write a line (40 characters max)", send: "Send", wait: "Take a breath, you can post again in {s}s", empty: "No messages yet. Be the first!", noNet: "Not connected, so messages stay on this device only.", none: "No messages for this school yet", short: "Please type something", link: "Messages cannot contain links", ago: ["just now", "{n} min ago", "{n} h ago", "{n} d ago"], guest: "Guest", filter: "All", sent: "💬 Message posted", cnt: "{n}" },
+  th: { btn: "กระดานข้อความ", title: "กระดานข้อความผู้เยี่ยมชม", sub: "ฝากข้อความหรือสติกเกอร์ให้ทุกคนเห็น", to: "ถึง", all: "ทั้งโครงการ", ph: "เขียนสั้น ๆ (ไม่เกิน 40 ตัวอักษร)", send: "ส่ง", wait: "พักสักครู่ โพสต์ได้อีกใน {s} วินาที", empty: "ยังไม่มีข้อความ มาเป็นคนแรกกัน!", noNet: "ยังไม่ได้เชื่อมต่อ ข้อความจะเก็บไว้ในอุปกรณ์นี้เท่านั้น", none: "ยังไม่มีข้อความสำหรับมหาวิทยาลัยนี้", short: "กรุณาพิมพ์ข้อความ", link: "ข้อความห้ามมีลิงก์", ago: ["เมื่อสักครู่", "{n} นาทีที่แล้ว", "{n} ชั่วโมงที่แล้ว", "{n} วันที่แล้ว"], guest: "ผู้เยี่ยมชม", filter: "ทั้งหมด", sent: "💬 ส่งข้อความแล้ว", cnt: "{n}" },
+};
+const wuL = () => WUI[(window.I18N && I18N.lang) || "zh"] || WUI.zh;
+let wallLocal = []; try { wallLocal = JSON.parse(localStorage.getItem("nsb-wall") || "[]") || []; } catch { wallLocal = []; }
+let wallFilter = "", wallPick = "all", wallStk = "❤️", wallLast = 0;
+const wfmt = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+const wallKeys = () => ["all", ...Array.from({ length: FI0 }, (_, i) => place(i).key)];
+function wallClean(list, own) { // validate whatever came from the database
+  const ok = new Set(wallKeys()), out = [];
+  if (!Array.isArray(list)) return out;
+  for (const m of list) {
+    if (!m || typeof m !== "object" || typeof m.t !== "string" || !Number.isFinite(m.at) || !ok.has(m.k)) continue;
+    const t = m.t.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, WALL_LEN); if (!t || /https?:|www\./i.test(t)) continue;
+    out.push({ k: m.k, s: WALL_STK.includes(m.s) ? m.s : "💬", t, at: Math.floor(m.at), n: typeof m.n === "string" ? m.n.replace(/[\u0000-\u001f<>]/g, "").slice(0, 16) : "", c: /^#[0-9a-fA-F]{6}$/.test(m.c || "") ? m.c : "#ff6f9d" });
+  }
+  return out;
+}
+function wallAll() {
+  const all = [], docs = Object.entries(ST.all || {});
+  if (ST.uid && ST.mine) { const i = docs.findIndex(([id]) => id === ST.uid); if (i >= 0) docs[i] = [ST.uid, ST.mine]; else docs.push([ST.uid, ST.mine]); }
+  if (!ST.mine) docs.push(["local", { wall: wallLocal }]);
+  for (const [id, d] of docs) for (const m of wallClean(d && d.wall)) if (!WALL_HIDE.includes(id + ":" + m.at)) all.push({ ...m, id });
+  return all.sort((a, b) => b.at - a.at);
+}
+function wallLabel() { return `💬 ${wuL().btn}`; }
+function wallAgo(at) { const L = wuL().ago, m = Math.max(0, (Date.now() - at) / 60000); return m < 1 ? L[0] : m < 60 ? wfmt(L[1], { n: Math.floor(m) }) : m < 1440 ? wfmt(L[2], { n: Math.floor(m / 60) }) : wfmt(L[3], { n: Math.floor(m / 1440) }); }
+function wallName(k) { return k === "all" ? wuL().all : (place(wallKeys().indexOf(k) - 1) || {}).short || k; }
+function renderWall() {
+  const L = wuL(), msgs = wallAll(), shown = (wallFilter ? msgs.filter((m) => m.k === wallFilter) : msgs).slice(0, 60);
+  document.getElementById("wlT").textContent = "💬 " + L.title; document.getElementById("wlSub").textContent = L.sub;
+  const cnt = {}; msgs.forEach((m) => { cnt[m.k] = (cnt[m.k] || 0) + 1; });
+  const chips = `<button type="button" data-wf="" class="${wallFilter ? "" : "on"}">${L.filter} ${msgs.length}</button>` + wallKeys().filter((k) => cnt[k]).map((k) => `<button type="button" data-wf="${k}" class="${wallFilter === k ? "on" : ""}">${esc(wallName(k))} ${cnt[k]}</button>`).join("");
+  const opts = wallKeys().map((k) => `<option value="${k}"${k === wallPick ? " selected" : ""}>${esc(wallName(k))}</option>`).join("");
+  const list = shown.length ? shown.map((m) => `<div class="wmsg"><span class="st">${m.s}</span><div class="bd"><div class="tx">${esc(m.t)}</div><div class="mt"><b>${esc(m.n || L.guest)}</b> → ${esc(wallName(m.k))}・${wallAgo(m.at)}</div></div></div>`).join("") : `<p class="snote">${wallFilter ? L.none : L.empty}</p>`;
+  document.getElementById("wlPane").innerHTML = `<form class="wform" id="wlForm"><div class="row2"><label>${L.to}</label><select id="wlTo">${opts}</select><span class="wstk">${WALL_STK.map((e) => `<button type="button" data-ws="${e}" class="${e === wallStk ? "on" : ""}" aria-label="${e}">${e}</button>`).join("")}</span></div>
+    <div class="row2"><input type="text" id="wlTx" maxlength="${WALL_LEN}" placeholder="${esc(L.ph)}" autocomplete="off"><button class="btn" type="submit">${L.send}</button></div>
+    <p class="snote" id="wlMsg" style="margin:0">${ST.mine ? "" : L.noNet}</p></form><div class="wchips">${chips}</div>${list}`;
+}
+function wallPost(text) {
+  const L = wuL(), t = text.replace(/[\u0000-\u001f<>]/g, "").trim().slice(0, WALL_LEN), msg = document.getElementById("wlMsg");
+  if (!t) { msg.textContent = L.short; return false; }
+  if (/https?:|www\./i.test(t)) { msg.textContent = L.link; return false; }
+  const left = Math.ceil((wallLast + WALL_GAP - Date.now()) / 1000); if (left > 0) { msg.textContent = wfmt(L.wait, { s: left }); return false; }
+  wallLast = Date.now();
+  const m = { k: wallPick, s: wallStk, t, at: Date.now(), n: (meS.nick || "").slice(0, 16), c: meS.color || "#ff6f9d" };
+  if (ST.mine) { ST.mine.wall = [m, ...wallClean(ST.mine.wall)].slice(0, WALL_MAX); queueSave(); }
+  else { wallLocal = [m, ...wallLocal].slice(0, WALL_MAX); try { localStorage.setItem("nsb-wall", JSON.stringify(wallLocal)); } catch {} }
+  toast(L.sent); renderWall(); return true;
+}
+function openWall(k) { if (k) { wallFilter = k; wallPick = k; } const sd = document.getElementById("dlg"); if (sd && sd.open && k) sd.close(); renderWall(); const d = document.getElementById("wallDlg"); if (!d.open) d.showModal(); }
+function wallBubble() {
+  const b = document.getElementById("wallBubble"); if (!b || document.hidden || mobileUI() || document.querySelector("dialog[open]")) return;
+  const pool = wallAll().filter((m) => m.k !== "all").slice(0, 20); if (!pool.length) return;
+  const m = pool[Math.floor(Math.random() * pool.length)], idx = wallKeys().indexOf(m.k) - 1, lb = document.querySelector(`.lb[data-k="${idx}"]`);
+  if (!lb || lb.classList.contains("hide")) return; const r = lb.getBoundingClientRect(); if (r.width < 5 || r.top < 40 || r.top > innerHeight - 60) return;
+  b.innerHTML = `${m.s} ${esc(m.t)}<small>${esc(m.n || wuL().guest)}</small>`;
+  const left = r.left > innerWidth / 2 ? Math.max(8, r.left - 230) : Math.min(innerWidth - 230, r.right + 10);
+  b.style.left = left + "px"; b.style.top = Math.max(50, r.top - 34) + "px"; b.classList.add("on"); clearTimeout(wallBubble.h); wallBubble.h = setTimeout(() => b.classList.remove("on"), 5200);
+}
+function wallUi() { const b = document.getElementById("wallBtn"); if (b) b.textContent = wallLabel(); }
+function initWall() {
+  const d = document.getElementById("wallDlg");
+  document.getElementById("wlX").onclick = () => d.close();
+  d.addEventListener("click", (e) => {
+    if (e.target === d) { d.close(); return; }
+    const f = e.target.closest("[data-wf]"); if (f) { wallFilter = f.dataset.wf; if (wallFilter) wallPick = wallFilter; renderWall(); return; }
+    const st = e.target.closest("[data-ws]"); if (st) { wallStk = st.dataset.ws; d.querySelectorAll("[data-ws]").forEach((x) => x.classList.toggle("on", x === st)); }
+  });
+  d.addEventListener("change", (e) => { if (e.target.id === "wlTo") wallPick = e.target.value; });
+  d.addEventListener("submit", (e) => { e.preventDefault(); const tx = document.getElementById("wlTx"); if (wallPost(tx.value)) { tx.value = ""; } });
+  addEventListener("nsb-lang", () => { wallUi(); if (d.open) renderWall(); });
+  new MutationObserver(wallUi).observe(document.getElementById("regions"), { childList: true });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-wallk]"); if (b) openWall(b.dataset.wallk); });
+  setInterval(wallBubble, 8000); setTimeout(wallBubble, 5000); wallUi();
+}
+initWall();
 
 /* ---------------- project office airship ---------------- */
 function shipSvg() {
@@ -2662,13 +2765,13 @@ function initIEC() {
 const HELP = {
   zh: { t: "📖 網站導覽說明", sub: "第一次來？花 30 秒看看怎麼逛", q: "快速上手", f: "功能一覽", ok: "開始探索 →", no: "之後隨時可以點左下角「📖 使用說明」再打開這個視窗。",
     steps: [["輸入名字、選車色", "你的小車會出現在地圖上，其他線上的人也看得到。"], ["點校名卡片或地標", "地圖兩側的校名卡片、或地圖上的小建築，都能進入該校展示。"], ["看簡介、海報、影片", "學校視窗上方有分頁可以切換，按 ✕ 或空白處關閉。"]],
-    items: [["🗺️", "地區選單", "左下角「地區選單」依北部、竹苗、中部、南部、東部、泰國分類，點選可放大到該區域或直接前往學校；手機版收在 ☰ 選單裡。"], ["🚗", "過場動畫", "點學校時，汽車沿高速公路、或飛機飛越天空，帶你抵達學校。"], ["✈️", "出國參訪", "點「桃園國際機場」選擇國家，飛往泰國看朱拉隆功、法政、農業三所大學。"], ["🎈", "計畫辦公室", "點飛行船旁的「計畫辦公室」看計畫資訊，按「全部導覽」自動依序參觀各校。"], ["🖼️", "海報幻燈片", "海報每 5 秒換一張，可切換「縮放平移／翻頁」效果，滑鼠移上去暫停。"], ["🏆", "最佳策展票選", "從 11 所夥伴學校中投下你的一票，一人一票。"], ["🎫", "集章活動", "點開學校視窗並停留 3 秒就會蓋章，集滿 11 所台灣夥伴學校可下載專屬「策展島小導遊證書」。左下角「🎫 集章」可查看進度，紀錄會自動保存。"], ["📚", "課程地圖", "把核定課程依主題分成物理、AI、運動、醫藥、中醫藥、海洋永續、商管、心理人文。點一個主題，開這類課程的學校會在地圖上亮起來；學校視窗裡每門課也有主題標籤，點了就能反查。"], ["🎵", "背景音樂", "平日每天播放不同的輕音樂，週六、日播放聖誕歌；右上角「🎵 背景音樂」可隨時開關。"], ["📊", "瀏覽統計・人氣光環", "看線上人數與各校點擊數；地圖上學校的光環越大越亮，代表越受歡迎。"], ["❤️", "互動表情", "右下角點 ❤️👏🎉，表情會從你的車子飄出來，其他人也看得到。"], ["🌐", "360° 環景", "把整張地圖變成立體模型，拖曳旋轉、滾輪縮放。"], ["🌙", "日夜・季節天氣", "地圖跟著台灣時間變白天黑夜、跟著日期換季、跟著台北天氣下雨；點右上角按鈕可預覽。"], ["🚦", "示意車流", "開關地圖上來來往往的小車。"], ["🔤", "語言切換", "右上角可切換 中文／English／ไทย。"]] },
+    items: [["🗺️", "地區選單", "左下角「地區選單」依北部、竹苗、中部、南部、東部、泰國分類，點選可放大到該區域或直接前往學校；手機版收在 ☰ 選單裡。"], ["🚗", "過場動畫", "點學校時，汽車沿高速公路、或飛機飛越天空，帶你抵達學校。"], ["✈️", "出國參訪", "點「桃園國際機場」選擇國家，飛往泰國看朱拉隆功、法政、農業三所大學。"], ["🎈", "計畫辦公室", "點飛行船旁的「計畫辦公室」看計畫資訊，按「全部導覽」自動依序參觀各校。"], ["🖼️", "海報幻燈片", "海報每 5 秒換一張，可切換「縮放平移／翻頁」效果，滑鼠移上去暫停。"], ["🏆", "最佳策展票選", "從 11 所夥伴學校中投下你的一票，一人一票。"], ["🎫", "集章活動", "點開學校視窗並停留 3 秒就會蓋章，集滿 11 所台灣夥伴學校可下載專屬「策展島小導遊證書」。左下角「🎫 集章」可查看進度，紀錄會自動保存。"], ["📚", "課程地圖", "把核定課程依主題分成物理、AI、運動、醫藥、中醫藥、海洋永續、商管、心理人文。點一個主題，開這類課程的學校會在地圖上亮起來；學校視窗裡每門課也有主題標籤，點了就能反查。"], ["💬", "訪客留言牆", "左下角「💬 留言牆」可以留一句話加貼圖給任何一所學校，大家都看得到；地圖上偶爾會冒出留言泡泡。每人保留最新 5 則，每 30 秒可發一則，留言不能放網址。"], ["🎵", "背景音樂", "平日每天播放不同的輕音樂，週六、日播放聖誕歌；右上角「🎵 背景音樂」可隨時開關。"], ["📊", "瀏覽統計・人氣光環", "看線上人數與各校點擊數；地圖上學校的光環越大越亮，代表越受歡迎。"], ["❤️", "互動表情", "右下角點 ❤️👏🎉，表情會從你的車子飄出來，其他人也看得到。"], ["🌐", "360° 環景", "把整張地圖變成立體模型，拖曳旋轉、滾輪縮放。"], ["🌙", "日夜・季節天氣", "地圖跟著台灣時間變白天黑夜、跟著日期換季、跟著台北天氣下雨；點右上角按鈕可預覽。"], ["🚦", "示意車流", "開關地圖上來來往往的小車。"], ["🔤", "語言切換", "右上角可切換 中文／English／ไทย。"]] },
   en: { t: "📖 How to explore this site", sub: "First time here? A 30-second tour", q: "Quick start", f: "Everything you can do", ok: "Start exploring →", no: "You can reopen this any time with “📖 Guide” at the bottom-left.",
     steps: [["Enter a name, pick a colour", "Your little car appears on the map, and everyone online can see it."], ["Tap a school card or landmark", "The name cards on both sides of the map, or the tiny buildings on it, open that school."], ["Read, watch, browse", "Use the tabs at the top of the school window; tap ✕ or outside to close."]],
-    items: [["🗺️", "Region menu", "Bottom-left “Regions” groups North, Hsinchu–Miaoli, Central, South, East and Thailand; pick one to zoom in or go straight to a school. On phones it lives in the ☰ menu."], ["🚗", "Travel scenes", "When you pick a school, a car drives the highway or a plane flies you there."], ["✈️", "Go abroad", "Tap Taoyuan Airport and choose a country to visit Chulalongkorn, Thammasat and Kasetsart in Thailand."], ["🎈", "Project Office", "Tap the Project Office by the airship for project info, or press “Full tour” to visit every school in turn."], ["🖼️", "Poster slideshow", "Posters change every 5 s with a pan-and-zoom or page-flip effect; hover to pause."], ["🏆", "Best Curation vote", "Cast your one vote for one of the 11 partner schools."], ["🎫", "Stamp rally", "Open a school and stay for 3 seconds to get its stamp. Collect all 11 Taiwan partner schools to download a Showcase Island Guide certificate. Check your progress with “🎫 Stamps” at the bottom-left; it is saved automatically."], ["📚", "Course map", "Approved courses are grouped by subject: physics, AI, sports, medicine, Chinese medicine, ocean & sustainability, business, and mind & humanities. Pick a subject and the schools teaching it light up on the map; every course in a school window also has subject tags you can tap."], ["🎵", "Background music", "A different light piece each weekday and Christmas songs on weekends; use “🎵 Background music” at the top-right to turn it on or off."], ["📊", "Stats & popularity glow", "See who's online and school visits; the bigger and brighter a school's glow, the more popular it is."], ["❤️", "Reactions", "Tap ❤️👏🎉 at the bottom-right; they float up from your car for everyone to see."], ["🌐", "360° view", "Turns the map into a 3D model: drag to rotate, scroll to zoom."], ["🌙", "Day, night, seasons & weather", "The map follows Taiwan's time, the season and Taipei's weather; tap the top-right buttons to preview."], ["🚦", "Traffic", "Turn the little cars driving around the map on or off."], ["🔤", "Language", "Switch between 中文 / English / ไทย at the top-right."]] },
+    items: [["🗺️", "Region menu", "Bottom-left “Regions” groups North, Hsinchu–Miaoli, Central, South, East and Thailand; pick one to zoom in or go straight to a school. On phones it lives in the ☰ menu."], ["🚗", "Travel scenes", "When you pick a school, a car drives the highway or a plane flies you there."], ["✈️", "Go abroad", "Tap Taoyuan Airport and choose a country to visit Chulalongkorn, Thammasat and Kasetsart in Thailand."], ["🎈", "Project Office", "Tap the Project Office by the airship for project info, or press “Full tour” to visit every school in turn."], ["🖼️", "Poster slideshow", "Posters change every 5 s with a pan-and-zoom or page-flip effect; hover to pause."], ["🏆", "Best Curation vote", "Cast your one vote for one of the 11 partner schools."], ["🎫", "Stamp rally", "Open a school and stay for 3 seconds to get its stamp. Collect all 11 Taiwan partner schools to download a Showcase Island Guide certificate. Check your progress with “🎫 Stamps” at the bottom-left; it is saved automatically."], ["📚", "Course map", "Approved courses are grouped by subject: physics, AI, sports, medicine, Chinese medicine, ocean & sustainability, business, and mind & humanities. Pick a subject and the schools teaching it light up on the map; every course in a school window also has subject tags you can tap."], ["💬", "Visitor wall", "Use “💬 Wall” at the bottom-left to leave a line and a sticker for any school; everyone can read it, and message bubbles pop up on the map now and then. Your latest 5 messages are kept, one every 30 s, and links are not allowed."], ["🎵", "Background music", "A different light piece each weekday and Christmas songs on weekends; use “🎵 Background music” at the top-right to turn it on or off."], ["📊", "Stats & popularity glow", "See who's online and school visits; the bigger and brighter a school's glow, the more popular it is."], ["❤️", "Reactions", "Tap ❤️👏🎉 at the bottom-right; they float up from your car for everyone to see."], ["🌐", "360° view", "Turns the map into a 3D model: drag to rotate, scroll to zoom."], ["🌙", "Day, night, seasons & weather", "The map follows Taiwan's time, the season and Taipei's weather; tap the top-right buttons to preview."], ["🚦", "Traffic", "Turn the little cars driving around the map on or off."], ["🔤", "Language", "Switch between 中文 / English / ไทย at the top-right."]] },
   th: { t: "📖 วิธีใช้งานเว็บไซต์", sub: "มาครั้งแรก? ดูวิธีเที่ยวชมใน 30 วินาที", q: "เริ่มต้นใช้งาน", f: "ฟีเจอร์ทั้งหมด", ok: "เริ่มสำรวจ →", no: "เปิดหน้านี้อีกครั้งได้ทุกเมื่อที่ปุ่ม “📖 วิธีใช้” มุมซ้ายล่าง",
     steps: [["ใส่ชื่อและเลือกสีรถ", "รถคันเล็กของคุณจะปรากฏบนแผนที่ ทุกคนที่ออนไลน์จะเห็นด้วย"], ["แตะการ์ดชื่อหรือแลนด์มาร์ก", "การ์ดชื่อทั้งสองข้างของแผนที่ หรืออาคารเล็ก ๆ บนแผนที่ จะเปิดหน้าของมหาวิทยาลัยนั้น"], ["อ่าน ดูโปสเตอร์ และวิดีโอ", "สลับแท็บด้านบนหน้าต่าง แตะ ✕ หรือพื้นที่ว่างเพื่อปิด"]],
-    items: [["🗺️", "เมนูภูมิภาค", "มุมซ้ายล่าง “เมนูภูมิภาค” แบ่งเป็น ภาคเหนือ ซินจู๋–เหมียวลี่ ภาคกลาง ภาคใต้ ภาคตะวันออก และไทย เลือกเพื่อซูมหรือไปยังมหาวิทยาลัยโดยตรง บนมือถืออยู่ในเมนู ☰"], ["🚗", "ฉากการเดินทาง", "เมื่อเลือกมหาวิทยาลัย รถจะวิ่งบนทางหลวงหรือเครื่องบินจะพาคุณบินไปถึง"], ["✈️", "ไปต่างประเทศ", "แตะสนามบินเถาหยวนแล้วเลือกประเทศ เพื่อไปชมจุฬาฯ ธรรมศาสตร์ และเกษตรศาสตร์"], ["🎈", "สำนักงานโครงการ", "แตะสำนักงานโครงการข้างเรือเหาะเพื่อดูข้อมูล หรือกด “ทัวร์ทั้งหมด” เพื่อชมทุกแห่งตามลำดับ"], ["🖼️", "สไลด์โปสเตอร์", "โปสเตอร์เปลี่ยนทุก 5 วินาที เลือกเอฟเฟกต์ซูม-แพนหรือพลิกหน้าได้ วางเมาส์เพื่อหยุด"], ["🏆", "โหวตการจัดแสดงยอดเยี่ยม", "โหวตให้ 1 ใน 11 มหาวิทยาลัยพันธมิตร หนึ่งคนหนึ่งเสียง"], ["🎫", "กิจกรรมสะสมตราประทับ", "เปิดหน้าต่างมหาวิทยาลัยแล้วอยู่ 3 วินาทีเพื่อรับตราประทับ สะสมครบ 11 แห่งในไต้หวันเพื่อดาวน์โหลดเกียรติบัตรไกด์เกาะนิทรรศการ ดูความคืบหน้าที่ “🎫 สะสมตราประทับ” มุมซ้ายล่าง ระบบบันทึกให้อัตโนมัติ"], ["📚", "แผนที่รายวิชา", "รายวิชาที่ได้รับอนุมัติแบ่งตามหัวข้อ เช่น ฟิสิกส์ AI กีฬา การแพทย์ แพทย์แผนจีน ทะเลและความยั่งยืน ธุรกิจ และจิตวิทยา เลือกหัวข้อแล้วมหาวิทยาลัยที่เปิดสอนจะสว่างบนแผนที่ และแตะแท็กหัวข้อในหน้าต่างมหาวิทยาลัยได้"], ["🎵", "เพลงประกอบ", "วันธรรมดามีเพลงเบา ๆ ต่างกันทุกวัน วันเสาร์-อาทิตย์เป็นเพลงคริสต์มาส กดปุ่ม “🎵 เพลงประกอบ” มุมขวาบนเพื่อเปิด/ปิด"], ["📊", "สถิติและแสงความนิยม", "ดูจำนวนคนออนไลน์และยอดเข้าชม แสงรอบมหาวิทยาลัยยิ่งใหญ่และสว่าง ยิ่งได้รับความนิยม"], ["❤️", "อีโมจิโต้ตอบ", "แตะ ❤️👏🎉 มุมขวาล่าง อีโมจิจะลอยออกจากรถของคุณให้ทุกคนเห็น"], ["🌐", "มุมมอง 360°", "เปลี่ยนแผนที่เป็นโมเดล 3 มิติ ลากเพื่อหมุน เลื่อนเพื่อซูม"], ["🌙", "กลางวัน กลางคืน ฤดูกาล และอากาศ", "แผนที่เปลี่ยนตามเวลาไต้หวัน ฤดูกาล และสภาพอากาศไทเป แตะปุ่มมุมขวาบนเพื่อดูตัวอย่าง"], ["🚦", "การจราจร", "เปิดหรือปิดรถเล็ก ๆ ที่วิ่งไปมาบนแผนที่"], ["🔤", "ภาษา", "สลับ 中文 / English / ไทย ที่มุมขวาบน"]] },
+    items: [["🗺️", "เมนูภูมิภาค", "มุมซ้ายล่าง “เมนูภูมิภาค” แบ่งเป็น ภาคเหนือ ซินจู๋–เหมียวลี่ ภาคกลาง ภาคใต้ ภาคตะวันออก และไทย เลือกเพื่อซูมหรือไปยังมหาวิทยาลัยโดยตรง บนมือถืออยู่ในเมนู ☰"], ["🚗", "ฉากการเดินทาง", "เมื่อเลือกมหาวิทยาลัย รถจะวิ่งบนทางหลวงหรือเครื่องบินจะพาคุณบินไปถึง"], ["✈️", "ไปต่างประเทศ", "แตะสนามบินเถาหยวนแล้วเลือกประเทศ เพื่อไปชมจุฬาฯ ธรรมศาสตร์ และเกษตรศาสตร์"], ["🎈", "สำนักงานโครงการ", "แตะสำนักงานโครงการข้างเรือเหาะเพื่อดูข้อมูล หรือกด “ทัวร์ทั้งหมด” เพื่อชมทุกแห่งตามลำดับ"], ["🖼️", "สไลด์โปสเตอร์", "โปสเตอร์เปลี่ยนทุก 5 วินาที เลือกเอฟเฟกต์ซูม-แพนหรือพลิกหน้าได้ วางเมาส์เพื่อหยุด"], ["🏆", "โหวตการจัดแสดงยอดเยี่ยม", "โหวตให้ 1 ใน 11 มหาวิทยาลัยพันธมิตร หนึ่งคนหนึ่งเสียง"], ["🎫", "กิจกรรมสะสมตราประทับ", "เปิดหน้าต่างมหาวิทยาลัยแล้วอยู่ 3 วินาทีเพื่อรับตราประทับ สะสมครบ 11 แห่งในไต้หวันเพื่อดาวน์โหลดเกียรติบัตรไกด์เกาะนิทรรศการ ดูความคืบหน้าที่ “🎫 สะสมตราประทับ” มุมซ้ายล่าง ระบบบันทึกให้อัตโนมัติ"], ["📚", "แผนที่รายวิชา", "รายวิชาที่ได้รับอนุมัติแบ่งตามหัวข้อ เช่น ฟิสิกส์ AI กีฬา การแพทย์ แพทย์แผนจีน ทะเลและความยั่งยืน ธุรกิจ และจิตวิทยา เลือกหัวข้อแล้วมหาวิทยาลัยที่เปิดสอนจะสว่างบนแผนที่ และแตะแท็กหัวข้อในหน้าต่างมหาวิทยาลัยได้"], ["💬", "กระดานข้อความ", "กด “💬 กระดานข้อความ” มุมซ้ายล่างเพื่อฝากข้อความและสติกเกอร์ถึงมหาวิทยาลัยใดก็ได้ ทุกคนอ่านได้ และบนแผนที่จะมีบอลลูนข้อความโผล่ขึ้นมาเป็นระยะ เก็บ 5 ข้อความล่าสุด โพสต์ได้ทุก 30 วินาที และห้ามมีลิงก์"], ["🎵", "เพลงประกอบ", "วันธรรมดามีเพลงเบา ๆ ต่างกันทุกวัน วันเสาร์-อาทิตย์เป็นเพลงคริสต์มาส กดปุ่ม “🎵 เพลงประกอบ” มุมขวาบนเพื่อเปิด/ปิด"], ["📊", "สถิติและแสงความนิยม", "ดูจำนวนคนออนไลน์และยอดเข้าชม แสงรอบมหาวิทยาลัยยิ่งใหญ่และสว่าง ยิ่งได้รับความนิยม"], ["❤️", "อีโมจิโต้ตอบ", "แตะ ❤️👏🎉 มุมขวาล่าง อีโมจิจะลอยออกจากรถของคุณให้ทุกคนเห็น"], ["🌐", "มุมมอง 360°", "เปลี่ยนแผนที่เป็นโมเดล 3 มิติ ลากเพื่อหมุน เลื่อนเพื่อซูม"], ["🌙", "กลางวัน กลางคืน ฤดูกาล และอากาศ", "แผนที่เปลี่ยนตามเวลาไต้หวัน ฤดูกาล และสภาพอากาศไทเป แตะปุ่มมุมขวาบนเพื่อดูตัวอย่าง"], ["🚦", "การจราจร", "เปิดหรือปิดรถเล็ก ๆ ที่วิ่งไปมาบนแผนที่"], ["🔤", "ภาษา", "สลับ 中文 / English / ไทย ที่มุมขวาบน"]] },
 };
 function renderHelp() {
   const L = HELP[(window.I18N && I18N.lang) || "zh"] || HELP.zh;
@@ -2819,7 +2922,7 @@ function renderDlg() {
     const emb = EMBLEMS[p.key];
     pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       ${approvedHtml(p.key)}<div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
-      <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
+      <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${p.i < FI0 ? `<button class="btn ghost" data-wallk="${esc(p.key)}">${wallLabel()}</button>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
       <div class="nmeta">${n.date ? `<span>${esc(n.date)}</span>` : ""}<span>${esc(n.source)}</span></div>
