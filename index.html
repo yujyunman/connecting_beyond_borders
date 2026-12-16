@@ -2119,7 +2119,7 @@ function stampStats() {
   for (const [, d] of docs) { const n = d && d.stamps && typeof d.stamps === "object" ? Object.keys(d.stamps).length : 0; if (n >= need) done++; else if (n > 0) going++; }
   return { done, going };
 }
-const stIdx = () => [...Array(FI0).keys(), ...OS.map((_, i) => OI0 + i)], stTotal = () => stIdx().length, stCount = () => stIdx().filter((i) => stamps[place(i).key]).length;
+const stIdx = () => [...Array(FI0).keys()], stTotal = () => stIdx().length, stCount = () => stIdx().filter((i) => stamps[place(i).key]).length;
 function stampLabel() { return `🎫 ${stL().btn} ${stCount()}/${stTotal()}`; }
 function stampUi() {
   const b = document.getElementById("stampBtn"); if (b) b.textContent = stampLabel();
