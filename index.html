@@ -1906,7 +1906,8 @@ async function statsInit(u) {
   for (const k in ST.local) clicks[k] = (clicks[k] || 0) + ST.local[k];
   days[today()] = true;
   const vote = old && VOTE_KEYS().includes(old.vote) && old.voteRound === VOTE_ROUND ? { vote: old.vote, voteAt: num0(old.voteAt), voteRound: VOTE_ROUND } : {};
-  ST.mine = { ...vote, statsRound: STATS_ROUND, clicks, days, peak: Math.max(num0(cur && cur.peak), everyone().length), first: (cur && /^\d{4}-\d\d-\d\d$/.test(cur.first) ? cur.first : today()), last: today() };
+  const st = stampsMerge(old && old.stamps);
+  ST.mine = { ...vote, ...(Object.keys(st).length ? { stamps: st } : {}), statsRound: STATS_ROUND, clicks, days, peak: Math.max(num0(cur && cur.peak), everyone().length), first: (cur && /^\d{4}-\d\d-\d\d$/.test(cur.first) ? cur.first : today()), last: today() };
   queueSave();
 }
 function totals() {
@@ -2097,13 +2098,27 @@ XM.init();
 
 /* ---------------- stamp rally: stay on a school for a moment to collect its stamp; all of them earn a certificate ---------------- */
 const STAMP = {
-  zh: { btn: "集章", title: "集章護照", sub: "拜訪每所學校，集滿全部蓋章", note: "打開學校視窗並停留 3 秒就會蓋章。點一張卡片可以直接前往那所學校。", got: "已蓋章", none: "尚未拜訪", total: "已集 {n} / {t} 章", done: "🎉 全部集滿！", certT: "🏅 恭喜成為策展島小導遊", certP: "你已拜訪全部 {t} 所學校，可以下載專屬證書。", dl: "下載證書", reset: "重新開始", ask: "確定要清除所有蓋章重新開始嗎？", toast: "🎫 蓋章！{s}（{n}/{t}）", half: "🎉 已集一半了，繼續加油！", full: "🏅 全部集滿！快去領取證書", certTitle: "策展島 小導遊證書", certLine: "已完成全部 {t} 所夥伴學校集章", certFor: "頒發給", certFile: "策展島集章證書.png", guest: "訪客", site: "新南向數位共學跨境合作計畫" },
-  en: { btn: "Stamps", title: "Stamp rally", sub: "Visit every school and collect all the stamps", note: "Open a school and stay for 3 seconds to get its stamp. Tap a card to go to that school.", got: "Stamped", none: "Not yet", total: "{n} / {t} stamps", done: "🎉 All collected!", certT: "🏅 You are now a Showcase Island guide", certP: "You visited all {t} schools. Download your certificate.", dl: "Download certificate", reset: "Start over", ask: "Clear all stamps and start over?", toast: "🎫 Stamped! {s} ({n}/{t})", half: "🎉 Halfway there, keep going!", full: "🏅 All stamps collected! Get your certificate", certTitle: "Showcase Island Guide Certificate", certLine: "Collected all {t} partner-school stamps", certFor: "Awarded to", certFile: "showcase-island-certificate.png", guest: "Guest", site: "New Southbound Cross-Border Digital Co-Learning Project" },
-  th: { btn: "สะสมตราประทับ", title: "สมุดตราประทับ", sub: "เยี่ยมชมทุกมหาวิทยาลัยเพื่อสะสมตราประทับให้ครบ", note: "เปิดหน้าต่างมหาวิทยาลัยแล้วอยู่ 3 วินาทีเพื่อรับตราประทับ แตะการ์ดเพื่อไปยังมหาวิทยาลัยนั้น", got: "ได้รับแล้ว", none: "ยังไม่ได้เยี่ยม", total: "สะสมแล้ว {n} / {t}", done: "🎉 ครบทุกตรา!", certT: "🏅 ยินดีด้วย คุณเป็นไกด์เกาะนิทรรศการ", certP: "คุณเยี่ยมชมครบทั้ง {t} แห่งแล้ว ดาวน์โหลดเกียรติบัตรได้เลย", dl: "ดาวน์โหลดเกียรติบัตร", reset: "เริ่มใหม่", ask: "ล้างตราประทับทั้งหมดและเริ่มใหม่หรือไม่", toast: "🎫 ได้ตราประทับ! {s} ({n}/{t})", half: "🎉 ครึ่งทางแล้ว สู้ต่อ!", full: "🏅 ครบทุกตรา! รับเกียรติบัตรเลย", certTitle: "เกียรติบัตรไกด์เกาะนิทรรศการ", certLine: "สะสมตราประทับครบทั้ง {t} มหาวิทยาลัยพันธมิตร", certFor: "มอบให้", certFile: "showcase-island-certificate.png", guest: "ผู้เยี่ยมชม", site: "โครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดน" },
+  zh: { btn: "集章", title: "集章護照", sub: "拜訪每所學校，集滿全部蓋章", note: "打開學校視窗並停留 3 秒就會蓋章。點一張卡片可以直接前往那所學校。", got: "已蓋章", none: "尚未拜訪", total: "已集 {n} / {t} 章", done: "🎉 全部集滿！", certT: "🏅 恭喜成為策展島小導遊", certP: "你已拜訪全部 {t} 所學校，可以下載專屬證書。", dl: "下載證書", reset: "重新開始", ask: "確定要清除所有蓋章重新開始嗎？", toast: "🎫 蓋章！{s}（{n}/{t}）", half: "🎉 已集一半了，繼續加油！", full: "🏅 全部集滿！快去領取證書", certTitle: "策展島 小導遊證書", certLine: "已完成全部 {t} 所夥伴學校集章", certFor: "頒發給", certFile: "策展島集章證書.png", crowd: "🌟 已有 {done} 位訪客集滿全部蓋章，{going} 位正在集章中", guest: "訪客", site: "新南向數位共學跨境合作計畫" },
+  en: { btn: "Stamps", title: "Stamp rally", sub: "Visit every school and collect all the stamps", note: "Open a school and stay for 3 seconds to get its stamp. Tap a card to go to that school.", got: "Stamped", none: "Not yet", total: "{n} / {t} stamps", done: "🎉 All collected!", certT: "🏅 You are now a Showcase Island guide", certP: "You visited all {t} schools. Download your certificate.", dl: "Download certificate", reset: "Start over", ask: "Clear all stamps and start over?", toast: "🎫 Stamped! {s} ({n}/{t})", half: "🎉 Halfway there, keep going!", full: "🏅 All stamps collected! Get your certificate", certTitle: "Showcase Island Guide Certificate", certLine: "Collected all {t} partner-school stamps", certFor: "Awarded to", certFile: "showcase-island-certificate.png", crowd: "🌟 {done} visitors have collected every stamp, {going} are still collecting", guest: "Guest", site: "New Southbound Cross-Border Digital Co-Learning Project" },
+  th: { btn: "สะสมตราประทับ", title: "สมุดตราประทับ", sub: "เยี่ยมชมทุกมหาวิทยาลัยเพื่อสะสมตราประทับให้ครบ", note: "เปิดหน้าต่างมหาวิทยาลัยแล้วอยู่ 3 วินาทีเพื่อรับตราประทับ แตะการ์ดเพื่อไปยังมหาวิทยาลัยนั้น", got: "ได้รับแล้ว", none: "ยังไม่ได้เยี่ยม", total: "สะสมแล้ว {n} / {t}", done: "🎉 ครบทุกตรา!", certT: "🏅 ยินดีด้วย คุณเป็นไกด์เกาะนิทรรศการ", certP: "คุณเยี่ยมชมครบทั้ง {t} แห่งแล้ว ดาวน์โหลดเกียรติบัตรได้เลย", dl: "ดาวน์โหลดเกียรติบัตร", reset: "เริ่มใหม่", ask: "ล้างตราประทับทั้งหมดและเริ่มใหม่หรือไม่", toast: "🎫 ได้ตราประทับ! {s} ({n}/{t})", half: "🎉 ครึ่งทางแล้ว สู้ต่อ!", full: "🏅 ครบทุกตรา! รับเกียรติบัตรเลย", certTitle: "เกียรติบัตรไกด์เกาะนิทรรศการ", certLine: "สะสมตราประทับครบทั้ง {t} มหาวิทยาลัยพันธมิตร", certFor: "มอบให้", certFile: "showcase-island-certificate.png", crowd: "🌟 มีผู้สะสมครบทุกตรา {done} คน และกำลังสะสม {going} คน", guest: "ผู้เยี่ยมชม", site: "โครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดน" },
 };
 const stL = () => STAMP[(window.I18N && I18N.lang) || "zh"] || STAMP.zh, fmt = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
 let stamps = {};
 try { stamps = JSON.parse(localStorage.getItem("nsb-stamps") || "{}") || {}; } catch { stamps = {}; }
+// stamps are kept in the visitor's own visits/<id> record too, and survive a visit-stats reset
+function stampsMerge(remote) {
+  const ok = new Set(stIdx().map((i) => place(i).key)), out = {};
+  for (const src of [remote, stamps]) if (src && typeof src === "object") for (const k in src) if (ok.has(k) && /^\d{4}-\d\d-\d\d$/.test(src[k]) && (!out[k] || src[k] < out[k])) out[k] = src[k];
+  stamps = out; try { localStorage.setItem("nsb-stamps", JSON.stringify(out)); } catch {}
+  stampUi(); if (document.getElementById("stampDlg").open) renderStamps();
+  return out;
+}
+function stampStats() {
+  let done = 0, going = 0; const need = stTotal(), docs = Object.entries(ST.all || {});
+  if (ST.uid && ST.mine) { const i = docs.findIndex(([id]) => id === ST.uid); if (i >= 0) docs[i] = [ST.uid, ST.mine]; else docs.push([ST.uid, ST.mine]); }
+  for (const [, d] of docs) { const n = d && d.stamps && typeof d.stamps === "object" ? Object.keys(d.stamps).length : 0; if (n >= need) done++; else if (n > 0) going++; }
+  return { done, going };
+}
 const stIdx = () => [...Array(FI0).keys(), ...OS.map((_, i) => OI0 + i)], stTotal = () => stIdx().length, stCount = () => stIdx().filter((i) => stamps[place(i).key]).length;
 function stampLabel() { return `🎫 ${stL().btn} ${stCount()}/${stTotal()}`; }
 function stampUi() {
@@ -2125,6 +2140,7 @@ function stampAdd(k) {
   stamps[key] = new Date().toISOString().slice(0, 10);
   try { localStorage.setItem("nsb-stamps", JSON.stringify(stamps)); } catch {}
   const L = stL(), n = stCount(), t = stTotal();
+  if (ST.mine) { ST.mine.stamps = { ...(ST.mine.stamps || {}), [key]: stamps[key] }; queueSave(); }
   stampUi(); if (document.getElementById("stampDlg").open) renderStamps();
   if (n === t) { toast(L.full); confetti(); }
   else if (n === Math.ceil(t / 2)) { toast(L.half); }
@@ -2153,7 +2169,7 @@ function renderStamps() {
     cards.push(`<button class="sc${got ? " on" : ""}" data-sk="${i}" style="--c:${esc(pl.color || "#ff6f9d")}">${pic}<b>${esc(pl.short || pl.name)}</b><small>${got ? esc(got) : L.none}</small><span class="seal">${L.got}</span></button>`);
   }
   $("#spT").textContent = L.title; $("#spSub").textContent = L.sub;
-  $("#spPane").innerHTML = `<div><b>${n === t ? L.done : fmt(L.total, { n, t })}</b></div><div class="sbar"><i style="width:${Math.round(n / t * 100)}%"></i></div><p class="snote">${L.note}</p>
+  $("#spPane").innerHTML = `<div><b>${n === t ? L.done : fmt(L.total, { n, t })}</b></div><div class="sbar"><i style="width:${Math.round(n / t * 100)}%"></i></div><p class="snote">${L.note}</p>${(() => { const q = stampStats(); return q.done + q.going ? `<p class="snote">${fmt(L.crowd, q)}</p>` : ""; })()}
     ${n === t ? `<div class="cert"><h3>${L.certT}</h3><p>${fmt(L.certP, { t })}</p><button class="btn" id="spCert">${L.dl}</button></div>` : ""}
     <div class="sgrid">${cards.join("")}</div><div class="sfoot"><span class="grow"></span><button class="btn ghost" id="spReset">${L.reset}</button></div>`;
 }
@@ -2166,7 +2182,7 @@ function initStamps() {
     const sc = e.target.closest("[data-sk]");
     if (sc) { d.close(); openSchool(+sc.dataset.sk); return; }
     if (e.target.id === "spCert") { const a = document.createElement("a"); a.href = certPng(); a.download = stL().certFile; document.body.appendChild(a); a.click(); a.remove(); }
-    if (e.target.id === "spReset" && confirm(stL().ask)) { stamps = {}; try { localStorage.removeItem("nsb-stamps"); } catch {} stampUi(); renderStamps(); }
+    if (e.target.id === "spReset" && confirm(stL().ask)) { stamps = {}; try { localStorage.removeItem("nsb-stamps"); } catch {} if (ST.mine) { delete ST.mine.stamps; queueSave(); } stampUi(); renderStamps(); }
   });
   addEventListener("nsb-lang", () => { stampUi(); if (d.open) renderStamps(); });
   new MutationObserver(stampUi).observe(document.getElementById("regions"), { childList: true });
