@@ -620,6 +620,19 @@ textarea{min-height:200px;resize:vertical}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
+.emb .chint{font-size:12px;margin-top:2px;opacity:.75}
+.coinw{position:relative;width:96px;height:96px;perspective:520px;flex:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.coinw.g{cursor:grabbing}
+.coinw::after{content:"";position:absolute;left:14%;right:14%;bottom:-10px;height:12px;border-radius:50%;background:radial-gradient(closest-side,rgba(120,80,140,.28),transparent);pointer-events:none}
+.cn3{position:relative;width:96px;height:96px;transform-style:preserve-3d;transform:rotateX(var(--rx,6deg)) rotateY(var(--ry,-20deg))}
+.cn3 .ed,.cn3 .cf{position:absolute;inset:0;border-radius:50%}
+.cn3 .ed{background:var(--c);background-image:linear-gradient(90deg,rgba(0,0,0,.22),rgba(255,255,255,.28),rgba(0,0,0,.22))}
+.cn3 .cf{background:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:inset 0 0 0 4px var(--c)}
+.cn3 .cf.fr{transform:translateZ(6px)}.cn3 .cf.bk{transform:rotateY(180deg) translateZ(6px)}
+.emb .cn3 .cf img{width:84%;height:84%;margin:8%;border-radius:50%;box-shadow:none;background:transparent;display:block;pointer-events:none}
+.cn3 .cf::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.7) 50%,transparent 62%);background-size:300% 100%;background-position:var(--gl,50%) 0;mix-blend-mode:soft-light}
+@keyframes dlg3d{from{opacity:0;transform:perspective(1100px) translateY(70px) rotateX(20deg) scale(.86)}to{opacity:1;transform:none}}
+#dlg[open]{transform-origin:50% 100%;animation:dlg3d .6s cubic-bezier(.2,.9,.3,1) both}
+@media (prefers-reduced-motion:reduce){#dlg[open]{animation:none}}
 .emb b{font-size:20px;font-weight:400}
 .news{display:grid;gap:14px}
 .news article{background:var(--soft);border-radius:18px;padding:16px 18px}
@@ -2415,6 +2428,28 @@ function initWall() {
 }
 initWall();
 
+
+/* ---------------- 3D emblem coin in the school window: drag to spin, glints as it turns ---------------- */
+const coinSt = { ry: -20, rx: 6, vy: 24, drag: false, px: 0, py: 0, last: 0 };
+let coinRaf = 0;
+function coinInit() {
+  const w = document.querySelector(".coinw"); if (!w) return;
+  coinSt.ry = -20; coinSt.rx = 6; coinSt.vy = reduce ? 0 : 60;
+  w.onpointerdown = (e) => { coinSt.drag = true; coinSt.px = e.clientX; coinSt.py = e.clientY; coinSt.vy = 0; try { w.setPointerCapture(e.pointerId); } catch {} w.classList.add("g"); };
+  w.onpointermove = (e) => { if (!coinSt.drag) return; const dx = e.clientX - coinSt.px, dy = e.clientY - coinSt.py; coinSt.px = e.clientX; coinSt.py = e.clientY; coinSt.ry += dx * .9; coinSt.rx = Math.max(-55, Math.min(55, coinSt.rx - dy * .6)); coinSt.vy = dx * 5; };
+  const up = () => { coinSt.drag = false; w.classList.remove("g"); }; w.onpointerup = up; w.onpointercancel = up;
+  if (coinRaf) return;
+  coinSt.last = performance.now();
+  const tick = (now) => {
+    const c = document.querySelector(".cn3"); if (!c) { coinRaf = 0; return; }
+    const dt = Math.min(.05, (now - coinSt.last) / 1000); coinSt.last = now;
+    if (!coinSt.drag) { coinSt.ry += coinSt.vy * dt; coinSt.vy += ((reduce ? 0 : 26) - coinSt.vy) * Math.min(1, dt * 1.4); coinSt.rx += (6 - coinSt.rx) * Math.min(1, dt * 2.5); }
+    c.style.setProperty("--ry", coinSt.ry.toFixed(1) + "deg"); c.style.setProperty("--rx", coinSt.rx.toFixed(1) + "deg"); c.style.setProperty("--gl", (((coinSt.ry % 360) + 360) % 360 / 360 * 100).toFixed(1) + "%");
+    coinRaf = requestAnimationFrame(tick);
+  };
+  coinRaf = requestAnimationFrame(tick);
+}
+
 /* ---------------- project office airship ---------------- */
 function shipSvg() {
   // cute blimp, nose toward +x; the envelope carries the office's name
@@ -2920,9 +2955,10 @@ function renderDlg() {
     const text = typeof r.intro === "string" && r.intro.trim() ? r.intro : p.intro;
     const facts = p.foreign ? [["國家", p.short], ["主要城市", p.city], ["航線", "桃園—" + p.city]] : [["創校", p.founded], ["所在地", p.city], ["區域", regName(p)]];
     const emb = EMBLEMS[p.key];
-    pane.innerHTML = `${emb ? `<div class="emb"><img src="${esc(emb)}" width="320" height="320" alt="${esc(p.name)}校徽"><div><small>校徽</small><b>${esc(p.name)}</b></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
+    pane.innerHTML = `${emb ? `<div class="emb"><div class="coinw" role="img" aria-label="${esc(p.name)}校徽（可拖曳旋轉）" style="--c:${p.color}"><div class="cn3">${[...Array(11)].map((_, i) => `<i class="ed" aria-hidden="true" style="transform:translateZ(${i - 5}px)"></i>`).join("")}<span class="cf fr"><img src="${esc(emb)}" width="320" height="320" alt=""></span><span class="cf bk"><img src="${esc(emb)}" width="320" height="320" alt=""></span></div></div><div><small>校徽</small><b>${esc(p.name)}</b><small class="chint">可拖曳旋轉</small></div></div>` : ""}<div class="facts">${facts.map(([a, b]) => `<div><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>
       ${approvedHtml(p.key)}<div id="introView">${INTRO_EN[p.key] ? `<div class="lang" role="group" aria-label="語言 Language"><button data-lang="zh" aria-pressed="${state.lang !== "en"}">中文</button><button data-lang="en" aria-pressed="${state.lang === "en"}">English</button></div>` : ""}<p class="intro"${INTRO_EN[p.key] && state.lang === "en" ? ' lang="en"' : ""}>${introHtml(INTRO_EN[p.key] && state.lang === "en" ? INTRO_EN[p.key] : text)}</p>${r.intro || p.foreign || p.intro.length > 120 ? "" : '<p class="note">基本資料，詳細介紹請見學校官網。</p>'}</div>
       <div class="tools">${p.site ? `<a class="btn ghost" href="${esc(p.site)}" target="_blank" rel="noopener">學校官網 ↗</a>` : ""}${p.i < FI0 ? `<button class="btn ghost" data-wallk="${esc(p.key)}">${wallLabel()}</button>` : ""}${ed ? '<button class="btn ghost" data-act="editIntro">編輯簡介</button>' : ""}</div>${p.i >= OI0 ? "" : photosHtml(p)}${status}`;
+    coinInit();
   } else if (state.tab === "news") {
     pane.innerHTML = `<div class="news">${(NEWS[p.key] || []).map((n) => `<article>
       <div class="nmeta">${n.date ? `<span>${esc(n.date)}</span>` : ""}<span>${esc(n.source)}</span></div>
