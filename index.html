@@ -536,6 +536,26 @@ textarea{min-height:200px;resize:vertical}
 .appr{background:#fff6fa;border:2px solid #ffd3e2;border-radius:16px;padding:12px 16px;margin:0 0 16px}
 .appr h3{margin:0 0 6px;font-size:16px;color:var(--accent)}.appr h4{margin:10px 0 4px;font-size:14px;color:#2b2038}
 .appr ul{margin:0;padding-left:20px}.appr li{margin:2px 0;font-size:15px;line-height:1.5;color:#2b2038;font-weight:500}
+
+/* stamp rally */
+#stampDlg{width:min(900px,94vw);height:auto;max-height:90vh}#stampDlg .pane{overflow:auto}
+.sbar{height:12px;border-radius:99px;background:#f3e3ec;overflow:hidden;margin:6px 0 4px}.sbar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff9bc0,#ff6f9d);transition:width .6s}
+.snote{margin:4px 0 14px;font-size:14px;color:var(--mute)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sc{position:relative;border:2px dashed #e5cddb;border-radius:18px;padding:14px 10px 12px;text-align:center;background:#fffafd;cursor:pointer;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:6px;min-height:150px}
+.sc img,.sc .em{width:54px;height:54px;border-radius:50%;object-fit:contain;background:#fff;filter:grayscale(1);opacity:.45;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;color:#fff}
+.sc b{font-size:14.5px;line-height:1.3}.sc small{font-size:12px;color:var(--mute)}
+.sc.on{border:2px solid var(--c,#ff6f9d);border-style:solid;background:#fff}.sc.on img,.sc.on .em{filter:none;opacity:1}
+.sc .seal{display:none;position:absolute;right:6px;top:6px;width:50px;height:50px;border-radius:50%;border:3px solid #e2406f;color:#e2406f;font-size:12px;font-weight:800;line-height:1.1;align-items:center;justify-content:center;text-align:center;transform:rotate(-14deg);background:rgba(255,255,255,.7)}
+.sc.on .seal{display:flex;animation:sealIn .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sealIn{from{transform:rotate(-14deg) scale(2.2);opacity:0}to{transform:rotate(-14deg) scale(1);opacity:1}}
+.sfoot{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.sfoot .grow{flex:1}
+.cert{margin:14px 0 16px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#fff4d6,#ffe0ec);border:2px solid #ffcf6b;text-align:center}
+.cert h3{margin:0 0 4px;font-size:18px}.cert p{margin:0 0 10px;font-size:14px}
+.conf{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}.conf span{position:absolute;top:-30px;font-size:26px;animation:confFall linear forwards}
+@keyframes confFall{to{transform:translateY(110vh) rotate(540deg)}}
+.lb.stamped::after{content:"✓";position:absolute;right:-4px;top:-6px;width:18px;height:18px;border-radius:50%;background:#e2406f;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
 .emb{display:flex;align-items:center;gap:16px;margin-bottom:14px}
 .emb img{width:96px;height:96px;border-radius:50%;background:#fff;box-shadow:0 4px 12px rgba(150,100,170,.2);flex:none}
 .emb small{display:block;color:var(--mute);font-size:13px}
@@ -650,6 +670,10 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <dialog id="statsDlg" aria-labelledby="stT">
   <div class="dh"><span class="dot" style="background:var(--accent)"></span><div><h2 id="stT">瀏覽統計</h2><p id="stSub">線上人數與各校點擊次數</p></div><button class="x" id="stX" aria-label="關閉">✕</button></div>
   <div class="pane" id="stPane"></div>
+</dialog>
+<dialog id="stampDlg" aria-labelledby="spT">
+  <div class="dh"><span class="dot" style="background:#e2406f"></span><div><h2 id="spT"></h2><p id="spSub"></p></div><button class="x" id="spX" aria-label="關閉">✕</button></div>
+  <div class="pane" id="spPane"></div>
 </dialog>
 <dialog id="voteDlg" aria-labelledby="vtT">
   <div class="dh"><span class="dot" style="background:#f2b705"></span><div><h2 id="vtT">最佳策展票選</h2><p id="vtSub">11 所夥伴學校・一人一票</p></div><button class="x" id="vtX" aria-label="關閉">✕</button></div>
@@ -1077,7 +1101,7 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
       <button class="rga" data-r="">🌏 全部地圖</button>
       <p class="rgh">臺灣夥伴學校</p>${Object.entries(REG).map(([k, [n, c]]) => regItem(k, n, c, counts[k] || 0, pins.filter((p) => p.reg === k))).join("")}
       <p class="rgh">海外合作大學</p>${FC.map((f) => regItem(f.reg, esc(f.short), f.color, OS.filter((o) => o.c === f.key).length, OS.filter((o) => o.c === f.key))).join("")}
-    </div></div>` + `<p class="rgh mOnly">功能</p><button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
+    </div></div>` + `<p class="rgh mOnly">功能</p><button class="walk" id="walkBtn" aria-pressed="true">示意車流</button><button class="stat" id="helpBtn">📖 使用說明</button><button class="stat" id="stampBtn">${stampLabel()}</button><button class="stat" id="voteBtn">🏆 最佳策展票選</button><button class="stat" id="statBtn">瀏覽統計</button><button class="stat" id="panoBtn">360° 環景</button>`;
   requestAnimationFrame(() => layout()); // re-measure once i18n.js has translated the labels
   bind();
   setVB(targetVB());
@@ -1201,7 +1225,7 @@ function openSchool(k) {
   bump(place(k).key);
   const p = place(k);
   state.school = k;
-  const show = () => { if (state.school !== k) return; state.tab = "intro"; state.vid = 0; state.pst = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); };
+  const show = () => { if (state.school !== k) return; state.tab = "intro"; state.vid = 0; state.pst = 0; renderDlg(); if (!dlg.open) dlg.showModal(); setVisiting(true); stampSoon(k); };
   if (isAbroad(meS.at) && meS.entered && !sameCountry(meS.at, k)) { if (dlg.open) dlg.close(); state.school = k; zoom(innerWidth >= 900 ? null : p.reg); goTo(k, () => { if (state.zoom !== p.reg) zoom(p.reg, show); else show(); }); return; }
   if (state.zoom !== p.reg) zoom(p.reg); else apply();
   goTo(k, show);
@@ -1239,7 +1263,7 @@ function bind() {
     if (b.id === "regBtn") { regMenu($("#regMenu").hidden); return; }
     if (b.dataset.open != null) { regMenu(false); openSchool(+b.dataset.open); return; }
     if (b.closest("#regMenu")) { regMenu(false); state.school = null; const r = b.dataset.r || null; zoom(r && state.zoom === r ? null : r); return; }
-    if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
+    if (b.id === "walkBtn") { toggleWalk(); return; } if (b.id === "helpBtn") { openHelp(); return; } if (b.id === "statBtn") { openStats(); return; } if (b.id === "voteBtn") { openVote(); return; } if (b.id === "stampBtn") { openStamps(); return; } if (b.id === "panoBtn") { openPano(); return; } state.school = null; zoom(state.zoom === b.dataset.r ? null : b.dataset.r); });
   $("#back").onclick = () => { state.school = null; zoom(null); if (!SHIP.tour) shipHomeFly(); };
   $("#dx").onclick = () => dlg.close();
   $("#stX").onclick = () => $("#statsDlg").close();
@@ -2069,6 +2093,86 @@ const XM = (() => {
   return { init };
 })();
 XM.init();
+
+
+/* ---------------- stamp rally: stay on a school for a moment to collect its stamp; all of them earn a certificate ---------------- */
+const STAMP = {
+  zh: { btn: "集章", title: "集章護照", sub: "拜訪每所學校，集滿全部蓋章", note: "打開學校視窗並停留 3 秒就會蓋章。點一張卡片可以直接前往那所學校。", got: "已蓋章", none: "尚未拜訪", total: "已集 {n} / {t} 章", done: "🎉 全部集滿！", certT: "🏅 恭喜成為策展島小導遊", certP: "你已拜訪全部 {t} 所學校，可以下載專屬證書。", dl: "下載證書", reset: "重新開始", ask: "確定要清除所有蓋章重新開始嗎？", toast: "🎫 蓋章！{s}（{n}/{t}）", half: "🎉 已集一半了，繼續加油！", full: "🏅 全部集滿！快去領取證書", certTitle: "策展島 小導遊證書", certLine: "已完成全部 {t} 所夥伴學校集章", certFor: "頒發給", certFile: "策展島集章證書.png", guest: "訪客", site: "新南向數位共學跨境合作計畫" },
+  en: { btn: "Stamps", title: "Stamp rally", sub: "Visit every school and collect all the stamps", note: "Open a school and stay for 3 seconds to get its stamp. Tap a card to go to that school.", got: "Stamped", none: "Not yet", total: "{n} / {t} stamps", done: "🎉 All collected!", certT: "🏅 You are now a Showcase Island guide", certP: "You visited all {t} schools. Download your certificate.", dl: "Download certificate", reset: "Start over", ask: "Clear all stamps and start over?", toast: "🎫 Stamped! {s} ({n}/{t})", half: "🎉 Halfway there, keep going!", full: "🏅 All stamps collected! Get your certificate", certTitle: "Showcase Island Guide Certificate", certLine: "Collected all {t} partner-school stamps", certFor: "Awarded to", certFile: "showcase-island-certificate.png", guest: "Guest", site: "New Southbound Cross-Border Digital Co-Learning Project" },
+  th: { btn: "สะสมตราประทับ", title: "สมุดตราประทับ", sub: "เยี่ยมชมทุกมหาวิทยาลัยเพื่อสะสมตราประทับให้ครบ", note: "เปิดหน้าต่างมหาวิทยาลัยแล้วอยู่ 3 วินาทีเพื่อรับตราประทับ แตะการ์ดเพื่อไปยังมหาวิทยาลัยนั้น", got: "ได้รับแล้ว", none: "ยังไม่ได้เยี่ยม", total: "สะสมแล้ว {n} / {t}", done: "🎉 ครบทุกตรา!", certT: "🏅 ยินดีด้วย คุณเป็นไกด์เกาะนิทรรศการ", certP: "คุณเยี่ยมชมครบทั้ง {t} แห่งแล้ว ดาวน์โหลดเกียรติบัตรได้เลย", dl: "ดาวน์โหลดเกียรติบัตร", reset: "เริ่มใหม่", ask: "ล้างตราประทับทั้งหมดและเริ่มใหม่หรือไม่", toast: "🎫 ได้ตราประทับ! {s} ({n}/{t})", half: "🎉 ครึ่งทางแล้ว สู้ต่อ!", full: "🏅 ครบทุกตรา! รับเกียรติบัตรเลย", certTitle: "เกียรติบัตรไกด์เกาะนิทรรศการ", certLine: "สะสมตราประทับครบทั้ง {t} มหาวิทยาลัยพันธมิตร", certFor: "มอบให้", certFile: "showcase-island-certificate.png", guest: "ผู้เยี่ยมชม", site: "โครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดน" },
+};
+const stL = () => STAMP[(window.I18N && I18N.lang) || "zh"] || STAMP.zh, fmt = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+let stamps = {};
+try { stamps = JSON.parse(localStorage.getItem("nsb-stamps") || "{}") || {}; } catch { stamps = {}; }
+const stIdx = () => [...Array(FI0).keys(), ...OS.map((_, i) => OI0 + i)], stTotal = () => stIdx().length, stCount = () => stIdx().filter((i) => stamps[place(i).key]).length;
+function stampLabel() { return `🎫 ${stL().btn} ${stCount()}/${stTotal()}`; }
+function stampUi() {
+  const b = document.getElementById("stampBtn"); if (b) b.textContent = stampLabel();
+  document.querySelectorAll(".lb[data-k]").forEach((el) => { const k = +el.dataset.k; el.classList.toggle("stamped", stIdx().includes(k) && !!stamps[place(k).key]); });
+}
+function stampSoon(k) {
+  if (!stIdx().includes(k)) return;
+  clearTimeout(stampSoon.h);
+  stampSoon.h = setTimeout(() => { if (state.school === k && dlg.open) stampAdd(k); }, 3000);
+}
+function confetti() {
+  const c = document.createElement("div"); c.className = "conf";
+  c.innerHTML = Array.from({ length: 44 }, (_, i) => `<span style="left:${Math.random() * 100}%;animation-duration:${2.6 + Math.random() * 2.4}s;animation-delay:${Math.random() * .8}s">${["🎉", "⭐", "🎊", "✨", "🏅"][i % 5]}</span>`).join("");
+  document.body.appendChild(c); setTimeout(() => c.remove(), 6500);
+}
+function stampAdd(k) {
+  const key = place(k).key; if (stamps[key]) return;
+  stamps[key] = new Date().toISOString().slice(0, 10);
+  try { localStorage.setItem("nsb-stamps", JSON.stringify(stamps)); } catch {}
+  const L = stL(), n = stCount(), t = stTotal();
+  stampUi(); if (document.getElementById("stampDlg").open) renderStamps();
+  if (n === t) { toast(L.full); confetti(); }
+  else if (n === Math.ceil(t / 2)) { toast(L.half); }
+  else toast(fmt(L.toast, { s: place(k).short || place(k).name, n, t }));
+}
+function certPng() {
+  const L = stL(), c = document.createElement("canvas"); c.width = 1200; c.height = 800; const g = c.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, 1200, 800); bg.addColorStop(0, "#fff4d6"); bg.addColorStop(1, "#ffd9e6"); g.fillStyle = bg; g.fillRect(0, 0, 1200, 800);
+  g.strokeStyle = "#ff6f9d"; g.lineWidth = 10; g.strokeRect(36, 36, 1128, 728); g.strokeStyle = "#ffcf6b"; g.lineWidth = 4; g.strokeRect(58, 58, 1084, 684);
+  g.textAlign = "center"; g.fillStyle = "#4a3b5c"; const F = '"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+  g.font = "700 30px " + F; g.fillText(L.site, 600, 130);
+  g.font = "800 66px " + F; g.fillStyle = "#e2406f"; g.fillText(L.certTitle, 600, 250);
+  g.font = "500 34px " + F; g.fillStyle = "#4a3b5c"; g.fillText(L.certFor, 600, 345);
+  g.font = "800 80px " + F; g.fillStyle = "#2b2038"; g.fillText((meS.nick || L.guest), 600, 455);
+  g.fillStyle = "#ffcf6b"; g.fillRect(380, 480, 440, 5);
+  g.font = "500 34px " + F; g.fillStyle = "#4a3b5c"; g.fillText(fmt(L.certLine, { t: stTotal() }), 600, 560);
+  g.font = "400 28px " + F; g.fillText(new Date().toISOString().slice(0, 10), 600, 640);
+  g.font = "56px serif"; g.fillText("🏅", 600, 715); g.fillText("🎄", 190, 715); g.fillText("⭐", 1010, 715);
+  return c.toDataURL("image/png");
+}
+function renderStamps() {
+  const L = stL(), n = stCount(), t = stTotal(), cards = [];
+  for (const i of stIdx()) {
+    const pl = place(i), got = stamps[pl.key], em = typeof EMBLEMS !== "undefined" && EMBLEMS[pl.key];
+    const pic = em ? `<img src="${esc(em)}" alt="" loading="lazy">` : `<span class="em" style="background:${esc(pl.color || "#ff9bc0")}">${esc((pl.short || pl.name || "?").slice(0, 1))}</span>`;
+    cards.push(`<button class="sc${got ? " on" : ""}" data-sk="${i}" style="--c:${esc(pl.color || "#ff6f9d")}">${pic}<b>${esc(pl.short || pl.name)}</b><small>${got ? esc(got) : L.none}</small><span class="seal">${L.got}</span></button>`);
+  }
+  $("#spT").textContent = L.title; $("#spSub").textContent = L.sub;
+  $("#spPane").innerHTML = `<div><b>${n === t ? L.done : fmt(L.total, { n, t })}</b></div><div class="sbar"><i style="width:${Math.round(n / t * 100)}%"></i></div><p class="snote">${L.note}</p>
+    ${n === t ? `<div class="cert"><h3>${L.certT}</h3><p>${fmt(L.certP, { t })}</p><button class="btn" id="spCert">${L.dl}</button></div>` : ""}
+    <div class="sgrid">${cards.join("")}</div><div class="sfoot"><span class="grow"></span><button class="btn ghost" id="spReset">${L.reset}</button></div>`;
+}
+function openStamps() { renderStamps(); const d = document.getElementById("stampDlg"); if (!d.open) d.showModal(); }
+function initStamps() {
+  const d = document.getElementById("stampDlg");
+  document.getElementById("spX").onclick = () => d.close();
+  d.addEventListener("click", (e) => {
+    if (e.target === d) { d.close(); return; }
+    const sc = e.target.closest("[data-sk]");
+    if (sc) { d.close(); openSchool(+sc.dataset.sk); return; }
+    if (e.target.id === "spCert") { const a = document.createElement("a"); a.href = certPng(); a.download = stL().certFile; document.body.appendChild(a); a.click(); a.remove(); }
+    if (e.target.id === "spReset" && confirm(stL().ask)) { stamps = {}; try { localStorage.removeItem("nsb-stamps"); } catch {} stampUi(); renderStamps(); }
+  });
+  addEventListener("nsb-lang", () => { stampUi(); if (d.open) renderStamps(); });
+  new MutationObserver(stampUi).observe(document.getElementById("regions"), { childList: true });
+  stampUi();
+}
+initStamps();
 
 /* ---------------- project office airship ---------------- */
 function shipSvg() {
