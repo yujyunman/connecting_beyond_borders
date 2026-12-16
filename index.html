@@ -285,7 +285,7 @@ body.s-winter .cn{fill:#9fcbb5}body.s-winter .cn.lt{fill:#e4eef0}body.s-winter .
 #season .snow.fl>b{width:auto;height:auto;background:none;box-shadow:none;color:#fff;font-size:calc(var(--z) * 2.4);line-height:1;text-shadow:0 0 4px #cfe9ff}
 #season .rain{top:-20vh}
 #season .rain>b{width:1.6px;height:var(--z);border-radius:2px;background:linear-gradient(rgba(255,255,255,0),rgba(235,245,255,.85));transform:rotate(12deg);animation:none}
-#musicChip{cursor:pointer}body:not(.xmas) #musicChip{display:none}#musicChip[aria-pressed=true] .ic{animation:muBob .8s ease-in-out infinite alternate}@keyframes muBob{to{transform:translateY(-3px) rotate(12deg)}}
+#musicChip{cursor:pointer}#musicChip[aria-pressed=true] .ic{animation:muBob .8s ease-in-out infinite alternate}@keyframes muBob{to{transform:translateY(-3px) rotate(12deg)}}
 body.xmas #seasonChip{border-color:#ff7a8a}
 #season .xl{position:absolute;width:9px;height:12px;margin-left:-4px;border-radius:50% 50% 55% 55%;background:var(--c);box-shadow:0 0 8px 3px var(--c);animation:xtw 1.6s ease-in-out var(--dl) infinite alternate}
 #season .xl::before{content:"";position:absolute;left:2px;top:-4px;width:5px;height:4px;background:#3d4a3a;border-radius:1px}
@@ -565,7 +565,7 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <div id="sky" aria-hidden="true"><span class="moon"></span></div>
 <div id="season" aria-hidden="true"></div>
 <div id="envChips"><button id="seasonChip" title="依台灣日期與台北即時天氣變化，點一下可預覽"><span class="ic" id="seaIc">🌸</span><span id="seaTx">春天</span><small id="seaTm"></small></button>
-<button id="musicChip" aria-pressed="false" title="播放或關閉聖誕背景音樂"><span class="ic">🎵</span><span id="muTx">聖誕音樂</span><small id="muSt">關</small></button>
+<button id="musicChip" aria-pressed="false" title="播放或關閉背景音樂"><span class="ic">🎵</span><span id="muTx">聖誕音樂</span><small id="muSt">關</small></button>
 <button id="clockChip" title="點一下可預覽不同時段"><span class="ic" id="clockIc">☀️</span><span id="clockTx">白天</span><small id="clockTm"></small></button></div>
 <svg id="map" role="img" aria-label="新南向數位共學跨境合作計畫：11 所夥伴學校在台灣的位置" preserveAspectRatio="xMidYMid meet"></svg>
 <svg id="lines" aria-hidden="true"></svg>
@@ -1984,12 +1984,24 @@ function openVote() { votePick = ""; renderVote(); const d = $("#voteDlg"); if (
 
 /* ---------------- Christmas background music (synthesised music box, public-domain tunes) ---------------- */
 const XM = (() => {
-  const N = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, "F#4": 369.99, G4: 392, A4: 440, B4: 493.88, C5: 523.25 };
-  const parse = (str) => str.trim().split(/\s+/).map((t) => { const [n, d] = t.split(":"); return [N[n] || 0, +d]; });
-  const TUNES = [
+  const SEMI = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const nf = (n) => { const m = /^([A-G])(#?)(\d)$/.exec(n); return m ? 440 * Math.pow(2, (SEMI[m[1]] + (m[2] ? 1 : 0) + (+m[3] - 4) * 12 - 9) / 12) : 0; };
+  const parse = (str) => str.trim().split(/\s+/).map((t) => { const [n, d] = t.split(":"); return [nf(n), +d]; });
+  // Saturday and Sunday: Christmas carols. Monday to Friday: a different public-domain piece each day.
+  const XMAS = [
     parse("E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1.5 F4:.5 F4:1 E4:1 E4:1 E4:.5 E4:.5 E4:1 D4:1 D4:1 E4:1 D4:2 G4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:2 E4:1 G4:1 C4:1.5 D4:.5 E4:4 F4:1 F4:1 F4:1 F4:1 F4:1 E4:1 E4:1 E4:1 E4:1 G4:1 G4:1 F4:1 D4:1 C4:4"),
     parse("D4:1 G4:1 G4:.5 A4:.5 G4:.5 F#4:.5 E4:1 E4:1 E4:1 A4:1 A4:.5 B4:.5 A4:.5 G4:.5 F#4:1 D4:1 D4:1 B4:1 B4:.5 C5:.5 B4:.5 A4:.5 G4:1 E4:1 D4:.5 D4:.5 E4:1 A4:1 F#4:1 G4:3"),
   ];
+  const WEEK = {
+    1: { name: "歡樂頌", t: parse("E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 E4:1.5 D4:.5 D4:2 E4:1 E4:1 F4:1 G4:1 G4:1 F4:1 E4:1 D4:1 C4:1 C4:1 D4:1 E4:1 D4:1.5 C4:.5 C4:2") },
+    2: { name: "給愛麗絲", t: parse("E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 G#4:.5 B4:.5 C5:1.5 E5:.5 D#5:.5 E5:.5 D#5:.5 E5:.5 B4:.5 D5:.5 C5:.5 A4:1.5 C4:.5 E4:.5 A4:.5 B4:1.5 E4:.5 C5:.5 B4:.5 A4:3") },
+    3: { name: "卡農", t: parse("F#5:2 E5:2 D5:2 C#5:2 B4:2 A4:2 B4:2 C#5:2 D5:2 C#5:2 B4:2 A4:2 G4:2 F#4:2 G4:2 E4:2 D5:2 F#5:2 A5:2 A4:2 B4:2 D5:2 C#5:2 A4:2 D4:4") },
+    4: { name: "綠袖子", t: parse("A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:2 A4:1 A4:1.5 G#4:.5 A4:1 B4:2 G#4:1 E4:3 A4:1 C5:2 D5:1 E5:1.5 F5:.5 E5:1 D5:2 B4:1 G4:1.5 A4:.5 B4:1 C5:1 B4:1 A4:1 G#4:1.5 F#4:.5 G#4:1 A4:3") },
+    5: { name: "G 大調小步舞曲", t: parse("D5:1 G4:.5 A4:.5 B4:.5 C5:.5 D5:1 G4:1 G4:1 E5:1 C5:.5 D5:.5 E5:.5 F#5:.5 G5:1 G4:1 G4:1 C5:1 D5:.5 C5:.5 B4:.5 A4:.5 B4:1 C5:.5 B4:.5 A4:.5 G4:.5 F#4:1 G4:.5 A4:.5 B4:.5 G4:.5 B4:3") },
+  };
+  const taiwanDow = () => new Date(Date.now() + (new Date().getTimezoneOffset() + 480) * 60000).getDay();
+  const todays = () => { const d = taiwanDow(); return WEEK[d] ? [WEEK[d]] : XMAS.map((t, k) => ({ name: k ? "We Wish You a Merry Christmas" : "Jingle Bells", t })); };
+  let TUNES = todays();
   let ctx = null, master = null, timer = 0, playing = false, ti = 0, ni = 0, t0 = 0, want = false;
   try { want = localStorage.getItem("nsb-xm") !== "off"; } catch {}
   const BEAT = 0.46;
@@ -2006,9 +2018,9 @@ const XM = (() => {
   function pump() {
     if (!playing) return;
     while (t0 < ctx.currentTime + 0.6) {
-      const tune = TUNES[ti], [f, d] = tune[ni];
+      const tune = TUNES[ti].t, [f, d] = tune[ni];
       note(f, t0, d); t0 += d * BEAT;
-      if (++ni >= tune.length) { ni = 0; ti = (ti + 1) % TUNES.length; t0 += BEAT * 3; }
+      if (++ni >= tune.length) { ni = 0; TUNES = todays(); ti = (ti + 1) % TUNES.length; t0 += BEAT * 3; ui(); }
     }
     timer = setTimeout(pump, 150);
   }
@@ -2042,14 +2054,15 @@ const XM = (() => {
     const b = $("#musicChip"); if (!b) return;
     b.setAttribute("aria-pressed", playing ? "true" : "false");
     $("#muSt").textContent = playing ? "開" : "關";
+    const wk = !!WEEK[taiwanDow()];
+    $("#muTx").textContent = wk ? "背景音樂" : "聖誕音樂";
+    b.title = (playing && TUNES[ti] ? "正在播放：" + TUNES[ti].name + "。" : "") + "點一下播放或關閉背景音樂";
   }
-  const isX = () => document.body.classList.contains("xmas");
   function toggle() { want = !want; try { localStorage.setItem("nsb-xm", want ? "on" : "off"); } catch {} want ? start() : stop(); }
   function init() {
     $("#musicChip").addEventListener("click", toggle);
-    const first = (e) => { if (e.target.closest && e.target.closest("#musicChip")) return; if (want && isX() && !playing) start(); };
+    const first = (e) => { if (e.target.closest && e.target.closest("#musicChip")) return; if (want && !playing) start(); };
     for (const ev of ["click", "touchend", "keydown"]) addEventListener(ev, first, { capture: true }); // iOS only unlocks audio on click/touchend
-    new MutationObserver(() => { if (!isX() && playing) stop(); }).observe(document.body, { attributes: true, attributeFilter: ["class"] });
     document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) { ctx.suspend().catch(() => {}); if (keep) keep.pause(); } else if (playing) { keepAlive(true); ctx.resume(); } });
     ui();
   }
