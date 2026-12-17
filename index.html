@@ -266,7 +266,10 @@ body.night .lbeam{opacity:.9}
 #sky .meteor{position:absolute;width:130px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(255,251,230,0),#fffbe6 85%,#fff);box-shadow:0 0 8px rgba(255,251,230,.8);transform-origin:100% 50%;animation:meteor 1.1s ease-in forwards}
 @keyframes meteor{0%{opacity:0;transform:rotate(var(--a)) translateX(0) scaleX(.3)}15%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateX(var(--d)) scaleX(1)}}
 @media (prefers-reduced-motion:reduce){body.night .lglow{animation:none}#sky .meteor{display:none}}
-#envChips{position:fixed;right:max(2vw,12px);top:calc(max(2.4vh,12px) + 54px);z-index:4;display:flex;flex-direction:row-reverse;gap:6px;align-items:center}
+#envW{position:fixed;right:max(2vw,12px);top:calc(max(2.4vh,12px) + 54px);z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#envBtn{border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 16px 4px 12px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+#envBtn[aria-expanded=true]{border-color:var(--accent)}#envBtn.mu::after{content:"♪";color:var(--accent);font-weight:700}
+#envW #envChips{display:flex;flex-direction:column;align-items:flex-end;gap:6px;animation:rgIn .18s ease}#envW #envChips[hidden]{display:none}
 #clockChip{border:2px solid #fff;background:var(--card);color:var(--ink);border-radius:999px;padding:4px 14px 4px 10px;font:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.14);min-height:36px;display:flex;align-items:center;gap:6px}
 /* seasons (by Taiwan date) and live Taipei weather: falling petals / leaves / snow, fireflies, rain, clouds */
 .cn{transition:fill 2s}
@@ -318,7 +321,7 @@ body.night #season .cl{filter:blur(3px) brightness(.5)}body.dusk #season .cl{fil
 @media (prefers-reduced-motion:reduce){#season .pt,#season .ff,#season .bf,#season .cl,#season .flash{display:none}}
 #clockChip .ic{font-size:18px;line-height:1}
 #clockChip small{color:var(--mute)}
-@media(max-width:700px){#envChips{top:auto;right:auto;left:max(3vw,14px);bottom:calc(var(--rgh,96px) + 18px);flex-direction:column;align-items:flex-start}}
+@media(max-width:700px){#envW{display:none}}
 @media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout,.dolphin{display:none}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
 /* popularity glow: a live heat map of visits and votes */
@@ -384,7 +387,7 @@ html:not([lang^=zh]) .lb.ap .f{display:none}html:not([lang^=zh]) .lb.ap .s{displ
   #mSheet #moreMenu button{width:auto;margin:0;border-radius:999px;min-height:40px;box-shadow:0 1px 4px rgba(0,0,0,.12)}
   #mSheet #regMenu{display:block;position:static;width:auto;max-height:none;overflow:visible;box-shadow:none;border:2px solid var(--soft);padding:6px 8px 8px;animation:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   #mSheet .rg .mOnly{display:block;width:100%;margin:12px 2px 2px;font-size:13px;color:var(--mute);font-weight:700;letter-spacing:.04em}
-  #mSheet #envChips{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px}
+  #mSheet #envChips,#mSheet #envChips[hidden]{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;align-items:center;animation:none}
   #mSheet #rxBar{display:inline-flex;border-color:var(--soft)}#mSheet #rxBar[hidden]{display:none}
   #mSheet #rxBar button{width:48px;height:48px;font-size:24px}
   #mSheet #online{border:2px solid var(--soft);border-radius:16px;max-height:none}
@@ -663,9 +666,9 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 <body>
 <div id="sky" aria-hidden="true"><span class="moon"></span></div>
 <div id="season" aria-hidden="true"></div>
-<div id="envChips"><button id="seasonChip" title="依台灣日期與台北即時天氣變化，點一下可預覽"><span class="ic" id="seaIc">🌸</span><span id="seaTx">春天</span><small id="seaTm"></small></button>
+<div id="envW"><button id="envBtn" aria-expanded="false" aria-controls="envChips" aria-haspopup="true">☰ <span>更多</span></button><div id="envChips" hidden><button id="seasonChip" title="依台灣日期與台北即時天氣變化，點一下可預覽"><span class="ic" id="seaIc">🌸</span><span id="seaTx">春天</span><small id="seaTm"></small></button>
 <button id="musicChip" aria-pressed="false" title="播放或關閉背景音樂"><span class="ic">🎵</span><span id="muTx">聖誕音樂</span><small id="muSt">關</small></button>
-<button id="clockChip" title="點一下可預覽不同時段"><span class="ic" id="clockIc">☀️</span><span id="clockTx">白天</span><small id="clockTm"></small></button></div>
+<button id="clockChip" title="點一下可預覽不同時段"><span class="ic" id="clockIc">☀️</span><span id="clockTx">白天</span><small id="clockTm"></small></button></div></div>
 <svg id="map" role="img" aria-label="新南向數位共學跨境合作計畫：11 所夥伴學校在台灣的位置" preserveAspectRatio="xMidYMid meet"></svg>
 <svg id="lines" aria-hidden="true"></svg>
 <header>
@@ -2909,6 +2912,7 @@ function placeMobile() {
   const m = mobileUI();
   for (const [el, ph] of mHomes) { const tgt = m ? $("#mSlot-" + el.id) : null; if (m && el.parentNode !== tgt) tgt.appendChild(el); else if (!m && el.previousSibling !== ph) ph.after(el); }
   document.body.classList.toggle("mobile-ui", m);
+  if (!m) { const ec = $("#envChips"); if (ec && ec.closest("#envW")) { ec.hidden = true; const eb = $("#envBtn"); if (eb) eb.setAttribute("aria-expanded", "false"); } }
   if (!m) mSheet(false);
   if (typeof layout === "function") layout();
 }
@@ -2928,6 +2932,18 @@ function initMobileMenu() {
   const sync = () => { const n = ($("#onCount").textContent.match(/\d+/) || ["1"])[0]; $("#mOn").textContent = n; };
   new MutationObserver(sync).observe($("#onCount"), { childList: true, characterData: true, subtree: true }); sync();
 }
+
+/* ---------------- top-right: time, season/weather and music live behind one ☰ button ---------------- */
+function initEnvMenu() {
+  const btn = $("#envBtn"), box = $("#envChips"); if (!btn || !box) return;
+  const open = (o) => { box.hidden = !o; btn.setAttribute("aria-expanded", o); };
+  btn.addEventListener("click", () => open(box.hidden));
+  document.addEventListener("pointerdown", (e) => { if (!box.hidden && !mobileUI() && !e.target.closest("#envW")) open(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !box.hidden && !mobileUI()) { open(false); btn.focus(); } });
+  const mu = $("#musicChip"), sync = () => btn.classList.toggle("mu", mu.getAttribute("aria-pressed") === "true");
+  new MutationObserver(sync).observe(mu, { attributes: true, attributeFilter: ["aria-pressed"] }); sync();
+}
+initEnvMenu();
 
 /* ---------------- name gate ---------------- */
 function cleanNick(v) { return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁯﻿]/g, "").trim().slice(0, 16) : ""; }
