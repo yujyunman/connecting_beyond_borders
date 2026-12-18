@@ -1330,6 +1330,7 @@ function apply() {
   layout();
 }
 function openSchool(k) {
+  sfx("pick");
   if (SHIP.tour) stopTour(false);
   bump(place(k).key);
   const p = place(k);
@@ -1611,7 +1612,7 @@ function rideStart(v) {
   cancelAnimationFrame(anim); anim = 0;
   if (SHIP.tour) stopTour(false);
   if (reduce) { const p = v.kind === "t" ? railAt(v.t.s) : [v.w.px, v.w.py], f = fullVB(), w = f[2] * .26, h = w * f[3] / f[2]; flyTo([p[0] - w / 2, p[1] - h / 2, w, h]); return; }
-  ride = { ...v, last: 0 };
+  ride = { ...v, last: 0 }; sfx("ride");
   $("#rideBar").hidden = false; rideBar();
 }
 function rideBar() {
@@ -2305,6 +2306,31 @@ const XM = (() => {
     } catch { playing = false; }
     ui();
   }
+  // soft click sounds in the same music-box voice (sine + a little 2nd / 3rd partial); they follow the music switch
+  const SFX = {
+    pick: [["E5", 0, .5], ["B5", .09, .45]],
+    stamp: [["C5", 0, .6], ["E5", .1, .55], ["G5", .2, .55], ["C6", .32, .7]],
+    full: [["C5", 0, .6], ["E5", .12, .6], ["G5", .24, .6], ["C6", .36, .6], ["E6", .5, .6], ["G6", .64, .8]],
+    send: [["G5", 0, .45], ["D6", .08, .5]],
+    ride: [["C5", 0, .4], ["G5", .08, .4], ["C6", .16, .5]],
+  };
+  function sfx(kind) {
+    const seq = SFX[kind]; if (!want || !seq ) return;
+    try {
+      if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 0.22; master.connect(ctx.destination); }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      const t = ctx.currentTime + 0.02;
+      for (const [n, dt, v] of seq) {
+        const f = nf(n);
+        for (const [m, g, dc] of [[1, .32, .55], [2, .1, .3], [3.01, .035, .18]]) {
+          const o = ctx.createOscillator(), e = ctx.createGain(), a = t + dt, end = a + dc + .1;
+          o.type = "sine"; o.frequency.value = f * m;
+          e.gain.setValueAtTime(0.0001, a); e.gain.exponentialRampToValueAtTime(g * (v || .5) * 2, a + .008); e.gain.exponentialRampToValueAtTime(0.0001, end);
+          o.connect(e); e.connect(master); o.start(a); o.stop(end + .05);
+        }
+      }
+    } catch {}
+  }
   function stop() { playing = false; clearTimeout(timer); keepAlive(false); if (ctx) ctx.suspend().catch(() => {}); ui(); }
   function ui() {
     const b = $("#musicChip"); if (!b) return;
@@ -2322,9 +2348,10 @@ const XM = (() => {
     document.addEventListener("visibilitychange", () => { if (!ctx) return; if (document.hidden) { ctx.suspend().catch(() => {}); if (keep) keep.pause(); } else if (playing) { keepAlive(true); ctx.resume(); } });
     ui();
   }
-  return { init };
+  return { init, sfx };
 })();
 XM.init();
+function sfx(k) { try { XM.sfx(k); } catch {} }
 
 
 /* ---------------- stamp rally: stay on a school for a moment to collect its stamp; all of them earn a certificate ---------------- */
@@ -2372,7 +2399,7 @@ function stampAdd(k) {
   try { localStorage.setItem("nsb-stamps", JSON.stringify(stamps)); } catch {}
   const L = stL(), n = stCount(), t = stTotal();
   if (ST.mine) { ST.mine.stamps = { ...(ST.mine.stamps || {}), [key]: stamps[key] }; queueSave(); }
-  stampUi(); if (document.getElementById("stampDlg").open) renderStamps();
+  stampUi(); if (document.getElementById("stampDlg").open) renderStamps(); sfx(n === t ? "full" : "stamp");
   if (n === t) { toast(L.full); confetti(); }
   else if (n === Math.ceil(t / 2)) { toast(L.half); }
   else toast(fmt(L.toast, { s: place(k).short || place(k).name, n, t }));
@@ -2536,7 +2563,7 @@ function wallPost(text) {
   const m = { k: wallPick, s: wallStk, t, at: Date.now(), n: (meS.nick || "").slice(0, 16), c: meS.color || "#ff6f9d" };
   if (ST.mine) { ST.mine.wall = [m, ...wallClean(ST.mine.wall)].slice(0, WALL_MAX); queueSave(); }
   else { wallLocal = [m, ...wallLocal].slice(0, WALL_MAX); try { localStorage.setItem("nsb-wall", JSON.stringify(wallLocal)); } catch {} }
-  toast(L.sent); renderWall(); return true;
+  toast(L.sent); sfx("send"); renderWall(); return true;
 }
 function openWall(k) { if (k) { wallFilter = k; wallPick = k; } const sd = document.getElementById("dlg"); if (sd && sd.open && k) sd.close(); renderWall(); const d = document.getElementById("wallDlg"); if (!d.open) d.showModal(); }
 function wallBubble() {
