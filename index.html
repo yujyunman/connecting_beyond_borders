@@ -173,6 +173,17 @@ body.pano-on #regions,body.pano-on header,body.pano-on #online{visibility:hidden
 #officeDlg{width:min(780px,94vw);height:auto;max-height:90vh}
 #officeDlg[open]{display:flex;flex-direction:column}
 .ship{cursor:pointer}
+.trn,.wk{pointer-events:all;cursor:pointer}
+#vehTip{position:fixed;z-index:4;transform:translate(-50%,-100%);background:#fff;border:2px solid var(--soft);border-radius:16px;padding:10px 14px;box-shadow:0 8px 22px rgba(120,80,150,.22);font-size:15px;max-width:min(270px,86vw)}
+#vehTip[hidden],#rideBar[hidden]{display:none}
+#rideBar button{white-space:nowrap;flex:none}#rideT{line-height:1.4}
+#vehTip small{color:var(--mute);margin-left:6px}
+#vehTip p{margin:4px 0 9px;line-height:1.5}
+#vehTip .vb{display:flex;gap:8px}
+#vehTip button,#rideBar button{border:2px solid #fff;background:var(--accent);color:#fff;border-radius:999px;padding:4px 14px;font:inherit;font-size:14px;min-height:34px;cursor:pointer;box-shadow:0 3px 9px rgba(255,122,162,.3)}
+#vehTip button.vx{background:#fff;color:var(--mute);border-color:var(--soft);box-shadow:none}
+#rideBar{position:fixed;z-index:5;left:50%;bottom:22px;transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--soft);border-radius:999px;padding:6px 8px 6px 18px;box-shadow:0 8px 22px rgba(120,80,150,.25);font-size:15px;max-width:94vw}
+@media (max-width:700px){#rideBar{bottom:78px;font-size:14px}}
 .shipbob{animation:sbob 3.2s ease-in-out infinite}
 @keyframes sbob{50%{transform:translateY(-4px)}}
 .prop{animation:spin .5s linear infinite;transform-box:fill-box;transform-origin:center}
@@ -719,6 +730,8 @@ dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0}
 </div>
 <div id="tags"></div>
 <div id="rxBar" role="group" aria-label="送出表情" hidden><button type="button" data-rx="0" aria-label="送出愛心">❤️</button><button type="button" data-rx="1" aria-label="送出拍手">👏</button><button type="button" data-rx="2" aria-label="送出慶祝">🎉</button></div>
+<div id="vehTip" hidden></div>
+<div id="rideBar" hidden><span id="rideT"></span><button id="rideX" type="button">下車</button></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <button id="shipTag">計畫辦公室<small>點我</small></button>
 <div id="labels"></div>
@@ -1242,6 +1255,7 @@ function flyTo(v, done) {
   anim = requestAnimationFrame(step);
 }
 function zoom(reg, done) {
+  if (ride) rideStop(false);
   state.zoom = reg;
   document.body.classList.toggle("zoomed", !!reg);
   const zf = fcByReg(reg);
@@ -1350,7 +1364,7 @@ function bind() {
   labels.addEventListener("focusin", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
   labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
-  svg.addEventListener("click", (e) => { if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } if (e.target.closest("[data-iec]")) { openIEC(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("click", (e) => { const vh = e.target.closest(".trn,.wk"); if (vh) { vehClick(vh, e); return; } closeTip(); if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } if (e.target.closest("[data-iec]")) { openIEC(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
   const regMenu = (open) => { const m = $("#regMenu"), b = $("#regBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); };
   const moreMenu = (open) => { const m = $("#moreMenu"), b = $("#moreBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); if (open) regMenu(false); };
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".rgw")) regMenu(false); if (!e.target.closest(".mgw")) moreMenu(false); });
@@ -1377,9 +1391,12 @@ function bind() {
     const ts = [...document.querySelectorAll("#tabs [data-t]:not([hidden])")], i = ts.findIndex((t) => t.dataset.t === state.tab);
     const n = ts[(i + (e.key === "ArrowRight" ? 1 : ts.length - 1)) % ts.length]; state.tab = n.dataset.t; renderDlg(); n.focus();
   });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && SHIP.tour) { stopTour(true); return; } if (e.key === "Escape" && !dlg.open && state.zoom) { state.school = null; zoom(null); } });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && (ride || vtip)) { if (ride) rideStop(true); closeTip(); return; } if (e.key === "Escape" && SHIP.tour) { stopTour(true); return; } if (e.key === "Escape" && !dlg.open && state.zoom) { state.school = null; zoom(null); } });
   $("#ship").addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onShip(); } });
   $("#shipTag").onclick = onShip;
+  $("#vehTip").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v === "board") rideStart(vtip); closeTip(); });
+  $("#rideX").onclick = () => rideStop(true);
+  document.addEventListener("pointerdown", (e) => { if (vtip && !e.target.closest("#vehTip") && !e.target.closest(".trn,.wk")) closeTip(); });
   $("#ofX").onclick = () => $("#officeDlg").close();
   $("#flyX").onclick = () => $("#flyDlg").close();
   $("#flyDlg").addEventListener("click", (e) => { if (e.target.id === "flyDlg") { e.target.close(); return; } const b = e.target.closest("[data-go-fly]"); if (b) { $("#flyDlg").close(); flyAbroad(+b.dataset.goFly); } });
@@ -1529,7 +1546,7 @@ function buildRail(U) {
   }
   const pts = lift(all.concat([all[0]])), cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
-  RAIL = { pts, cum, len: cum[cum.length - 1] };
+  RAIL = { pts, cum, len: cum[cum.length - 1], st: st.map(([i, name]) => [cum[i], name]) };
   const d = "M" + pts.map((q) => q[0].toFixed(1) + " " + q[1].toFixed(1)).join("L") + "Z";
   let o = `<path d="${d}" fill="none" stroke="#8f84a8" stroke-width="3.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f7f3fb" stroke-width="2.6" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#8f84a8" stroke-width="2.6" stroke-dasharray="1 2.6" stroke-linejoin="round"/>`;
   for (const [i, name] of st) { const q = pts[i]; o += `<g><title>${esc(name)}車站</title><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.7" fill="#fff" stroke="#8f84a8" stroke-width="1.2"/><circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="1" fill="#ff7d93"/></g>`; }
@@ -1542,7 +1559,7 @@ function railAt(s) { // position and heading at distance s along the loop
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, b[0] - a[0], b[1] - a[1]];
 }
 function trainCar(g, body, stripe, nose) {
-  g.insertAdjacentHTML("beforeend", `<g class="tc"><ellipse cx="0" cy="1.4" rx="5.6" ry="1.1" fill="rgba(70,45,100,.18)"/><rect x="-5" y="-3.9" width="10" height="4.7" rx="1.6" fill="${body}" stroke="#fff" stroke-width=".8"/><rect x="-5" y="-.7" width="10" height="1.2" fill="${stripe}"/><rect x="-3.7" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/><rect x="-.9" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/><rect x="1.9" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/>${nose ? `<path d="M5 -3.9q2.4.3 2.9 2.5v2.2H5z" fill="${body}" stroke="#fff" stroke-width=".8"/><circle cx="7.2" cy="-.9" r=".7" fill="#ffe27a"/>` : ""}<circle cx="-3" cy=".9" r="1" fill="#6d6280"/><circle cx="3" cy=".9" r="1" fill="#6d6280"/></g>`);
+  g.insertAdjacentHTML("beforeend", `<g class="tc"><rect x="-9" y="-9" width="18" height="14" fill="#000" fill-opacity="0"/><ellipse cx="0" cy="1.4" rx="5.6" ry="1.1" fill="rgba(70,45,100,.18)"/><rect x="-5" y="-3.9" width="10" height="4.7" rx="1.6" fill="${body}" stroke="#fff" stroke-width=".8"/><rect x="-5" y="-.7" width="10" height="1.2" fill="${stripe}"/><rect x="-3.7" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/><rect x="-.9" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/><rect x="1.9" y="-3" width="2.3" height="1.5" rx=".4" fill="#bfe6ff"/>${nose ? `<path d="M5 -3.9q2.4.3 2.9 2.5v2.2H5z" fill="${body}" stroke="#fff" stroke-width=".8"/><circle cx="7.2" cy="-.9" r=".7" fill="#ffe27a"/>` : ""}<circle cx="-3" cy=".9" r="1" fill="#6d6280"/><circle cx="3" cy=".9" r="1" fill="#6d6280"/></g>`);
   return g.lastElementChild;
 }
 function startTrains(g) {
@@ -1556,7 +1573,7 @@ function startTrains(g) {
 function drawTrains(now) {
   if (!RAIL || !trains.length) return;
   for (const t of trains) {
-    const head = (now / 1000 * 26 * t.dir) + t.off * RAIL.len;
+    const head = (now / 1000 * 26 * t.dir) + t.off * RAIL.len; t.s = head;
     t.cars.forEach((el, k) => {
       const [x, y, dx, dy] = railAt(head - t.dir * k * 15.5), a = Math.atan2(dy, dx) * 180 / Math.PI, rev = dx * t.dir < 0;
       // the loco leads in its direction of travel
@@ -1564,6 +1581,55 @@ function drawTrains(now) {
       el.parentNode.setAttribute("transform", `translate(${x.toFixed(2)} ${(y - 1).toFixed(2)}) rotate(${ang.toFixed(1)}) scale(1.5)${left ? " scale(1 -1)" : ""}`);
     });
   }
+}
+/* ---------------- tap a train or car: a small info bubble, and ride along ---------------- */
+let ride = null, vtip = null;
+const TRN_INFO = [["粉紅小火車", "逆時針環島"], ["綠色小火車", "順時針環島"]];
+function trainStat(t) {
+  const L = RAIL.len, h = ((t.s % L) + L) % L, S = RAIL.st, Sr = S.slice().reverse();
+  let near = S[0], nd = 1e9;
+  for (const q of S) { const a = Math.abs(q[0] - h), d = Math.min(a, L - a); if (d < nd) { nd = d; near = q; } }
+  if (nd < 20) return `<span>正經過</span> <b>${esc(near[1])}</b>`;
+  const up = S.find((q) => q[0] > h) || S[0], dn = Sr.find((q) => q[0] < h) || Sr[0];
+  const [pv, nx] = t.dir > 0 ? [dn, up] : [up, dn];
+  return `<span>剛離開</span> <b>${esc(pv[1])}</b> → <span>前往</span> <b>${esc(nx[1])}</b>`;
+}
+function vehStat(v) { return v.kind === "t" ? trainStat(v.t) : `<span>正開往</span> <b>${esc(v.w.to.short || v.w.to.name)}</b>`; }
+function vehTitle(v) { return v.kind === "t" ? `🚆 <b>${TRN_INFO[trains.indexOf(v.t)][0]}</b><small>${TRN_INFO[trains.indexOf(v.t)][1]}</small>` : `🚗 <b>小汽車</b>`; }
+function vehClick(el, e) {
+  const g = el.closest(".trn,.wk"), v = g.classList.contains("trn") ? { kind: "t", t: trains.find((t) => t.tg === g) } : { kind: "c", w: walkers.find((w) => w.g === g) };
+  if (!(v.t || v.w)) return;
+  const tip = $("#vehTip"); vtip = { ...v, last: performance.now() };
+  tip.innerHTML = `${vehTitle(v)}<p>${vehStat(v)}</p><div class="vb"><button type="button" data-v="board">${v.kind === "t" ? "搭上去" : "跟著它"}</button><button type="button" class="vx" data-v="x" aria-label="關閉">✕</button></div>`;
+  tip.hidden = false;
+  tip.style.left = Math.max(140, Math.min(innerWidth - 140, e.clientX)) + "px"; tip.style.top = Math.max(150, e.clientY - 14) + "px";
+}
+function closeTip() { vtip = null; const t = $("#vehTip"); if (t) t.hidden = true; }
+function rideStart(v) {
+  if (!v) return;
+  if (state.zoom || state.school != null) { state.school = null; zoom(null); }
+  cancelAnimationFrame(anim); anim = 0;
+  if (SHIP.tour) stopTour(false);
+  if (reduce) { const p = v.kind === "t" ? railAt(v.t.s) : [v.w.px, v.w.py], f = fullVB(), w = f[2] * .26, h = w * f[3] / f[2]; flyTo([p[0] - w / 2, p[1] - h / 2, w, h]); return; }
+  ride = { ...v, last: 0 };
+  $("#rideBar").hidden = false; rideBar();
+}
+function rideBar() {
+  $("#rideT").innerHTML = ride.kind === "t" ? `🚆 <b>${TRN_INFO[trains.indexOf(ride.t)][0]}</b> ${trainStat(ride.t)}` : `🚗 <b>小汽車</b> ${vehStat(ride)}`;
+}
+function rideStop(back) {
+  if (!ride) return; ride = null; $("#rideBar").hidden = true;
+  if (back) flyTo(targetVB());
+}
+function vehTick(dt, now) {
+  if (vtip && now - vtip.last > 500) { vtip.last = now; const p = $("#vehTip p"); if (p) p.innerHTML = vehStat(vtip); }
+  if (!ride) return;
+  if (dlg.open) { rideStop(false); return; }
+  const p = ride.kind === "t" ? railAt(ride.t.s) : [ride.w.px, ride.w.py];
+  if (p[0] == null || isNaN(p[0])) return;
+  const f = fullVB(), w = f[2] * .26, h = w * f[3] / f[2], tv = [p[0] - w / 2, p[1] - h / 2 - h * .05, w, h], k = dt ? Math.min(1, dt * 4.5) : 1;
+  setVB(cur.map((c, i) => c + (tv[i] - c) * k));
+  if (now - ride.last > 400) { ride.last = now; rideBar(); }
 }
 function roadPath(a, b) {
   if (a === b) return [];
@@ -1627,7 +1693,7 @@ function startWalk() {
     const glow = mk("polyline", { class: "trail", "stroke-width": 5, opacity: .18 }, tg);
     const trail = mk("polyline", { class: "trail", "stroke-width": 1.8, "stroke-dasharray": "1.5 4", opacity: .85 }, tg);
     const wg = mk("g", { class: "wk" }, g);
-    const cr = car(wg, 1.4), l1 = cr.s1, l2 = cr.s2;
+    const cr = car(wg, 1.4), l1 = cr.s1, l2 = cr.s2; mk("circle", { cx: 0, cy: -3, r: 6, fill: "#000", "fill-opacity": 0 }, wg);
     const w = { g: wg, l1, l2, body: cr.body, trail, glow, to: pins[k % pins.length], phase: Math.random() * 6 };
     pickNext(w); w.t = Math.random() * .9;
     walkers.push(w);
@@ -1652,6 +1718,7 @@ function drawWalkers(dt, now) {
     }
     const [x, y, dir] = at(w.r, Math.min(1, w.t)), sw = Math.sin(now / 110 + w.phase), bob = Math.abs(sw) * .7;
     const s = dir < 0 ? -1 : 1;
+    w.px = x; w.py = y;
     w.g.setAttribute("transform", `translate(${x.toFixed(2)} ${(y - bob).toFixed(2)}) scale(${s} 1)`);
     spin(w.l1, w.l2, now / 4 + w.phase * 60);
     const t0 = Math.max(0, w.t - .35), n = w.r.pts.length - 1, i0 = Math.floor(t0 * n), i1 = Math.floor(Math.min(1, w.t) * n);
@@ -1661,6 +1728,7 @@ function drawWalkers(dt, now) {
     const op = hide ? ".15" : "1";
     w.g.setAttribute("opacity", op); w.trail.setAttribute("opacity", hide ? ".1" : ".85"); w.glow.setAttribute("opacity", hide ? ".04" : ".18");
   }
+  vehTick(dt, now);
   // shuttle planes: Taoyuan <-> Bangkok, 12 s each way
   for (const pl of planes) {
     const FLY = pl.fly, ph = ((now / pl.per) + pl.off) % 2, back = ph > 1, t = back ? 2 - ph : ph;

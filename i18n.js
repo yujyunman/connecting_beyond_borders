@@ -6,6 +6,10 @@
   const LANGS = ["zh", "en", "th"];
   // zh: [en, th]
   const D = {
+    // ---- tap a train / car
+    "粉紅小火車": ["Pink train", "รถไฟสีชมพู"], "綠色小火車": ["Green train", "รถไฟสีเขียว"], "逆時針環島": ["Counter-clockwise loop", "วนทวนเข็มนาฬิกา"], "順時針環島": ["Clockwise loop", "วนตามเข็มนาฬิกา"], "小汽車": ["Little car", "รถเล็ก"],
+    "正經過": ["Passing", "กำลังผ่าน"], "剛離開": ["Just left", "เพิ่งออกจาก"], "前往": ["Heading to", "ไปยัง"], "正開往": ["Driving to", "กำลังขับไป"], "搭上去": ["Hop on", "ขึ้นรถ"], "跟著它": ["Follow it", "ตามไป"], "下車": ["Get off", "ลงรถ"],
+    "基隆": ["Keelung", "จีหลง"], "臺北": ["Taipei", "ไทเป"], "桃園": ["Taoyuan", "เถาหยวน"], "新竹": ["Hsinchu", "ซินจู๋"], "苗栗": ["Miaoli", "เหมียวลี่"], "臺中": ["Taichung", "ไถจง"], "彰化": ["Changhua", "จางฮั่ว"], "嘉義": ["Chiayi", "เจียอี้"], "臺南": ["Tainan", "ไถหนาน"], "高雄": ["Kaohsiung", "เกาสง"], "屏東": ["Pingtung", "ผิงตง"], "臺東": ["Taitung", "ไถตง"], "花蓮": ["Hualien", "ฮัวเหลียน"], "宜蘭": ["Yilan", "อี๋หลาน"],
     // ---- titles, header
     "新南向數位共學跨境合作計畫": ["New Southbound Cross-Border Digital Co-Learning Project", "โครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดนนโยบายมุ่งใต้ใหม่"],
     "新南向數位共學跨境合作計畫：11 所夥伴學校在台灣的位置": ["New Southbound Cross-Border Digital Co-Learning Project: where the 11 partner schools are in Taiwan", "โครงการความร่วมมือการเรียนรู้ดิจิทัลข้ามพรมแดนฯ: ที่ตั้งของมหาวิทยาลัยพันธมิตร 11 แห่งในไต้หวัน"],
