@@ -37,6 +37,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes foam{50%{stroke-width:9;opacity:.15}}
 @keyframes foamd{to{stroke-dashoffset:-64}}
 .flight{fill:none;stroke:#fff;stroke-width:1.8;stroke-dasharray:5 6;stroke-linecap:round;opacity:.95;animation:flightd 2.4s linear infinite}
+.flight{pointer-events:none}
 .flight.glow{stroke:#ffd6e4;stroke-width:6;stroke-dasharray:none;opacity:.45;animation:none}
 @keyframes flightd{to{stroke-dashoffset:-44}}
 .foreign{cursor:pointer}
@@ -45,7 +46,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.erawan .smoke{animation:none}}
 .lb.ap{color:#e0a000}
 .lb.ap svg{width:16px;height:16px;flex:none}
-#toast{position:fixed;left:50%;top:max(2.4vh,12px);transform:translate(-50%,-220%);z-index:6;background:var(--accent);color:#fff;border:2px solid #fff;border-radius:999px;padding:8px 18px;font-size:16px;box-shadow:0 6px 16px rgba(255,122,162,.35);transition:transform .35s}
+#toast{position:fixed;left:50%;top:max(2.4vh,12px);transform:translate(-50%,-220%);z-index:6;background:var(--accent);color:#fff;border:2px solid #fff;border-radius:24px;max-width:min(92vw,430px);text-align:center;white-space:pre-line;padding:8px 18px;font-size:16px;box-shadow:0 6px 16px rgba(255,122,162,.35);transition:transform .35s}
 #toast.on{transform:translate(-50%,0)}
 .rg .stat{background:#fff;color:var(--accent);border-color:var(--accent)}
 #intro{--r:min(38vw,38vh);--cy:50%;position:fixed;inset:0;z-index:40;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,#fff8fb 0,#ffe3ee 38%,#bfe8f7 100%);transition:opacity .6s,transform .6s}
@@ -221,6 +222,10 @@ body.pano-on #regions,body.pano-on header,body.pano-on #online{visibility:hidden
 .bars .n small{color:var(--mute);font-size:12px}
 @media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.bars li{grid-template-columns:5.5em minmax(0,1fr) 3.6em}}
 .boat{animation:sail 14s ease-in-out infinite alternate;transform-box:fill-box}
+.balloon{animation:bdrift 24s ease-in-out infinite alternate;transform-box:fill-box;cursor:pointer}
+.balloon .bob2{animation:bob 4.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes bdrift{to{transform:translate(34px,-14px)}}
+.boat{cursor:pointer}
 .boat .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
 @keyframes sail{to{transform:translateX(26px)}}
 @keyframes bob{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-1.5px)}}
@@ -333,7 +338,7 @@ body.night #season .cl{filter:blur(3px) brightness(.5)}body.dusk #season .cl{fil
 #clockChip .ic{font-size:18px;line-height:1}
 #clockChip small{color:var(--mute)}
 @media(max-width:700px){#envW{display:none}}
-@media (prefers-reduced-motion:reduce){.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout,.dolphin{display:none}.fish,.splash{display:none}}
+@media (prefers-reduced-motion:reduce){.balloon,.balloon .bob2,.cloud,.spark,.wave,.foam,.boat,.boat .bob,.flight,body,.whale,.wbob,.wtail,.shark,.sflip{animation:none!important}.spout,.dolphin{display:none}.fish,.splash{display:none}}
 .pin{cursor:pointer;transition:opacity .25s}
 /* popularity glow: a live heat map of visits and votes */
 .aura{transition:opacity 1.2s}
@@ -937,7 +942,7 @@ try { if (localStorage.getItem("nsb-lang") === "en") state.lang = "en"; } catch 
 // the interface language (i18n.js) also picks the intro language: English (or Thai) visitors get the English intro when there is one
 if (window.I18N && I18N.lang !== "zh") state.lang = "en";
 addEventListener("nsb-lang", (e) => { state.lang = e.detail === "zh" ? "zh" : "en"; if (dlg.open) renderDlg(); layout(); });
-let pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE = null, SEAB = null;
+let MAP_U = 1, pins = [], B, cur = null, anim = 0, islandSvg = "", CELLS = new Map(), TPE = null, SEAB = null;
 // overseas destinations, indexed after the 11 schools (11, 12, 13)
 const FOREIGN_DEF = [
   { key: "th", reg: "thai", file: "thailand", name: "泰國（曼谷）", short: "泰國", city: "曼谷", lat: 13.69, lon: 100.75, color: "#f2b705", hours: "約 4 小時", group: "sea", mark: "temple",
@@ -965,7 +970,7 @@ let db = null, assets = null, canEdit = false, rows = {};
 
 /* ---------------- map ---------------- */
 Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("data/" + n + ".json").then((r) => r.json()))).then(([T, ...FD]) => {
-  const U = CR / T.R;
+  const U = CR / T.R; MAP_U = U;
   const C = T.cells.map(([q, r, , e]) => { const x = CR * SQ * (q + r / 2), y = CR * 1.5 * r * K, h = 3 + e * 3.4; return { q, r, e, x, y, ty: y - h }; });
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
   for (const c of C) { x0 = Math.min(x0, c.x - CR); x1 = Math.max(x1, c.x + CR); y0 = Math.min(y0, c.ty - CR - 20); y1 = Math.max(y1, c.y + CR + BASE); }
@@ -1050,6 +1055,16 @@ Promise.all(["taiwan"].concat(FOREIGN_DEF.map((f) => f.file)).map((n) => fetch("
         <line x1="${bx}" y1="${by - 3}" x2="${bx}" y2="${by - 18}" stroke="#a88b80" stroke-width="1"/>
         <path d="M${bx + .8} ${by - 17}Q${bx + 9} ${by - 10} ${bx + .8} ${by - 4.5}Z" fill="${col}"/>
         <path d="M${bx - .8} ${by - 15}Q${bx - 6} ${by - 9} ${bx - .8} ${by - 4.5}Z" fill="#fff" stroke="${col}" stroke-width=".6"/></g></g>`;
+    });
+    // a hot-air balloon drifting over the sea
+    [[0.3, .2, "#ff7d93", "#ffd45e"], [1.32, .52, "#5b9dff", "#fff3b0"]].forEach(([fx, fy, c1, c2], k) => {
+      const bx = x0 + B.w * fx, by = B.y0 + B.h * fy; if (inTH(bx, by)) return;
+      d += `<g class="balloon" data-egg="balloon" style="animation-delay:${-k * 7}s"><title>熱氣球</title><g class="bob2" style="animation-delay:${-k * 1.3}s">
+        <ellipse cx="${bx}" cy="${by + 3}" rx="7" ry="1.6" fill="rgba(70,45,100,.12)"/>
+        <path d="M${bx} ${by - 30}C${bx - 15} ${by - 30} ${bx - 15} ${by - 11} ${bx - 4} ${by - 6}H${bx + 4}C${bx + 15} ${by - 11} ${bx + 15} ${by - 30} ${bx} ${by - 30}Z" fill="${c1}" stroke="#fff" stroke-width="1"/>
+        <path d="M${bx} ${by - 30}C${bx - 6} ${by - 26} ${bx - 6} ${by - 12} ${bx - 1.6} ${by - 6}H${bx + 1.6}C${bx + 6} ${by - 12} ${bx + 6} ${by - 26} ${bx} ${by - 30}Z" fill="${c2}"/>
+        <path d="M${bx - 4} ${by - 6}L${bx - 2.6} ${by - 2}M${bx + 4} ${by - 6}L${bx + 2.6} ${by - 2}" stroke="#a88b80" stroke-width=".7"/>
+        <rect x="${bx - 3.4}" y="${by - 2}" width="6.8" height="4.4" rx="1" fill="#e9b98a" stroke="#fff" stroke-width=".7"/></g></g>`;
     });
     // fish that leap now and then
     const FISH = [[-0.45, .18, "#ffaa33"], [1.35, .26, "#ff7d93"], [-0.4, .55, "#5b9dff"], [1.4, .62, "#33c29a"], [-0.35, .9, "#a98bff"], [1.3, .92, "#ffaa33"]];
@@ -1340,7 +1355,7 @@ function openSchool(k) {
   if (state.zoom !== p.reg) zoom(p.reg); else apply();
   goTo(k, show);
 }
-function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2600); }
+function toast(t, ms) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), ms || 2600); }
 function flyAbroad(i) {
   const f = place(i); if (!f) return;
   bump(f.key);
@@ -1365,7 +1380,8 @@ function bind() {
   labels.addEventListener("focusin", (e) => { const b = e.target.closest(".lb[data-k]"); hov(b ? b.dataset.k : null); });
   labels.addEventListener("focusout", () => hov(null));
   labels.addEventListener("click", (e) => { const b = e.target.closest(".lb"); if (!b) return; if (b.dataset.fly === "pick") pickFlight(); else if (b.dataset.fly) flyAbroad(+b.dataset.fly); else openSchool(+b.dataset.k); });
-  svg.addEventListener("click", (e) => { const vh = e.target.closest(".trn,.wk"); if (vh) { vehClick(vh, e); return; } closeTip(); if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } if (e.target.closest("[data-iec]")) { openIEC(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("click", (e) => { const vh = e.target.closest(".trn,.wk"); if (vh) { vehClick(vh, e); return; } closeTip(); if (e.target.closest(".ship")) { onShip(); return; } const sea = e.target.closest("[data-sea]"); if (sea) { seaPoke(sea); return; } const egg = e.target.closest(".boat,.balloon"); if (egg) { eggSay(egg.classList.contains("boat") ? "boat" : "balloon", eggPt(egg)); return; } if (e.target.closest("[data-iec]")) { openIEC(); return; } const g = e.target.closest(".pin"); if (g) openSchool(+g.dataset.k); else if (e.target.closest(".foreign")) flyAbroad(+e.target.closest(".foreign").dataset.fi); else if (skyEgg(e)) { /* sun or moon */ } else if (state.zoom) { state.school = null; zoom(null); } });
+  svg.addEventListener("pointermove", (e) => { if (e.pointerType === "touch") return; const h = skyHit(e) && !e.target.closest(".pin,.lb,.ship,.foreign"); if (h !== svg._egg) { svg._egg = h; svg.style.cursor = h ? "pointer" : ""; } });
   const regMenu = (open) => { const m = $("#regMenu"), b = $("#regBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); };
   const moreMenu = (open) => { const m = $("#moreMenu"), b = $("#moreBtn"); if (!m) return; m.hidden = !open; b.setAttribute("aria-expanded", open); if (open) regMenu(false); };
   document.addEventListener("pointerdown", (e) => { if (!e.target.closest(".rgw")) regMenu(false); if (!e.target.closest(".mgw")) moreMenu(false); });
@@ -1753,10 +1769,69 @@ function tick(now) {
   if (!document.hidden) drawWalkers(dt, now);
   walkRaf = requestAnimationFrame(tick);
 }
+/* ---------------- hidden things on the map: tap a whale, sailboat, balloon, the sun or the moon ---------------- */
+const EGG = {
+  zh: {
+    whale: ["🐋 花蓮、臺東外海是台灣有名的賞鯨海域。", "🐋 鯨魚的歌聲能傳得很遠，像在和遠方的夥伴連線。", "🐋 跨境共學像鯨魚洄游：從台灣一路游到泰國。"],
+    boat: ["⛵ 這艘帆船離最近的夥伴學校「{s}」約 {km} 公里。", "⛵ 風不會替你決定方向，掌舵的人才會。", "⛵ 從桃園飛到曼谷約 4 小時，坐帆船可就久囉！"],
+    balloon: ["🎈 這顆氣球離最近的夥伴學校「{s}」約 {km} 公里。", "🎈 從高空看，11 所夥伴學校遍布全島，從北到南。", "🎈 慢慢飄，才看得見沿途的風景。"],
+    sun: ["☀️ 北回歸線穿過嘉義與花蓮，夏至正午太陽幾乎直射頭頂。", "☀️ 曼谷的時間比台北慢 1 小時，上課別遲到喔！", "☀️ 太陽下班囉，換月亮上場！"],
+    moon: ["🌙 泰國的水燈節（Loy Krathong）在每年約 11 月的滿月夜舉行。", "🌙 月亮不分國界，台灣和泰國看到的是同一個。", "🌙 月亮說：天亮囉，新的一天開始！"],
+    found: "✨ 彩蛋 {n}/5", all: "🎉 5 個彩蛋全部找到了！",
+  },
+  en: {
+    whale: ["🐋 The seas off Hualien and Taitung are famous whale-watching waters in Taiwan.", "🐋 Whale songs travel far across the ocean, like a call to distant friends.", "🐋 Cross-border co-learning is like a whale's migration: from Taiwan all the way to Thailand."],
+    boat: ["⛵ This sailboat is about {km} km from the nearest partner school, {s}.", "⛵ The wind doesn't choose your direction; the one at the helm does.", "⛵ Taoyuan to Bangkok is about 4 hours by plane. By sailboat? Much, much longer!"],
+    balloon: ["🎈 This balloon is about {km} km from the nearest partner school, {s}.", "🎈 From up high, the 11 partner schools are spread across the island, north to south.", "🎈 Drift slowly and you'll see the scenery along the way."],
+    sun: ["☀️ The Tropic of Cancer crosses Chiayi and Hualien; at the summer solstice the noon sun is almost overhead.", "☀️ Bangkok is 1 hour behind Taipei, so don't be late for class!", "☀️ The sun is clocking out. Moon, you're up!"],
+    moon: ["🌙 Thailand's Loy Krathong festival is held on a full-moon night around November.", "🌙 The moon knows no borders. Taiwan and Thailand see the very same one.", "🌙 The moon says: good morning, a new day begins!"],
+    found: "✨ Secret {n}/5", all: "🎉 You found all 5 secrets!",
+  },
+  th: {
+    whale: ["🐋 ทะเลนอกชายฝั่งฮัวเหลียนและไถตงเป็นแหล่งดูวาฬชื่อดังของไต้หวัน", "🐋 เสียงเพลงของวาฬเดินทางได้ไกลมาก เหมือนโทรหาเพื่อนที่อยู่ไกล ๆ", "🐋 การเรียนรู้ร่วมกันข้ามพรมแดนก็เหมือนวาฬอพยพ จากไต้หวันไปถึงไทย"],
+    boat: ["⛵ เรือใบลำนี้อยู่ห่างจาก {s} ซึ่งเป็นมหาวิทยาลัยพันธมิตรที่ใกล้ที่สุดประมาณ {km} กม.", "⛵ ลมไม่ได้เลือกทิศทางให้เรา คนถือหางเสือต่างหากที่เลือก", "⛵ จากเถาหยวนไปกรุงเทพฯ ขึ้นเครื่องบินประมาณ 4 ชั่วโมง ถ้านั่งเรือใบคงนานกว่านั้นมาก!"],
+    balloon: ["🎈 บอลลูนลูกนี้อยู่ห่างจาก {s} ซึ่งเป็นมหาวิทยาลัยพันธมิตรที่ใกล้ที่สุดประมาณ {km} กม.", "🎈 มองจากที่สูง มหาวิทยาลัยพันธมิตร 11 แห่งกระจายอยู่ทั่วเกาะ จากเหนือจรดใต้", "🎈 ค่อย ๆ ลอยไป ถึงจะเห็นวิวระหว่างทาง"],
+    sun: ["☀️ เส้นทรอปิกออฟแคนเซอร์ผ่านเจียอี้และฮัวเหลียน วันครีษมายันตอนเที่ยงดวงอาทิตย์อยู่เกือบเหนือศีรษะ", "☀️ เวลากรุงเทพฯ ช้ากว่าไทเป 1 ชั่วโมง อย่าไปเรียนสายนะ!", "☀️ ดวงอาทิตย์เลิกงานแล้ว ถึงคราวพระจันทร์ขึ้นเวร!"],
+    moon: ["🌙 เทศกาลลอยกระทงของไทยจัดในคืนพระจันทร์เต็มดวงราวเดือนพฤศจิกายน", "🌙 พระจันทร์ไม่มีพรมแดน ไต้หวันกับไทยเห็นดวงเดียวกัน", "🌙 พระจันทร์บอกว่า อรุณสวัสดิ์ วันใหม่เริ่มแล้ว!"],
+    found: "✨ ความลับ {n}/5", all: "🎉 เจอครบทั้ง 5 ความลับแล้ว!",
+  },
+};
+const eggL = () => EGG[(window.I18N && I18N.lang) || "zh"] || EGG.zh;
+let eggFound = []; try { eggFound = JSON.parse(localStorage.getItem("nsb-egg") || "[]").filter((k) => ["whale", "boat", "balloon", "sun", "moon"].includes(k)); } catch {}
+const eggLast = {}, eggSeq = { sun: 0, moon: 0 };
+function eggPt(el) { const r = el.getBoundingClientRect(), m = svg.getScreenCTM().inverse(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; return { x: m.a * cx + m.c * cy + m.e, y: m.b * cx + m.d * cy + m.f }; }
+function nearSchool(pt) {
+  const lat = LAT0 - pt.y / (MAP_U * K), lon = 121 + pt.x / (CX * MAP_U);
+  let b = pins[0], bd = 1e9;
+  for (const p of pins) { const d = Math.hypot((p.lat - lat) * 111.2, (p.lon - lon) * 111.2 * Math.cos(lat * Math.PI / 180)); if (d < bd) { bd = d; b = p; } }
+  return { s: window.I18N ? I18N.t(b.short || b.name) : (b.short || b.name), km: Math.max(1, Math.round(bd)) };
+}
+function eggSay(kind, pt) {
+  const L = eggL(), list = L[kind]; let i;
+  if (kind === "sun" || kind === "moon") i = eggSeq[kind]++ % list.length; // the last line also flips day and night
+  else { do { i = Math.floor(Math.random() * list.length); } while (list.length > 1 && i === eggLast[kind]); eggLast[kind] = i; }
+  let txt = fmt(list[i], pt ? nearSchool(pt) : {}), first = false;
+  if (!eggFound.includes(kind)) { eggFound.push(kind); first = true; try { localStorage.setItem("nsb-egg", JSON.stringify(eggFound)); } catch {} }
+  const all = first && eggFound.length === 5;
+  if (first) txt += "  " + fmt(L.found, { n: eggFound.length });
+  if (all) txt += "\n" + L.all;
+  toast(txt, all ? 5600 : 4200); sfx(all ? "full" : "send");
+  if ((kind === "sun" || kind === "moon") && i === list.length - 1) { dnMode = kind === "sun" ? 3 : 1; dayNight(); }
+}
+function skyRect(el, op) { if (!el) return null; const cs = getComputedStyle(el); if (cs.display === "none" || +op < .35) return null; return el.getBoundingClientRect(); }
+function skyHit(e) {
+  const hit = (r) => r && e.clientX > r.left - 8 && e.clientX < r.right + 8 && e.clientY > r.top - 8 && e.clientY < r.bottom + 8;
+  const sun = document.querySelector("#dfx0 .sun"), moon = document.querySelector("#sky .moon"), sk = document.getElementById("sky");
+  if (hit(skyRect(moon, getComputedStyle(sk).opacity))) return "moon";
+  if (sun && hit(skyRect(sun, getComputedStyle(sun).opacity))) return "sun";
+  return null;
+}
+function skyEgg(e) { const k = skyHit(e); if (!k) return false; eggSay(k); return true; }
 function seaPoke(g) {
   const t = g.dataset.sea, c = { whale: "puff", shark: "dive", dolphin: "hop" }[t];
   if (g.classList.contains(c)) return;
   g.classList.add(c); setTimeout(() => g.classList.remove(c), { whale: 1400, shark: 1600, dolphin: 1300 }[t]);
+  if (t === "whale") { eggSay("whale", eggPt(g)); return; }
   toast({ whale: "🐋 噗～鯨魚向你打招呼！", shark: "🦈 鯊魚潛進海裡了！", dolphin: "🐬 海豚跳起來跟你揮手！" }[t]);
 }
 function openPano() {
